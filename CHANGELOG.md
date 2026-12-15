@@ -14,6 +14,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
 
+### Added
+
+- PoE2 data pipeline, reading Path of Building 2 at the pinned commit `3d6df1a`
+  (`scripts/lib/pob2.mjs`). `npm run data:poe2` runs all three steps and writes to
+  `src/data/poe2/`; the PoE1 `data:*` scripts and files are untouched.
+  - `data:gems2` (`fetch-pob2-gems.mjs`): 314 active skill gems and 628 support gems
+    with attribute, skill types, support requirements/exclusions, Spirit reservation,
+    lineage and meta flags.
+  - `data:bases2` (`fetch-pob2-bases.mjs`): 1594 base items keyed by game metadata path,
+    including the PoE2-only types (crossbow, spear, flail, focus, talisman, trap tool,
+    quiver, charm).
+  - `data:tree2` (`convert-pob2-tree.mjs`): the 1_0 passive tree (5422 nodes) and
+    `classes-poe2.json` (10 classes, 27 ascendancies, start nodes). Format documented in
+    the script header.
+- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from that data, same
+  exports as the PoE1 module (not wired into the importer yet).
+- Tests for the Lua evaluator and for spot checks on the generated data.
+- `luaparse` as a dev dependency (MIT, scripts only; nothing is executed from the Lua files).
+
+### Notes
+
+- poe.ninja serves PoE2 icon URLs only for tradable stackables (currency, uncut gems,
+  lineage supports, runes, soul cores, essences). Cut skill and support gems, uniques
+  and base types return nothing, so no icon script was added yet.
+- The game data mixes letter case in item metadata paths (`Metadata/items/...`); any
+  comparison with GGG ids has to ignore case.
+
 ### Baseline (before any PoE2 change)
 
 - `npm run typecheck`: passes.

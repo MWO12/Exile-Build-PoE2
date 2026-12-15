@@ -78,6 +78,9 @@ All hotkeys can be remapped in the settings panel (keyboard icon, top-right).
 # Install dependencies
 npm install
 
+# Refresh the generated PoE2 data from Path of Building 2 (pinned commit, see scripts/lib/pob2.mjs)
+npm run data:poe2
+
 # Run in development mode (Vite + Electron)
 npm run dev
 
