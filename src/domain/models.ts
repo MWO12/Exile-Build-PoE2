@@ -244,6 +244,8 @@ export interface UserProgress {
   id: string;
   buildId: string;
   playerLevel: number;
+  /** Character in the game whose level-ups set `playerLevel`, with the last level taken over. */
+  character?: { name: string; level: number };
   currentStageId: string;
   completedChecklistIds: string[];
   pinnedItemIds: string[];

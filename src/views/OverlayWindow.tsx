@@ -8,6 +8,7 @@ import {
   getSelectedBuild,
 } from "@/store/selectors";
 import { getActivePobTreeSpec } from "@/services/pob-selectors";
+import { formatZone, useClientLog } from "@/services/client-log";
 import { useI18n } from "@/i18n";
 
 /** `.overlay-route` padding around the minibar, kept inside the collapsed window. */
@@ -16,6 +17,7 @@ const MINIBAR_GUTTER_PX = 6;
 export function OverlayWindow() {
   const { state, actions } = useAppStore();
   const { t } = useI18n();
+  const { status: clientLog } = useClientLog();
   const build = getSelectedBuild(state);
   const progress = build ? getBuildProgress(state, build.id) : undefined;
   const currentStage = build && progress ? getCurrentStage(build, progress) : undefined;
@@ -108,6 +110,7 @@ export function OverlayWindow() {
         pinnedItems={pinnedItems}
         progress={progress}
         variant="live"
+        zone={formatZone(clientLog?.area)}
       />
     </div>
   );

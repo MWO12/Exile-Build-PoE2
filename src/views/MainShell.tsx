@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { BuildTabContent } from "@/components/BuildTabContent";
 import { LevelStepper, LoadoutTrack } from "@/components/poe2/BuildControls";
 import { ExportMenu } from "@/components/poe2/ExportMenu";
+import { GameLogMenu } from "@/components/poe2/GameLogMenu";
 import { ImportForm } from "@/components/poe2/ImportForm";
 import { Poe2TabContent } from "@/components/poe2/Poe2TabContent";
 import { CHALLENGE_MODE_ENABLED } from "@/config/features";
@@ -460,6 +461,13 @@ export function MainShell() {
             <div className="eb-header-controls">
               {build && progress && (
                 <>
+                  {isPoe2Build(build) && (
+                    <GameLogMenu
+                      key={`log-${build.id}`}
+                      linkedName={progress.character?.name}
+                      onLink={(character) => actions.linkCharacter(build.id, character)}
+                    />
+                  )}
                   <LevelStepper
                     level={progress.playerLevel}
                     onChange={(level) => actions.setPlayerLevel(build.id, level)}

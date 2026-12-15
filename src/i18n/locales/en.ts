@@ -528,6 +528,20 @@ const en = {
   "planner.level": "Level {{level}}",
   "planner.quality": "{{quality}}% quality",
   "planner.insideMeta": "Socketed in {{name}}",
+  "gameLog.follow": "Follow character",
+  "gameLog.heading": "Level from the game",
+  "gameLog.explain": "Pick your character. Each level-up in the game then sets the level of this build.",
+  "gameLog.none": "Set the level by hand",
+  "gameLog.character": "{{className}}, level {{level}}",
+  "gameLog.partyMember": "party member",
+  "gameLog.empty": "No character found yet. Yours appears here after its next level-up. The game has to run in English.",
+  "gameLog.missing": "The game's log file (Client.txt) was not found. It is in the “logs” folder of Path of Exile 2.",
+  "gameLog.missingCustom": "This file cannot be opened:",
+  "gameLog.zone": "Current zone: {{zone}}",
+  "gameLog.file": "Log file",
+  "gameLog.choose": "Choose file…",
+  "gameLog.find": "Find automatically",
+  "gameLog.desktopRequired": "Following the game needs the desktop app.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

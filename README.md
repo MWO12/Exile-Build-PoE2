@@ -8,7 +8,7 @@ Open-source Windows desktop overlay for Path of Exile 2 build progression, power
 > 1. Import builds from Path of Building 2 (PoB code, pobb.in link, `.xml` file you provide yourself).
 > 2. Show them in the desktop window and the always-on-top overlay (overview, gems, gear, notes, level checklist).
 > 3. Optionally export them as `.build` files for the in-game Build Planner.
-> 4. Later: detect level and zone from `Client.txt` (read-only).
+> 4. Take the level of your character and the current zone from the game's log `Client.txt` (read-only, English client).
 >
 > The app only displays information. It does not automate input, simulate keys or mouse, or read process memory.
 

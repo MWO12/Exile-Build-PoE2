@@ -1,0 +1,202 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ClientLogTracker, ClientLogWatcher, clientLogCandidates, LogTail, parseSteamLibraries } from "../client-log";
+
+/** Line shapes from a real log of 2026-12-15, names replaced. */
+const info = (text: string) => `2026/12/15 10:55:30 8426734 3ef23181 [INFO Client 26012] ${text}`;
+const levelUp = (name: string, level: number, className = "Witch") =>
+  info(`: ${name} (${className}) is now level ${level}`);
+const area = (id: string, level: number) =>
+  `2026/12/15 11:14:29 9565500 2caa05ff [DEBUG Client 26012] Generating level ${level} area "${id}" with seed 1`;
+const scene = (name: string) => info(`[SCENE] Set Source [${name}]`);
+
+const track = (...lines: string[]) => {
+  const tracker = new ClientLogTracker();
+  lines.forEach((line) => tracker.read(line));
+  return tracker;
+};
+
+describe("ClientLogTracker", () => {
+  it("keeps the last level of each character, last level-up first", () => {
+    const tracker = track(levelUp("Aria", 17), levelUp("Bram", 4, "Warrior"), levelUp("Aria", 18));
+
+    expect(tracker.listCharacters()).toEqual([
+      { name: "Aria", className: "Witch", level: 18, isPartyMember: false },
+      { name: "Bram", className: "Warrior", level: 4, isPartyMember: false },
+    ]);
+  });
+
+  it("recognises party members, whether they join before or after their level-up", () => {
+    const joined = (name: string) => info(`: ${name} has joined the area.`);
+    const tracker = track(joined("Bram"), levelUp("Bram", 4), levelUp("Cleo", 5), joined("Cleo"), levelUp("Aria", 6));
+
+    expect(tracker.listCharacters().map(({ name, isPartyMember }) => [name, isPartyMember])).toEqual([
+      ["Aria", false],
+      ["Cleo", true],
+      ["Bram", true],
+    ]);
+  });
+
+  it("ignores chat that imitates a level-up", () => {
+    const fake = ": Aria (Witch) is now level 99";
+    const tracker = track(
+      ...["Bram", "#Bram", "$<GUILD> Bram", "%Bram", "&Bram", "@From Bram"].map((sender) => info(`${sender}: ${fake}`)),
+      info(`Bram: ${levelUp("Aria", 99)}`),
+      info(`${fake} lol`),
+    );
+
+    expect(tracker.listCharacters()).toEqual([]);
+  });
+
+  it("names the zone and is not confused by loading screens and the world map", () => {
+    const tracker = track(area("G1_15", 15), scene("(null)"), scene("Ogham Manor"), scene("Act 1"), scene("(unknown)"));
+    expect(tracker.area).toEqual({ id: "G1_15", level: 15, name: "Ogham Manor" });
+
+    tracker.read(area("G1_town", 15));
+    expect(tracker.area).toEqual({ id: "G1_town", level: 15 });
+
+    tracker.read("2026/12/15 18:52:25 ***** LOG FILE OPENING *****");
+    expect(tracker.area).toBeUndefined();
+  });
+
+  it("reports only what changes the display", () => {
+    const tracker = track(area("G1_15", 15), scene("Ogham Manor"));
+
+    expect(tracker.read(scene("Ogham Manor"))).toBe(false);
+    expect(tracker.read(info("Connected to somewhere in 5ms."))).toBe(false);
+    expect(tracker.read("")).toBe(false);
+    expect(tracker.read(scene("Clearfell"))).toBe(true);
+  });
+});
+
+describe("files", () => {
+  let dir: string;
+  let log: string;
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "client-log-"));
+    log = path.join(dir, "Client.txt");
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const readAll = async (tail: LogTail) => {
+    const lines: string[] = [];
+    const isFound = await tail.read((line) => lines.push(line));
+    return isFound ? lines : undefined;
+  };
+
+  it("hands out complete lines only, also when a character is cut in half", async () => {
+    const tail = new LogTail(log);
+    const name = Buffer.from("Zoë\r\n");
+
+    expect(await readAll(tail)).toBeUndefined();
+    fs.writeFileSync(log, "one\r\ntwo\r\nthr");
+    expect(await readAll(tail)).toEqual(["one", "two"]);
+    fs.appendFileSync(log, Buffer.concat([Buffer.from("ee\r\n"), name.subarray(0, 3)]));
+    expect(await readAll(tail)).toEqual(["three"]);
+    expect(await readAll(tail)).toEqual([]);
+    fs.appendFileSync(log, name.subarray(3));
+    expect(await readAll(tail)).toEqual(["Zoë"]);
+  });
+
+  it("reads lines across chunks", async () => {
+    const lines = Array.from({ length: 60_000 }, (_, index) => `line ${index} ${"x".repeat(index % 50)}`);
+    fs.writeFileSync(log, `${lines.join("\n")}\n`);
+
+    expect(fs.statSync(log).size).toBeGreaterThan(2 * 1024 * 1024);
+    expect(await readAll(new LogTail(log))).toEqual(lines);
+  });
+
+  it("starts near the end of a long log, at a whole line", async () => {
+    fs.writeFileSync(log, "first\nsecond\nthird\n");
+    expect(await readAll(new LogTail(log, 10))).toEqual(["third"]);
+  });
+
+  it("starts over when the log is emptied or replaced", async () => {
+    const tail = new LogTail(log);
+    fs.writeFileSync(log, "old line\nunfinished");
+    await readAll(tail);
+    fs.writeFileSync(log, "new\n");
+    expect(await readAll(tail)).toEqual(["new"]);
+
+    fs.renameSync(log, `${log}.old`);
+    expect(await readAll(tail)).toBeUndefined();
+    fs.writeFileSync(log, "a much longer file than before\n");
+    expect(await readAll(tail)).toEqual(["a much longer file than before"]);
+  });
+
+  describe("ClientLogWatcher", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date(2026, 11, 15, 11, 0) });
+    });
+    afterEach(() => vi.useRealTimers());
+
+    /** File reads are real, only the pause between them is skipped. */
+    const nextChange = (onChange: ReturnType<typeof vi.fn>) =>
+      vi.waitFor(
+        async () => {
+          await vi.advanceTimersByTimeAsync(1000);
+          expect(onChange).toHaveBeenCalled();
+        },
+        { timeout: 5000, interval: 5 },
+      );
+
+    it("reports the known characters first and every change after that", async () => {
+      fs.writeFileSync(log, `${levelUp("Aria", 17)}\n${area("G1_15", 15)}\n${scene("Ogham Manor")}\n`);
+      const onChange = vi.fn();
+      const watcher = new ClientLogWatcher(() => log, onChange);
+
+      expect(await watcher.watch()).toEqual({
+        path: log,
+        isCustomPath: false,
+        isFound: true,
+        characters: [{ name: "Aria", className: "Witch", level: 17, isPartyMember: false }],
+        area: { id: "G1_15", level: 15, name: "Ogham Manor" },
+      });
+
+      onChange.mockClear();
+      fs.appendFileSync(log, `${levelUp("Aria", 18)}\n`);
+      await nextChange(onChange);
+      watcher.stop();
+      expect(onChange.mock.calls[0][0].characters[0].level).toBe(18);
+    });
+
+    it("does not show the zone of a past session", async () => {
+      vi.setSystemTime(new Date(2026, 11, 15, 18, 0));
+      fs.writeFileSync(log, `${area("G1_15", 15)}\n${scene("Ogham Manor")}\n`);
+      const watcher = new ClientLogWatcher(() => log, vi.fn());
+
+      expect((await watcher.watch()).area).toBeUndefined();
+      watcher.stop();
+    });
+
+    it("waits for a missing log, and a chosen file wins over the found one", async () => {
+      const chosen = path.join(dir, "chosen.txt");
+      const onChange = vi.fn();
+      const watcher = new ClientLogWatcher(() => log, onChange);
+
+      expect(await watcher.watch(chosen)).toEqual({ path: chosen, isCustomPath: true, isFound: false, characters: [] });
+      fs.writeFileSync(chosen, `${levelUp("Cleo", 3)}\n`);
+      await nextChange(onChange);
+      watcher.stop();
+      expect(onChange.mock.calls[0][0]).toMatchObject({ isFound: true, characters: [{ name: "Cleo", level: 3 }] });
+    });
+  });
+});
+
+it("looks in every Steam library", () => {
+  const vdf = '"libraryfolders"\n{\n"0"\n{\n"path"\t\t"C:\\\\Steam"\n}\n"1"\n{\n"path"\t\t"D:\\\\SteamLibrary"\n"apps" { "1" "2" }\n}\n}';
+  expect(parseSteamLibraries(vdf)).toEqual(["C:\\Steam", "D:\\SteamLibrary"]);
+
+  const steam = path.join("X", "Steam");
+  const logIn = (library: string) =>
+    path.join(library, "steamapps", "common", "Path of Exile 2", "logs", "Client.txt");
+  expect(clientLogCandidates([steam], ["P"], () => '"path" "Y"')).toEqual([
+    logIn(steam),
+    logIn("Y"),
+    path.join("P", "Grinding Gear Games", "Path of Exile 2", "logs", "Client.txt"),
+  ]);
+  expect(clientLogCandidates([steam], [], () => undefined)).toEqual([logIn(steam)]);
+});

@@ -32,6 +32,10 @@ interface AppActions {
   cycleTab: (direction: Direction) => void;
 
   setPlayerLevel: (buildId: string, level: number) => void;
+  /** Let a character from the game's log set the level of this build; null to stop. */
+  linkCharacter: (buildId: string, character: { name: string; level: number } | null) => void;
+  /** Take over the levels from the game's log. */
+  syncCharacters: (characters: Array<{ name: string; level: number }>) => void;
   toggleChecklist: (buildId: string, itemId: string) => void;
   markNextObjective: (buildId: string) => void;
   togglePin: (buildId: string, itemId: string) => void;
@@ -54,6 +58,8 @@ type Action =
   | { type: "set-active-tab"; tab: BuildTab }
   | { type: "cycle-tab"; direction: Direction }
   | { type: "set-player-level"; buildId: string; level: number }
+  | { type: "link-character"; buildId: string; character: { name: string; level: number } | null }
+  | { type: "sync-characters"; characters: Array<{ name: string; level: number }> }
   | { type: "toggle-checklist"; buildId: string; itemId: string }
   | { type: "mark-next-objective"; buildId: string }
   | { type: "toggle-pin"; buildId: string; itemId: string }
@@ -206,8 +212,9 @@ export function reducer(state: AppState, action: Action): AppState {
     case "replace-build": {
       const { oldBuildId, build } = action;
       const progress = createInitialProgress(build);
+      const character = state.progressByBuildId[oldBuildId]?.character;
 
-      return {
+      const replaced: AppState = {
         ...state,
         builds: state.builds.map((b) => (b.id === oldBuildId ? build : b)),
         selectedBuildId: state.selectedBuildId === oldBuildId ? build.id : state.selectedBuildId,
@@ -217,6 +224,8 @@ export function reducer(state: AppState, action: Action): AppState {
           [build.id]: progress,
         },
       };
+
+      return character ? reducer(replaced, { type: "link-character", buildId: build.id, character }) : replaced;
     }
     case "set-pob-tree-spec":
       return updateBuild(state, action.buildId, (build) => {
@@ -260,6 +269,31 @@ export function reducer(state: AppState, action: Action): AppState {
           return selectPobTreeSpec(build, suggestedTreeSpec.id);
         });
       }
+    case "link-character": {
+      const { buildId, character } = action;
+      const linked = updateProgress(state, buildId, (progress) => ({
+        ...progress,
+        character: character ? { name: character.name, level: character.level } : undefined,
+      }));
+
+      return character ? reducer(linked, { type: "set-player-level", buildId, level: character.level }) : linked;
+    }
+    case "sync-characters":
+      return state.builds.reduce((next, { id: buildId, pob }) => {
+        const progress = next.progressByBuildId[buildId];
+        const character = action.characters.find((entry) => entry.name === progress?.character?.name);
+
+        // Only a new level counts, so a level set by hand stays until the next level-up.
+        if (!progress || !character || character.level === progress.character?.level) return next;
+
+        const levelled = reducer(next, { type: "link-character", buildId, character });
+        const isSameSuggestion =
+          getSuggestedPobTreeSpecForLevel(pob, progress.playerLevel)?.id ===
+          getSuggestedPobTreeSpecForLevel(pob, character.level)?.id;
+
+        // Nobody touched the app: leave the loadout the player chose until another one is due.
+        return isSameSuggestion ? { ...levelled, builds: next.builds } : levelled;
+      }, state);
     case "toggle-checklist":
       return updateProgress(state, action.buildId, (progress) => {
         const completed = new Set(progress.completedChecklistIds);
@@ -424,6 +458,8 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     setActiveTab: (tab) => dispatch({ type: "set-active-tab", tab }),
     cycleTab: (direction) => dispatch({ type: "cycle-tab", direction }),
     setPlayerLevel: (buildId, level) => dispatch({ type: "set-player-level", buildId, level }),
+    linkCharacter: (buildId, character) => dispatch({ type: "link-character", buildId, character }),
+    syncCharacters: (characters) => dispatch({ type: "sync-characters", characters }),
     toggleChecklist: (buildId, itemId) =>
       dispatch({ type: "toggle-checklist", buildId, itemId }),
     markNextObjective: (buildId) => dispatch({ type: "mark-next-objective", buildId }),

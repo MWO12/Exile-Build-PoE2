@@ -356,6 +356,70 @@ body[data-view="main"] {
   margin-top: 12px;
 }
 
+/* The second popover in the header shares the look and hangs on its own button. */
+.eb-log-trigger {
+  max-width: 180px;
+  anchor-name: --eb-log;
+}
+
+.eb-log-trigger.is-linked {
+  font-family: var(--font-name);
+}
+
+.eb-log-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-export.eb-log {
+  position-anchor: --eb-log;
+}
+
+.eb-log fieldset {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+}
+
+.eb-log label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-log label:hover {
+  background: var(--raised);
+}
+
+.eb-log label input {
+  margin: 0;
+  accent-color: var(--ember);
+}
+
+.eb-log label .eb-meta {
+  grid-column: 2;
+}
+
+.eb-log-name {
+  color: var(--bone-0);
+  font-family: var(--font-name);
+}
+
+.eb-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
 .eb-export-done {
   color: var(--bone-0);
 }

@@ -20,6 +20,8 @@ interface OverlayPanelProps {
   currentStage: BuildStage;
   activeTab: BuildTab;
   pinnedItems: DecoratedChecklistItem[];
+  /** Where the player is, from the game's log; takes the place of the class, there is no room for both. */
+  zone?: string;
   onSetTab?: (tab: BuildTab) => void;
   onSetPobTreeSpec?: (specId: string) => void;
   onSetPlayerLevel?: (level: number) => void;
@@ -35,6 +37,7 @@ export function OverlayPanel({
   currentStage,
   activeTab: storedTab,
   pinnedItems,
+  zone,
   onSetTab,
   onMinimize,
   onSetPobTreeSpec,
@@ -55,7 +58,7 @@ export function OverlayPanel({
       <header className="overlay-header">
         <div className="overlay-meta">
           <h2>{build.name}</h2>
-          <p>{formatBuildClass(build)}</p>
+          <p>{zone ?? formatBuildClass(build)}</p>
         </div>
         <LevelStepper level={progress.playerLevel} onChange={(level) => onSetPlayerLevel?.(level)} />
         {variant === "live" && onMinimize && (

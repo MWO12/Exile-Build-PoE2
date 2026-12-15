@@ -5,6 +5,7 @@ import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage,
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
 import { buildPlannerDir, parsePlannerFiles, toFileStem, writeFileWhole, writePlannerFiles } from "./build-planner";
+import { ClientLogWatcher, findClientLog } from "./client-log";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
@@ -1195,6 +1196,48 @@ async function exportBuildPlannerFiles(window: BrowserWindow, target: unknown, v
   }
 }
 
+/* ── Client.txt ── */
+
+const clientLog = new ClientLogWatcher(
+  () => findClientLog(process.env, app.getPath("home")),
+  (status) => {
+    for (const win of [mainWindow, overlayWindow]) {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send("clientlog:changed", status);
+      }
+    }
+  },
+);
+
+function clientLogConfigPath() {
+  return path.join(app.getPath("userData"), "client-log.json");
+}
+
+function readClientLogPath(): string | undefined {
+  try {
+    const { path: filePath } = JSON.parse(fs.readFileSync(clientLogConfigPath(), "utf8"));
+    return typeof filePath === "string" ? filePath : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Without a path the app looks for the log itself. */
+function setClientLogPath(filePath?: string) {
+  fs.writeFileSync(clientLogConfigPath(), JSON.stringify({ path: filePath }, null, 2));
+  return clientLog.watch(filePath);
+}
+
+async function chooseClientLog(window: BrowserWindow) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+    defaultPath: clientLog.status().path,
+    filters: [{ name: "Client.txt", extensions: ["txt"] }],
+    properties: ["openFile"],
+  });
+
+  return canceled ? clientLog.status() : setClientLogPath(filePaths[0]);
+}
+
 /**
  * One copy of the app at a time. Launching it again from a shortcut while it sat in
  * the tray used to start a second copy with its own overlay window, whose hotkey
@@ -1221,6 +1264,7 @@ app.whenReady().then(() => {
   createOverlayWindow();
   createTray();
   registerShortcuts();
+  void clientLog.watch(readClientLogPath());
   if (POE_ASSET_EXTRACTION_ENABLED) {
     void queueAutomaticPoeAssetSync();
   }
@@ -1250,6 +1294,15 @@ app.whenReady().then(() => {
     const window = BrowserWindow.fromWebContents(event.sender);
     return window ? exportBuildPlannerFiles(window, target, files) : null;
   });
+
+  ipcMain.handle("clientlog:get", async () => clientLog.status());
+
+  ipcMain.handle("clientlog:choose", async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? chooseClientLog(window) : clientLog.status();
+  });
+
+  ipcMain.handle("clientlog:find", async () => setClientLogPath());
 
   ipcMain.handle("app:set-locale", async (_event, locale: string) => {
     if (!isSupportedLocale(locale)) {
@@ -1311,5 +1364,6 @@ app.on("before-quit", () => {
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
+  clientLog.stop();
   flushWindowState();
 });

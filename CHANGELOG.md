@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Level from the game: link a build to a character, and its level-ups in the game's `Client.txt`
+  set the level of the build and switch to the loadout meant for it. The overlay shows the current
+  zone. The log is found in any Steam library, or chosen by hand, and is only read.
 - Export to the in-game Build Planner: writes the selected loadout, or all of them, as `.build`
   files into the game's folder, or saves one as a file. Existing files are only replaced after
   asking, and anything the planner cannot show is listed.

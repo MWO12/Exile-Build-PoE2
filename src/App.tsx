@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
 import { I18nProvider } from "@/i18n";
+import { useClientLog } from "@/services/client-log";
 import { MainShell } from "@/views/MainShell";
 import { OverlayWindow } from "@/views/OverlayWindow";
 
@@ -46,10 +47,29 @@ function ShortcutBridge() {
   return null;
 }
 
+/** Runs in the main window only, which stays loaded in the tray; the overlay follows through the store. */
+function LevelTracker() {
+  const { actions } = useAppStore();
+  const { status } = useClientLog();
+
+  useEffect(() => {
+    if (status) actions.syncCharacters(status.characters);
+  }, [actions, status]);
+
+  return null;
+}
+
 function RoutedApp() {
   const isOverlay = window.location.hash.includes("/overlay");
 
-  return isOverlay ? <OverlayWindow /> : <MainShell />;
+  return isOverlay ? (
+    <OverlayWindow />
+  ) : (
+    <>
+      <LevelTracker />
+      <MainShell />
+    </>
+  );
 }
 
 export default function App() {

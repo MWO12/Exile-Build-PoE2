@@ -525,6 +525,20 @@ const de: Record<TranslationKey, string> = {
   "planner.level": "Level {{level}}",
   "planner.quality": "{{quality}} % Qualität",
   "planner.insideMeta": "Gesockelt in {{name}}",
+  "gameLog.follow": "Charakter verfolgen",
+  "gameLog.heading": "Level aus dem Spiel",
+  "gameLog.explain": "Wähle deinen Charakter. Jeder Levelaufstieg im Spiel setzt dann das Level dieses Builds.",
+  "gameLog.none": "Level von Hand setzen",
+  "gameLog.character": "{{className}}, Level {{level}}",
+  "gameLog.partyMember": "Mitspieler",
+  "gameLog.empty": "Noch kein Charakter gefunden. Deiner erscheint hier nach dem nächsten Levelaufstieg. Das Spiel muss auf Englisch laufen.",
+  "gameLog.missing": "Die Logdatei des Spiels (Client.txt) wurde nicht gefunden. Sie liegt im Ordner „logs“ von Path of Exile 2.",
+  "gameLog.missingCustom": "Diese Datei lässt sich nicht öffnen:",
+  "gameLog.zone": "Aktuelle Zone: {{zone}}",
+  "gameLog.file": "Logdatei",
+  "gameLog.choose": "Datei wählen…",
+  "gameLog.find": "Automatisch suchen",
+  "gameLog.desktopRequired": "Das Spiel zu verfolgen geht nur in der Desktop-App.",
 };
 
 export default de;

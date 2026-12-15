@@ -36,10 +36,10 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P2 Importer PoB2 | done, accepted |
 | P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
 | P4 `.build` export | done; checked in the running app and in the game |
-| P5 `Client.txt` tracking | not started (sample lines below) |
+| P5 `Client.txt` tracking | built, checked in the running app; the owner still tests it in the game |
 | P6 Passive tree canvas | later |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494.
 
 ## What exists (P1)
 
@@ -197,9 +197,15 @@ Spec (GGG developer docs, "File Formats", Build Planner, PoE2 only, version 1, e
 
 Work: `src/services/build-planner-export.ts`; ID mapping PoB to GGG (log and skip what cannot be mapped, never guess); level intervals from multiple tree specs / item sets / skill sets; IPC handler `buildplanner:export` writing to `app.getPath("documents")/My Games/Path of Exile 2/BuildPlanner` (create the folder if missing, never overwrite existing files without asking); buttons "send to in-game planner" and "save as file"; schema validation test (Zod or JSON Schema). Reference implementation (MIT): `chesler410/poe2-build-forge` (PoB code to `.build`, PoB tree node ids to GGG passive ids). Check licence compatibility before taking code (MIT into GPL is fine, keep the notice).
 
-### P5 `Client.txt` tracking (optional)
+### P5 `Client.txt` tracking (built)
 
-Configurable path (Steam: `...\steamapps\common\Path of Exile 2\logs\Client.txt`; the standalone path is unverified), tail read-only from the end of file, handle rotation and truncation, detect level-up and zone-change lines (samples below), then set the level automatically via `getSuggestedPobTreeSpecForLevel` and friends. Reference: Path of Levelling 2.
+| File | Purpose |
+|---|---|
+| `electron/client-log.ts` | finds the log, reads what is added, recognises the lines. Free of Electron. Tests: `electron/__tests__/client-log.test.ts` |
+| `electron/main.ts`, `preload.ts` | `clientlog:get`, `clientlog:choose`, `clientlog:find`, event `clientlog:changed`; a chosen path is kept in `client-log.json` (user data) |
+| `src/services/client-log.ts` | hook and zone text |
+| `src/components/poe2/GameLogMenu.tsx` | menu next to the level: pick the character, pick the file |
+| `src/store/app-store.tsx` | `link-character`, `sync-characters`. Tests: `character-link.test.ts` |
 
 Real lines from the owner's Steam install (2026-12-15, character name replaced):
 
@@ -209,7 +215,21 @@ Real lines from the owner's Steam install (2026-12-15, character name replaced):
 2026/12/15 11:14:29 9565578 775ae813 [INFO Client 26012] [SCENE] Set Source [The Ardura Caravan]
 ```
 
-The class in the level-up line may be the ascendancy once the character has one (not seen yet). Level-ups of party members use the same line, so compare the character name. `LatestClient.txt` was empty. The file's modification time lags hours behind its content, so poll the size instead of relying on it.
+
+Facts from that log (7.7 MB, 2024 to 2026):
+- Level-ups of party members use the same line. "`<CHAR>` has joined the area." is only logged for others (35 times for a party member, never for the owner's characters), so it marks party members. They are listed last, not hidden.
+- The class was always the base class so far, up to level 27. The app shows it as logged and does not match it.
+- The zone name follows in `[SCENE] Set Source [...]`. `(null)`, `(unknown)` and `Act N` (loading, world map) are not zones. Towns have a level in the log that says nothing (`G2_town` is 32), so it is not shown.
+- The install was in a second Steam library, hence `libraryfolders.vdf`.
+- The size in the folder entry can lag like the modification time, so the file is opened and measured through the handle.
+
+Decisions:
+- The character is linked per build (`UserProgress.character`) and picked by the user, never guessed.
+- `character.level` is the last level taken over. Only a different one counts, so a level set by hand survives zone changes and restarts until the next level-up. A loadout chosen by hand stays until the level suggests another one than before.
+- Only the main window applies levels (`LevelTracker` in `App.tsx`); it stays loaded in the tray. The overlay follows through `localStorage`.
+- In the overlay the zone takes the place of the class.
+
+Open: test in the game; clients in other languages (their level-up line is unknown and will not match); the path of a standalone install. The loadout only follows the level when its title contains "level N" or "lvl N" (`extractLevelHint` in `pob-selectors.ts`, upstream).
 
 ### P6 Passive tree canvas (later)
 

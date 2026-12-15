@@ -10,6 +10,21 @@ type ShortcutEventName =
 type ImportSourceType = "link" | "code" | "file";
 
 declare global {
+  /** Mirrors electron/client-log.ts. */
+  interface LogCharacter {
+    name: string;
+    className: string;
+    level: number;
+    isPartyMember: boolean;
+  }
+  interface ClientLogStatus {
+    path?: string;
+    isCustomPath: boolean;
+    isFound: boolean;
+    /** Last level-up first. */
+    characters: LogCharacter[];
+    area?: { id: string; level: number; name?: string };
+  }
   type HotkeyAction = ShortcutEventName | "toggle-overlay";
   type HotkeyConfig = Record<HotkeyAction, string>;
   /** Config plus the actions the OS refused to bind (accelerator already taken). */
@@ -32,6 +47,12 @@ declare global {
         target: "planner" | "file",
         files: Array<{ name: string; content: string }>,
       ) => Promise<string[] | null>;
+      getClientLog: () => Promise<ClientLogStatus>;
+      /** Asks for the file; resolves to the unchanged status when the user cancelled. */
+      chooseClientLog: () => Promise<ClientLogStatus>;
+      /** Drops the chosen file and looks in the known folders again. */
+      findClientLog: () => Promise<ClientLogStatus>;
+      onClientLog: (handler: (status: ClientLogStatus) => void) => () => void;
       setLocale: (locale: string) => Promise<void>;
       onShortcut: (handler: (name: ShortcutEventName) => void) => () => void;
       updaterCheck: () => Promise<unknown>;
