@@ -83,6 +83,7 @@ Other additions:
 - The Build Planner needs GGG internal ids; see "Ids for `.build` files".
 - `gems.json` only holds gems a player can socket. Skills granted by items, ascendancies and default attacks, and some hidden or retired supports, appear in real exports but not there (97 ids in 95 builds). The importer keeps them, without colour.
 - `tree.json` is tree 1_0. About 3 % of the nodes in 0_5 and 4 % in 0_4 exports no longer exist there; never assume a node id resolves.
+- `npm run dev` uses a fixed port (5173). Two checkouts cannot run it at the same time; the second one stops with "Port 5173 is already in use".
 - pobb.in answers HTTP 429 after roughly 40 downloads in a row.
 - In Windows sessions, clone with `git -c core.longpaths=true`; some paths are too long otherwise.
 

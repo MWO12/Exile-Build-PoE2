@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New app icon.
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
 
+### Fixed
+
+- `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
+  It could end up on `::1` only, which left the app window empty.
+
 ### Added
 
 - Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next

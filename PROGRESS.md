@@ -146,3 +146,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 15 | P2 | Importer, Link-Resolver und Trials umgestellt |
 | 16 | P2 | IDs für .build geklärt: Passives und Skills kommen direkt aus PoB2 |
 | 17 | P2 | P2 fertig: Typecheck grün, 418 Tests grün, Abnahme offen |
+| 18 | P2 | Erster Start auf Windows: leeres Fenster behoben (Dev-Server lauschte nur auf ::1) |

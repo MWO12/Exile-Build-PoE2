@@ -31,7 +31,7 @@
     "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron\" \"npm:dev:app\"",
     "dev:renderer": "vite",
     "dev:electron": "tsc -p tsconfig.electron.json --watch --preserveWatchOutput",
-    "dev:app": "wait-on tcp:5173 file:dist-electron/main.js && electron .",
+    "dev:app": "wait-on tcp:127.0.0.1:5173 file:dist-electron/main.js && electron .",
     "build": "tsc -p tsconfig.electron.json && vite build",
     "data:tree": "node scripts/convert-ggg-tree.mjs --fetch",
     "data:bases": "node scripts/fetch-pob-bases.mjs",
