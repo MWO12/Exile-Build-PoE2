@@ -22,7 +22,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 |---|---|---|---|
 | P0 | Setup | 5 / 5 | erledigt |
 | P1 | Datenpipeline PoE2 | 9 / 9 | erledigt |
-| P2 | Importer PoB2 | 0 / 6 | blockiert |
+| P2 | Importer PoB2 | 0 / 6 | in Arbeit |
 | P3 | UI-Minimum | 0 / 6 | offen |
 | P4 | Export .build | 0 / 6 | offen |
 | P5 | Client.txt-Tracking | 0 / 4 | offen |
@@ -58,7 +58,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| PoB2-Exporte als Fixtures ablegen | blockiert | Wartet auf 3–5 PoB2-Codes von Maurice. Ohne reale Exporte wird das XML-Format nicht geraten |
+| PoB2-Exporte als Fixtures ablegen | in Arbeit | Fünf öffentliche Builds aus PoB2-Fehlerberichten, von Maurice freigegeben |
 | parsePobData / importer.ts auf PoB2-XML umstellen | offen | Gems mit Supports, Waffensets, Tree-Version, Items ohne Links |
 | TREE_VERSION_TO_LEAGUE für PoE2 (0_2 bis 1_0) | offen |  |
 | Link-Resolver in main.ts (pobb.in, poe2.ninja) | offen | Nur öffentliche PoB-Hosting-Endpunkte |
@@ -118,10 +118,10 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 
 | Nr. | Frage | Wer | Stand | Notiz |
 |---|---|---|---|---|
-| 1 | Name, Repo-URL und Icon des Forks | Maurice | teils | Repo MWO12/Exile-Build-PoE2 steht, Icon offen |
-| 2 | Testcodes PoB2 (3–5 Builds) | Maurice | offen | Blockiert P2 |
-| 3 | Beispielzeilen aus der PoE2-Client.txt | Maurice | offen | Blockiert P5 |
-| 4 | Pfad der Standalone-Installation von PoE2 | Maurice | offen | Blockiert P5 |
+| 1 | Name, Repo-URL und Icon des Forks | Maurice | beantwortet | Repo MWO12/Exile-Build-PoE2, Icon aus Maurices Vorlage (Ausschnitt ohne GGG-Logos) |
+| 2 | Testcodes PoB2 (3–5 Builds) | Maurice | beantwortet | Fünf Builds freigegeben am 15.12.2026 |
+| 3 | Beispielzeilen aus der PoE2-Client.txt | Maurice | beantwortet | Datei lokal gefunden, Zeilenformat in HANDOFF.md |
+| 4 | Pfad der Standalone-Installation von PoE2 | Maurice | beantwortet | Auf diesem PC gibt es nur die Steam-Installation |
 | 5 | Herkunft der GGG-IDs für .build | Claude Code | in Arbeit | Hinweise, nicht verifiziert: Bases sind in PoB2 nach Metadata-Pfad geschlüsselt (Groß-/Kleinschreibung uneinheitlich), Tree-Knoten tragen eine stringId, Start-Region-Knoten haben pro Klasse eigene IDs. Abgleich mit realen Exporten und poe2-build-forge steht aus |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
 

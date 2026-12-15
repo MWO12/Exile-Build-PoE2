@@ -33,7 +33,6 @@
     "dev:electron": "tsc -p tsconfig.electron.json --watch --preserveWatchOutput",
     "dev:app": "wait-on tcp:5173 file:dist-electron/main.js && electron .",
     "build": "tsc -p tsconfig.electron.json && vite build",
-    "build:icon": "python3 scripts/generate_icon.py",
     "data:tree": "node scripts/convert-ggg-tree.mjs --fetch",
     "data:bases": "node scripts/fetch-pob-bases.mjs",
     "data:gems": "node scripts/fetch-pob-gems.mjs",

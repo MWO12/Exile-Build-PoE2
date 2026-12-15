@@ -95,7 +95,7 @@ Other additions:
 
 | # | Question | Who | State |
 |---|---|---|---|
-| 1 | Name, repo URL, icon of the fork | owner | repo is `MWO12/Exile-Build-PoE2`; icon open |
+| 1 | Name, repo URL, icon of the fork | owner | answered: repo is `MWO12/Exile-Build-PoE2`, icon in `build/icon.png` (cropped, the full artwork contains GGG logos and stays local) |
 | 2 | 3-5 PoB2 codes (different classes, weapon-set passives, several tree specs / item sets) | owner | open, blocks P2 |
 | 3 | Sample lines from PoE2 `Client.txt` (level up, zone change) | owner | open, blocks P5 |
 | 4 | Path of a standalone PoE2 install | owner | open, blocks P5 |
