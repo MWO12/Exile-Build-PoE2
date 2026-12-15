@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Import errors show only the message, without Electron's "Error invoking remote method" prefix.
 - `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
   It could end up on `::1` only, which left the app window empty.
 

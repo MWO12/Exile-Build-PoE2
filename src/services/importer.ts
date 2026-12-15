@@ -462,7 +462,16 @@ async function resolvePobXml(sourceType: PobSourceType, sourceValue: string) {
     return trimmed;
   }
 
-  return getDesktopBridge().resolvePobSource(sourceType, sourceValue);
+  const desktop = getDesktopBridge();
+
+  try {
+    return await desktop.resolvePobSource(sourceType, sourceValue);
+  } catch (error) {
+    // Electron wraps what the main process throws: "Error invoking remote method
+    // 'pob:resolve-source': Error: <message>". Only the message is meant for the user.
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(message.replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, ""), { cause: error });
+  }
 }
 
 function parsePobData(xml: string): {

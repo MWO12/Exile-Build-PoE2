@@ -264,6 +264,20 @@ describe("notes", () => {
 });
 
 describe("rejected input", () => {
+  it("shows the main process's message without Electron's wrapper", async () => {
+    window.desktop = {
+      resolvePobSource: () =>
+        Promise.reject(new Error("Error invoking remote method 'pob:resolve-source': Error: Invalid Pastebin link.")),
+    } as unknown as typeof window.desktop;
+
+    try {
+      const message = await createImportedBuild("link", "https://pastebin.com/").catch((error: Error) => error.message);
+      expect(message).toBe("Invalid Pastebin link.");
+    } finally {
+      delete (window as Partial<Window>).desktop;
+    }
+  });
+
   it("refuses a Path of Exile 1 export", async () => {
     await expect(
       importXml('<?xml version="1.0"?><PathOfBuilding><Build level="1" className="Witch"/></PathOfBuilding>'),
