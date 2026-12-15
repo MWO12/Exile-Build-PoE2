@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist gebaut und in der laufenden App geprüft; offen ist der Test im Spiel. Maurice testet außerdem noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. Als Nächstes kommt P6. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -25,7 +25,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P2 | Importer PoB2 | 6 / 6 | erledigt |
 | P3 | UI-Minimum | 7 / 7 | erledigt |
 | P4 | Export .build | 8 / 8 | erledigt |
-| P5 | Client.txt-Tracking | 5 / 6 | in Arbeit |
+| P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 0 / 2 | offen |
 
 ## Aufgaben
@@ -99,7 +99,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Level-up und Zonenwechsel erkennen | erledigt | Nur exakte Zeilenformen, Chat kann nichts vortäuschen. Nur englischer Client geprüft |
 | Level automatisch setzen | erledigt | Pro Build ein Charakter. Level oder Loadout von Hand bleibt, bis ein Levelaufstieg etwas anderes verlangt |
 | Prüfung in der laufenden App | erledigt | Mit eigenem Profil und nachgebautem Log: verknüpfen, Level-up, Mitspieler, Zone im Overlay, geleerte Datei, andere Datei, Neustart der Ansicht |
-| Prüfung im Spiel | offen | Testet Maurice: Charakter verknüpfen, Levelaufstieg und Zonenwechsel abwarten |
+| Prüfung im Spiel | erledigt | Von Maurice am 15.12.2026: Level und Zone kommen richtig an |
 
 ### P6 Passive-Tree-Canvas
 
@@ -167,3 +167,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 30 | P4 | P4 abgenommen: Maurice hat den Export im Spiel geladen, Charms gehören in Flask1 |
 | 31 | P5 | Echtes Log ausgewertet: Level-ups von Mitspielern sehen gleich aus, „has joined the area“ kommt nur bei Mitspielern |
 | 32 | P5 | Tracking gebaut und in der laufenden App geprüft: Typecheck grün, 494 Tests grün. Offen: Test im Spiel |
+| 33 | P5 | P5 abgenommen: Maurice hat Level und Zone im Spiel geprüft |

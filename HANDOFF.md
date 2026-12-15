@@ -36,7 +36,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P2 Importer PoB2 | done, accepted |
 | P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
 | P4 `.build` export | done; checked in the running app and in the game |
-| P5 `Client.txt` tracking | built, checked in the running app; the owner still tests it in the game |
+| P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | later |
 
 Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494.
@@ -197,7 +197,9 @@ Spec (GGG developer docs, "File Formats", Build Planner, PoE2 only, version 1, e
 
 Work: `src/services/build-planner-export.ts`; ID mapping PoB to GGG (log and skip what cannot be mapped, never guess); level intervals from multiple tree specs / item sets / skill sets; IPC handler `buildplanner:export` writing to `app.getPath("documents")/My Games/Path of Exile 2/BuildPlanner` (create the folder if missing, never overwrite existing files without asking); buttons "send to in-game planner" and "save as file"; schema validation test (Zod or JSON Schema). Reference implementation (MIT): `chesler410/poe2-build-forge` (PoB code to `.build`, PoB tree node ids to GGG passive ids). Check licence compatibility before taking code (MIT into GPL is fine, keep the notice).
 
-### P5 `Client.txt` tracking (built)
+### P5 `Client.txt` tracking (done)
+
+Checked in the game on 2026-12-15 by the owner: level and zone arrive correctly.
 
 | File | Purpose |
 |---|---|
@@ -229,7 +231,7 @@ Decisions:
 - Only the main window applies levels (`LevelTracker` in `App.tsx`); it stays loaded in the tray. The overlay follows through `localStorage`.
 - In the overlay the zone takes the place of the class.
 
-Open: test in the game; clients in other languages (their level-up line is unknown and will not match); the path of a standalone install. The loadout only follows the level when its title contains "level N" or "lvl N" (`extractLevelHint` in `pob-selectors.ts`, upstream).
+Open: clients in other languages (their level-up line is unknown and will not match); the path of a standalone install. The loadout only follows the level when its title contains "level N" or "lvl N" (`extractLevelHint` in `pob-selectors.ts`, upstream).
 
 ### P6 Passive tree canvas (later)
 
