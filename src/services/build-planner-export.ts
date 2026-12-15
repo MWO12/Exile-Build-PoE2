@@ -71,7 +71,7 @@ const START_KINDS = new Set(["classStart", "ascStart", "image"]);
 
 /**
  * PoB slot → GGG inventory, from PoB2's `Data/InventorySlots.lua`, which is generated from the
- * game data. Other planners put charms in `Trinket1` with the same `slot_x`; see HANDOFF.md.
+ * game data. Other planners put charms in `Trinket1`; the game loads that but does not show them.
  */
 const INVENTORIES: Record<string, [id: string, slotX: number]> = {
   "Weapon 1": ["Weapon1", 0],

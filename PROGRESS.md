@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist gebaut und in der laufenden App geprüft; offen ist nur der Test im Spiel. Maurice testet noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. Als Nächstes kommt P5. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -24,7 +24,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P1 | Datenpipeline PoE2 | 9 / 9 | erledigt |
 | P2 | Importer PoB2 | 6 / 6 | erledigt |
 | P3 | UI-Minimum | 7 / 7 | erledigt |
-| P4 | Export .build | 7 / 8 | in Arbeit |
+| P4 | Export .build | 8 / 8 | erledigt |
 | P5 | Client.txt-Tracking | 0 / 4 | offen |
 | P6 | Passive-Tree-Canvas | 0 / 2 | offen |
 
@@ -88,7 +88,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Buttons: An In-Game-Planner senden, Als Datei speichern | erledigt | Menü „Exportieren“ im Hauptfenster, auch für alle Loadouts auf einmal |
 | Schema-Validierung per Test | erledigt | Feldprüfung von Hand, weil es kein offizielles Schema zum Herunterladen gibt |
 | Prüfung in der laufenden App | erledigt | Mit eigenem Profil und Testordner: senden, alle senden, Konflikt (drei Antworten), speichern, Schreibfehler. Windows-Dialoge dabei automatisch beantwortet |
-| Prüfung im Spiel | offen | Maurice: Build laden und den Charm-Slot prüfen (Punkt 7) |
+| Prüfung im Spiel | erledigt | Von Maurice am 15.12.2026: Export lädt, Charm wird mit Flask1 angezeigt. Charm 2 und 3 nicht geprüft, weil der Charakter nur einen Charm-Slot hat |
 
 ### P5 Client.txt-Tracking
 
@@ -125,9 +125,9 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 2 | Testcodes PoB2 (3–5 Builds) | Maurice | beantwortet | Fünf Builds freigegeben am 15.12.2026 |
 | 3 | Beispielzeilen aus der PoE2-Client.txt | Maurice | beantwortet | Datei lokal gefunden, Zeilenformat in HANDOFF.md |
 | 4 | Pfad der Standalone-Installation von PoE2 | Maurice | beantwortet | Auf diesem PC gibt es nur die Steam-Installation |
-| 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Offen ist nur der Slot der Charms (Test im Spiel in P4) |
+| 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Slot der Charms: siehe Punkt 7 |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
-| 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | offen | So steht es in PoB2s Spieldaten; andere Planner nutzen Trinket1. Umstellen: INVENTORIES in build-planner-export.ts |
+| 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | beantwortet | Ja. Vergleich im Spiel: mit Flask1 erscheint der Charm, mit Trinket1 (so machen es andere Planner) nicht |
 
 ## Verlauf
 
@@ -162,3 +162,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 27 | P3 | P3 abgenommen: Typecheck grün, 459 Tests grün, Build in Ordnung |
 | 28 | P4 | Export gebaut: 474 Tests grün, Typecheck und Build in Ordnung; Prüfung in App und Spiel offen |
 | 29 | P4 | Export in der laufenden App geprüft; überlaufender Fehlertext und doppelt gezählte Passives behoben. Offen: Test im Spiel |
+| 30 | P4 | P4 abgenommen: Maurice hat den Export im Spiel geladen, Charms gehören in Flask1 |

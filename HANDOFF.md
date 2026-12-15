@@ -35,7 +35,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P1 Data pipeline PoE2 | done, commit `1f6f761` |
 | P2 Importer PoB2 | done, accepted |
 | P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
-| P4 `.build` export | done and checked in the running app; not yet loaded in the game |
+| P4 `.build` export | done; checked in the running app and in the game |
 | P5 `Client.txt` tracking | not started (sample lines below) |
 | P6 Passive tree canvas | later |
 
@@ -120,7 +120,7 @@ Research for P4, compared with 12 `.build` files in the owner's `BuildPlanner` f
 - **Ascendancy**: the internal id (`Mercenary2`, `Witch1`), as in `classes-poe2.json`.
 - **Weapon sets**: `weapon_set` is 1 or 2 and absent for normal passives.
 - **Levels**: `level_interval` is always a pair such as `[1, 100]`.
-- **Slots**: `BodyArmour1`, `Helm1`, `Gloves1`, `Boots1`, `Belt1`, `Amulet1`, `Ring1`, `Ring2`, `Weapon1`, `Offhand1`, `Weapon2` and `Offhand2` (swap), flasks `Flask1` with `slot_x` 0 and 1. **Conflict:** the files put charms in `Trinket1` with `slot_x` 2 to 4, PoB2's `Data/InventorySlots.lua` says `Flask1` with 2 to 4. Test in game before choosing.
+- **Slots**: `BodyArmour1`, `Helm1`, `Gloves1`, `Boots1`, `Belt1`, `Amulet1`, `Ring1`, `Ring2`, `Weapon1`, `Offhand1`, `Weapon2` and `Offhand2` (swap), flasks `Flask1` with `slot_x` 0 and 1. Charms are `Flask1` with `slot_x` 2 to 4, as in PoB2's `Data/InventorySlots.lua`; the files use `Trinket1`, which the game does not show (tested).
 - PoB2 has its own exporter, `Modules/BuildExportPoE2.lua`; use it as the reference for P4.
 
 ## Open items
@@ -170,13 +170,11 @@ Design rules:
 
 Not done on purpose: `Content.ggpk` extraction is switched off (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`), not removed. Passive names and stats always come from tree 1_0; for older builds the view says so and counts the passives that no longer exist. New strings are only in `en.ts` and `de.ts`.
 
-### P4 Export `.build` (finish here)
+### P4 Export `.build` (done)
 
 Built: `src/services/build-planner-export.ts` (content), `electron/build-planner.ts` (files, conflicts), IPC `buildplanner:export`, `src/components/poe2/ExportMenu.tsx`.
 
-Left to do:
-1. Load an export in the game. `Client.txt` logs `[BuildPlanner] Successfully loaded build '<file>'`; no failure line has been seen yet.
-2. Check that charms show up. The export follows PoB2 (`Flask1`, `slot_x` 2 to 4); other planners use `Trinket1`. The table is `INVENTORIES`.
+Checked in the game on 2026-12-15 by the owner, with two files that differed only in the charm slot: `Flask1` with `slot_x` 2 shows the charm, `Trinket1` does not. `slot_x` 3 and 4 are untested, because the character had one charm slot. `Client.txt` logs `[BuildPlanner] Successfully loaded build '<file>'` for both files, so that line does not prove that the content is right.
 
 Decisions:
 - One file per loadout and no `level_interval`. PoB2's developers tried intervals across loadouts and dropped them (PR 2432): entries vanish once the character outlevels them.
