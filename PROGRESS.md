@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. Als Nächstes kommt P6. Maurice testet noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. Damit sind alle geplanten Pakete umgesetzt. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 494 | 25 Dateien; Baseline war 343 |
+| Tests grün | 510 | 26 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -26,7 +26,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P3 | UI-Minimum | 7 / 7 | erledigt |
 | P4 | Export .build | 8 / 8 | erledigt |
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
-| P6 | Passive-Tree-Canvas | 0 / 2 | offen |
+| P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 
 ## Aufgaben
 
@@ -105,8 +105,10 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Canvas, Decoder, Encoder, Sprites auf PoE2-Geometrie | offen | Später |
-| Attributknoten-Wahl und Waffenset-Passives darstellen | offen | Später |
+| Tree-Konverter um Bögen, Warband-Wahl und Abyssal-Lich-Texte erweitern | erledigt | Zweimal gelaufen, identischer Hash. Die Liste zeigte für Abyssal Lich bisher die Namen des Lich |
+| Canvas, Decoder, Encoder, Sprites auf PoE2-Geometrie | erledigt | Neue Module pob2-tree.ts und PassiveTree.tsx; PoE1-Dateien unverändert. Decoder und Encoder sind für PoB2 nicht nötig, statt Grafiken gibt es Formen |
+| Attributknoten-Wahl und Waffenset-Passives darstellen | erledigt | Waffensets unterscheiden sich in Farbe und Linienart, Attributknoten in Farbe und Anfangsbuchstabe |
+| Prüfung in der laufenden App | erledigt | Alle fünf Fixtures mit eigenem Profil: Zoom, Ziehen, Tastatur, Tooltips, Loadout-Wechsel, Overlay |
 
 ## Erzeugte Dateien
 
@@ -114,7 +116,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 |---|---|---|---|---|
 | `src/data/poe2/gems.json` | `scripts/fetch-pob2-gems.mjs` | 942 | 156 | ja |
 | `src/data/poe2/base-items.json` | `scripts/fetch-pob2-bases.mjs` | 1594 | 338 | ja |
-| `src/data/poe2/tree.json` | `scripts/convert-pob2-tree.mjs` | 5422 | 960 | ja |
+| `src/data/poe2/tree.json` | `scripts/convert-pob2-tree.mjs` | 5422 | 980 | ja |
 | `src/data/poe2/classes-poe2.json` | `scripts/convert-pob2-tree.mjs` | 10 | 5 | ja |
 
 Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. Alle Daten stammen aus PoB2 Commit `3d6df1a`.
@@ -168,3 +170,5 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 31 | P5 | Echtes Log ausgewertet: Level-ups von Mitspielern sehen gleich aus, „has joined the area“ kommt nur bei Mitspielern |
 | 32 | P5 | Tracking gebaut und in der laufenden App geprüft: Typecheck grün, 494 Tests grün. Offen: Test im Spiel |
 | 33 | P5 | P5 abgenommen: Maurice hat Level und Zone im Spiel geprüft |
+| 34 | P6 | Baum gebaut und mit allen fünf Fixtures in der App geprüft: Typecheck grün, 510 Tests grün |
+| 35 | P6 | Lücken im Weg bei Builds aus 0.4 und 0.5 geklärt: GGG hat Verbindungen geändert, im eigenen Baum hängen die Builds zusammen. Die Ansicht sagt das dazu |

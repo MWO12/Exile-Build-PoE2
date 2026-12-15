@@ -2,6 +2,7 @@ import type { PobTreeSpec } from "@/domain/models";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, weaponSetName } from "@/services/pob2-view";
 import { JewelList } from "@/components/poe2/GearView";
+import { PassiveTree } from "@/components/poe2/PassiveTree";
 import { useI18n } from "@/i18n";
 
 export function PassiveList({ title, entries }: { title: string; entries: PassiveEntry[] }) {
@@ -34,10 +35,11 @@ const displayVersion = (treeVersion: string) => treeVersion.replace("_", ".");
 interface PassivesViewProps {
   spec: PobTreeSpec;
   overview: PassiveOverview;
-  previousTitle?: string;
+  /** The loadout before this one. */
+  previous?: PobTreeSpec;
 }
 
-export function PassivesView({ spec, overview, previousTitle }: PassivesViewProps) {
+export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
   const { t } = useI18n();
   const { attributes } = overview;
   const facts: Array<[string, string | number]> = [[t("passives.points"), overview.points]];
@@ -65,16 +67,18 @@ export function PassivesView({ spec, overview, previousTitle }: PassivesViewProp
             old: displayVersion(spec.treeVersion),
             current: displayVersion(BUNDLED_TREE_VERSION),
           })}{" "}
-          {overview.unknown > 0 && t("passives.unknown", { count: overview.unknown })}
+          {t("tree.gaps")} {overview.unknown > 0 && t("passives.unknown", { count: overview.unknown })}
         </p>
       )}
 
-      {previousTitle && (
+      {previous && (
         <p className="eb-meta">
-          {t("passives.comparedTo", { title: sanitizePobInlineText(previousTitle) })}{" "}
+          {t("passives.comparedTo", { title: sanitizePobInlineText(previous.title) })}{" "}
           {overview.removed.length > 0 && t("passives.removed", { names: overview.removed.join(", ") })}
         </p>
       )}
+
+      <PassiveTree previous={previous} spec={spec} />
 
       <PassiveList entries={overview.keystones} title={t("passives.keystones")} />
       <PassiveList entries={overview.ascendancy} title={t("passives.ascendancy")} />

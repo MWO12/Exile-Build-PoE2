@@ -37,9 +37,9 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
 | P4 `.build` export | done; checked in the running app and in the game |
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
-| P6 Passive tree canvas | later |
+| P6 Passive tree canvas | done; checked in the running app |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510.
 
 ## What exists (P1)
 
@@ -63,7 +63,7 @@ Other additions:
 
 - `gems.json`: `actives[name] = { id, attr: str|dex|int|none, types[], spirit?, meta? }`; `supports[name] = { id, attr, requires[], excludes[], family?, lineage?, spirit? }`. `id` is PoB's skill id (e.g. `HeraldOfIcePlayer`). Meta gems are active skills with the `Meta` skill type and carry `meta: true`; the Build Planner rejects them. `spirit` is the highest Spirit reservation over all gem levels.
 - `base-items.json`: `bases[] = { id (game metadata path), name, type, subType?, level, str?, dex?, int?, sockets?, armour?, weapon? }`. Hidden bases are skipped; free text (implicits) is not carried.
-- `tree.json`: format is documented in the header of `scripts/convert-pob2-tree.mjs`. Short keys per node: `n` name, `sid` stringId, `g/o/oi` group/orbit/index, `c` connections, `s` stats, `k` kind, `a` ascendancy, plus `sw`, `v`, `op`, `mc`, `free`, `unlock`. Not carried yet (needed for P6): icons, connection arcs, overlays, sprite coordinates, flavour text.
+- `tree.json`: format is documented in the header of `scripts/convert-pob2-tree.mjs`. Short keys per node: `n` name, `sid` stringId, `g/o/oi` group/orbit/index, `c` connections, `co` how each connection is drawn (arc radius or straight), `s` stats, `k` kind, `a` ascendancy, plus `sw`, `v`, `op`, `mc`, `vr`, `free`, `unlock`. Not carried on purpose: icons, overlays and sprite coordinates (they only serve GGG's graphics) and flavour text.
 
 ## Decisions and deviations from the original brief
 
@@ -83,6 +83,7 @@ Other additions:
 - The Build Planner needs GGG internal ids; see "Ids for `.build` files".
 - `gems.json` only holds gems a player can socket. Skills granted by items, ascendancies and default attacks, and some hidden or retired supports, appear in real exports but not there (97 ids in 95 builds). The importer keeps them, without colour.
 - `tree.json` is tree 1_0. About 3 % of the nodes in 0_5 and 4 % in 0_4 exports no longer exist there; never assume a node id resolves.
+- Connections change between tree versions too. On tree 1_0 the path of a 0_4 or 0_5 build falls into several parts, although it is unbroken on its own tree (checked for all loadouts of the fixtures). This is not a drawing bug; the view says so.
 - `npm run dev` uses a fixed port (5173). Two checkouts cannot run it at the same time; the second one stops with "Port 5173 is already in use".
 - Electron allows one running copy per user data folder. For a second instance next to a running one, start only the renderer (`npx vite --port 5174`) or pass `--user-data-dir=<folder>` to the built app.
 - In a plain browser the importer accepts raw XML only; codes and links need the desktop app.
@@ -233,9 +234,26 @@ Decisions:
 
 Open: clients in other languages (their level-up line is unknown and will not match); the path of a standalone install. The loadout only follows the level when its title contains "level N" or "lvl N" (`extractLevelHint` in `pob-selectors.ts`, upstream).
 
-### P6 Passive tree canvas (later)
+### P6 Passive tree canvas (done)
 
-Port `PassiveTreeCanvas.tsx`, `tree-decoder.ts`, `tree-encoder.ts`, `tree-sprites.ts` to PoE2 geometry; show attribute-node choices and weapon-set passives. Extend the converter with the fields listed under "Not carried yet".
+Checked on 2026-12-15 with all five fixtures in the built app (own profile): import, wheel, drag, keyboard, tooltips, overlay.
+
+| File | Purpose |
+|---|---|
+| `src/services/pob2-tree.ts` | positions, arcs, what a loadout allocates, which nodes are visible, hit testing. No drawing. Tests: `pob2-tree.test.ts` |
+| `src/components/poe2/PassiveTree.tsx` | canvas, zoom and pan, legend, tooltip; sits above the lists in `PassivesView.tsx` |
+| `scripts/convert-pob2-tree.mjs` | new fields `co` and `vr`, and `v` for Abyssal Lich |
+
+Decisions:
+- Upstream's `PassiveTreeCanvas.tsx` and `tree-*.ts` are untouched and only serve PoE1. There is no PoE2 decoder or encoder, because PoB2 exports list the node ids, and no sprites.
+- No icons: no allowed source is known (open item 6), so kinds are shapes. Circle = small passive, hexagon = notable, diamond = keystone, square = jewel socket.
+- Weapon sets differ in colour and in line style (`--set-1` to `--set-3` in `poe2.css`). Attribute passives are filled in the attribute colour, with its initial when zoomed in; the rim keeps the weapon set.
+- The rules follow PoB2's `PassiveTree.lua` and `PassiveTreeView.lua`: the sign of a connection's orbit says on which side the centre of the arc lies; passives behind an `unlock` (Oracle) or an option (`vr`, warbands) are hidden until they are available. Unlike PoB2, the lines at a class start are drawn, because there is no artwork to cover the gap.
+- Wheel zooms; fully zoomed out, it scrolls the page on to the lists. The map follows the loadout until the user moves it.
+
+To check the app while the owner plays, replace `BrowserWindow` (hidden, `offscreen: true`) and `globalShortcut` in a wrapper script before requiring `dist-electron/main.js`. Nothing then appears over the game.
+
+Not done: highlighting passives that are new since the previous loadout on the map (the tooltip and the lists mark them), jewel radii, a search.
 
 ## Do not
 

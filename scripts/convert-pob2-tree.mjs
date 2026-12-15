@@ -14,18 +14,25 @@
  *     n   name                     sid  stringId (PoB's stable string id of the passive)
  *     g   group id                 o    orbit            oi  orbit index
  *     c   connected node ids       s    stat lines (omitted when none)
+ *     co  how each connection in `c` is drawn, same order (omitted when all are 0):
+ *           0     an arc around the group if both nodes share group and orbit, else a straight line
+ *           +-n   an arc with the radius of orbit n; the sign says on which side its centre lies
+ *           null  always a straight line
  *     k   kind: small | notable | keystone | socket | attribute | classStart | ascStart | image
  *     a   ascendancy name (omitted for the main tree)
  *     sw  ascendancies that show this node as a switchable variant
- *     v   per-class variants { <ClassName>: { id, n, s } } (start-region nodes shared by two classes)
+ *     v   variants { <ClassName or ascendancy>: { id, n, s } } (start-region nodes shared by two classes,
+ *         and the nodes Abyssal Lich has in place of Lich)
  *     op  choice options [{ eid, n, s }] (Master at Arms style choices)
  *     mc  "parent" | "option" | "variant" for multiple-choice nodes
+ *     vr  { n, e? } only there while node n is set to option e (no e: while it has no option)
  *     free 1 if the node is allocated for free     unlock { n, a? } unlock constraint: node ids (and ascendancy) that must be allocated
  *   }
  *   groups[id] = [x, y]
  * Attribute nodes (+5 Str / Dex / Int) all share the choices in `attributeOptions`.
- * Not carried yet (needed for the canvas, work package P6): icons, connection arcs,
- * overlays, sprite coordinates, flavour text.
+ * Orbit indexes are evenly spaced, clockwise from the top (checked against PoB's angles).
+ * Not carried: icons, overlays and sprite coordinates (they only serve GGG's graphics, which
+ * this project does not ship), flavour text.
  *
  * Usage:  node scripts/convert-pob2-tree.mjs [treeVersion]   (default 1_0)
  *
@@ -76,7 +83,17 @@ function kindOf(node) {
   return "small";
 }
 
-function convertNode(id, raw) {
+/** Orbit value the tree uses for "draw a straight line". */
+const STRAIGHT = 2147483647;
+
+function connectionOrbit(link, orbitCount) {
+  const orbit = int(link.orbit, "connection orbit");
+  if (orbit === STRAIGHT) return null;
+  if (Math.abs(orbit) >= orbitCount) throw new Error(`Unexpected connection orbit: ${orbit}`);
+  return orbit;
+}
+
+function convertNode(id, raw, orbitCount) {
   if (int(raw.skill, "skill") !== id) throw new Error(`Node key ${id} != skill ${raw.skill}`);
 
   const node = {
@@ -88,6 +105,9 @@ function convertNode(id, raw) {
     c: (raw.connections ?? []).map((link) => int(link.id, "connection")),
   };
 
+  const orbits = (raw.connections ?? []).map((link) => connectionOrbit(link, orbitCount));
+  if (orbits.some((orbit) => orbit !== 0)) node.co = orbits;
+
   const s = stats(raw.stats, `node ${id}`);
   if (s && s.length > 0) node.s = s;
   node.k = kindOf(raw);
@@ -97,6 +117,13 @@ function convertNode(id, raw) {
   else if (raw.isMultipleChoiceOption) node.mc = "option";
   else if (raw.isMultipleChoiceVariant) node.mc = "variant";
   if (raw.isFreeAllocate) node.free = 1;
+
+  if (raw.variantRequirement) {
+    node.vr = { n: int(raw.variantRequirement.nodeId, "variant node") };
+    if (raw.variantRequirement.effectId !== undefined) {
+      node.vr.e = int(raw.variantRequirement.effectId, "variant effectId");
+    }
+  }
 
   if (raw.unlockConstraint) {
     // Two shapes occur: { ascendancy, nodes } and { nodes } (no ascendancy).
@@ -115,15 +142,16 @@ function convertNode(id, raw) {
     }));
   } else if (options && typeof options === "object") {
     for (const [key, value] of Object.entries(options)) {
+      const isSwitch = value && typeof value === "object" && "ascendancyName" in value;
+      if (isSwitch) (node.sw ??= []).push(text(value.ascendancyName, "switch ascendancy", 60));
+
       if (value && typeof value === "object" && "id" in value) {
         (node.v ??= {})[text(key, "variant class", 40)] = {
           id: int(value.id, "variant id"),
           n: text(value.name, "variant name", 120),
           s: stats(value.stats, "variant") ?? [],
         };
-      } else if (value && typeof value === "object" && "ascendancyName" in value) {
-        (node.sw ??= []).push(text(value.ascendancyName, "switch ascendancy", 60));
-      } else {
+      } else if (!isSwitch) {
         throw new Error(`Unknown option shape on node ${id}: ${key}`);
       }
     }
@@ -136,11 +164,20 @@ async function main() {
   const lua = await fetchPob2(`TreeData/${TREE_VERSION}/tree.lua`);
   const tree = evalReturnedTable(parseLua(lua));
 
+  const { orbitRadii, skillsPerOrbit, orbitAnglesByOrbit } = tree.constants;
+  skillsPerOrbit.forEach((count, orbit) => {
+    for (let index = 0; index < count; index += 1) {
+      if (Math.abs(orbitAnglesByOrbit[orbit][index] - (2 * Math.PI * index) / count) > 1e-9) {
+        throw new Error(`Orbit ${orbit} is not evenly spaced`);
+      }
+    }
+  });
+
   const nodes = {};
   const kindCount = {};
   for (const [key, raw] of Object.entries(tree.nodes)) {
     const id = Number(key);
-    const node = convertNode(id, raw);
+    const node = convertNode(id, raw, orbitRadii.length);
     nodes[id] = node;
     kindCount[node.k] = (kindCount[node.k] ?? 0) + 1;
   }
@@ -156,6 +193,8 @@ async function main() {
     for (const target of node.c) {
       if (!nodes[target]) throw new Error(`Node ${id} connects to missing node ${target}`);
     }
+    if (node.oi >= skillsPerOrbit[node.o]) throw new Error(`Node ${id} is outside its orbit`);
+    if (node.vr && !nodes[node.vr.n]) throw new Error(`Node ${id} depends on missing node ${node.vr.n}`);
     if (!rawGroups[node.g]) throw new Error(`Node ${id} has missing group ${node.g}`);
   }
   for (const [groupId, group] of Object.entries(rawGroups)) {
@@ -186,8 +225,8 @@ async function main() {
   const treeJson = {
     source: { ...POB2_SOURCE, treeVersion: TREE_VERSION },
     bounds: [round(tree.min_x), round(tree.min_y), round(tree.max_x), round(tree.max_y)],
-    orbitRadii: tree.constants.orbitRadii,
-    skillsPerOrbit: tree.constants.skillsPerOrbit,
+    orbitRadii,
+    skillsPerOrbit,
     jewelSlots: tree.jewelSlots.map((id) => int(id, "jewel slot")),
     attributeOptions,
     groups,

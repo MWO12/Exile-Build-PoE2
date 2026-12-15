@@ -15,6 +15,7 @@ const PINNED = { repo: "PathOfBuildingCommunity/PathOfBuilding-PoE2", commit: "3
 type TreeNode = {
   n: string; sid: string; g: number; o: number; oi: number; c: number[]; s?: string[]; k: string; a?: string;
   sw?: string[]; v?: Record<string, { id: number; n: string; s: string[] }>; op?: unknown[]; mc?: string;
+  co?: Array<number | null>; vr?: { n: number; e?: number };
 };
 const nodes = tree.nodes as unknown as Record<string, TreeNode>;
 
@@ -114,6 +115,22 @@ describe("PoE2 passive tree", () => {
     expect(tree.attributeOptions.map((option) => option.n)).toEqual(["Strength", "Dexterity", "Intelligence"]);
     expect(Object.values(nodes).filter((node) => node.k === "attribute")).toHaveLength(305);
     expect(nodes["97"].v).toMatchObject({ Duelist: { id: 15734 }, Mercenary: { id: 13874 } });
+  });
+
+  it("keeps how connections are drawn, in the order of the connections", () => {
+    const drawn = Object.values(nodes).filter((node) => node.co);
+
+    expect(drawn.length).toBe(1786);
+    expect(drawn.every((node) => node.co!.length === node.c.length)).toBe(true);
+    // Arc radii are orbit numbers; null forces a straight line.
+    expect(drawn.flatMap((node) => node.co!).every((orbit) => orbit === null || Math.abs(orbit) < tree.orbitRadii.length)).toBe(true);
+    expect(nodes["144"]).toMatchObject({ c: [26598, 26098], co: [null, 0] });
+  });
+
+  it("names the choice that brings a warband passive, and what Abyssal Lich has instead", () => {
+    expect(nodes["2349"].vr).toEqual({ n: 635, e: 20051 });
+    expect(nodes["2714"].vr).toEqual({ n: 635 });
+    expect(nodes["2516"]).toMatchObject({ n: "Price of Power", v: { "Abyssal Lich": { n: "Steward of Kulemak" } } });
   });
 
   it("models switchable ascendancy nodes (Lich / Abyssal Lich)", () => {

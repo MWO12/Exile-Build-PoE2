@@ -60,7 +60,7 @@ export function Poe2TabContent({
   switch (activeTab) {
     case "tree":
       return view.spec && view.passives ? (
-        <PassivesView overview={view.passives} previousTitle={view.previous?.title} spec={view.spec} />
+        <PassivesView overview={view.passives} previous={view.previous} spec={view.spec} />
       ) : (
         <p className="eb-empty">{t("passives.empty")}</p>
       );

@@ -34,6 +34,13 @@
   --attr-int: #6f9ff2;
   --mod: #a9b4e8;
 
+  /* Passives that only count in one weapon set; away from the attribute colours. */
+  --set-1: #45c4c9;
+  --set-2: #cf8cf0;
+  --set-3: #c6d65b;
+  --tree-line: #404a59;
+  --tree-node: #677389;
+
   /* Upstream tokens, for the parts that still use styles.css. */
   font-family: var(--font-ui);
   --bg-app: var(--ground);
@@ -1366,6 +1373,89 @@ body[data-view="main"] {
   color: var(--bone-0);
 }
 
+/* ── Passive tree ── */
+
+.eb-tree-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.eb-tree-bar .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+
+.eb-tree-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--bone-1);
+  font-size: 0.82rem;
+  list-style: none;
+}
+
+.eb-tree-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eb-tree-legend svg {
+  width: 30px;
+  height: 4px;
+}
+
+.eb-tree-map {
+  position: relative;
+  height: clamp(320px, 64vh, 760px);
+}
+
+.eb-tree-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.eb-tree-map canvas:active {
+  cursor: grabbing;
+}
+
+.eb-tree-tip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(320px, 70%);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.eb-tree-tip p {
+  margin: 3px 0 0;
+}
+
+.eb-tree-tip .eb-tags {
+  margin: 4px 0;
+}
+
+.eb-tree-tip .eb-tree-jewel {
+  margin-top: 8px;
+}
+
 /* ── Narrow containers (the overlay, small windows) ── */
 
 @container (max-width: 1000px) {
@@ -1388,6 +1478,14 @@ body[data-view="main"] {
 }
 
 @container (max-width: 640px) {
+  .eb-tree-map {
+    height: 300px;
+  }
+
+  .eb-tree-legend {
+    margin-left: 0;
+  }
+
   .eb-overview,
   .eb-gear,
   .eb-skill {

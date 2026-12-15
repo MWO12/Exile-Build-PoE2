@@ -19,8 +19,10 @@ interface TreeNode {
   free?: 1;
 }
 
-const { source, nodes: TREE_NODES } = treeData as unknown as {
+const { source, attributeOptions, nodes: TREE_NODES } = treeData as unknown as {
   source: { treeVersion: string };
+  /** Strength, Dexterity, Intelligence. */
+  attributeOptions: Array<{ n: string; s: string[] }>;
   nodes: Record<string, TreeNode | undefined>;
 };
 
@@ -66,8 +68,25 @@ export function getChosenOption(id: number, spec: PobTreeSpec) {
   return TREE_NODES[id]?.op?.find((option) => option.eid === spec.variantNodes?.[id]);
 }
 
+/** What a "+5 to any attribute" passive is set to. */
+function getChosenAttribute(id: number, { attributeNodes }: PobTreeSpec) {
+  const index = (["str", "dex", "int"] as const).findIndex((attribute) => attributeNodes?.[attribute].includes(id));
+  return attributeOptions[index];
+}
+
+/** Name and stats of a passive as this loadout has it: its choices and the variant of its class or ascendancy. */
+export function describePassive(id: number, spec: PobTreeSpec) {
+  const node = TREE_NODES[id];
+  return node && describeNode(node, id, spec);
+}
+
 function describeNode(node: TreeNode, id: number, spec: PobTreeSpec) {
-  const shown = getChosenOption(id, spec) ?? node.v?.[spec.className ?? ""] ?? node;
+  const shown =
+    getChosenOption(id, spec) ??
+    getChosenAttribute(id, spec) ??
+    node.v?.[spec.ascendancy ?? ""] ??
+    node.v?.[spec.className ?? ""] ??
+    node;
 
   // One entry can hold several lines ("...\nEnergy Shield does not Recharge").
   return { name: shown.n, stats: (shown.s ?? []).flatMap((line) => line.split("\n")) };

@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Passives that Abyssal Lich has in place of Lich are listed with their own names and stats.
 - The checklist follows the selected loadout: switching it updates the tree, main skill and gear
   entries at once, and each loadout keeps its own ticks.
 - The copy button in the build list shows its check mark again.
@@ -45,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Interactive passive tree for PoE2 builds, in the desktop window and the overlay: zoom, move,
+  hover for names and stats. It shows the passives of the selected loadout, what attribute
+  passives are set to, socketed jewels, and the passives of each weapon set in their own colour
+  and line style. Nodes are plain shapes, no game graphics. The list of keystones and notables
+  stays below the tree.
 - Level from the game: link a build to a character, and its level-ups in the game's `Client.txt`
   set the level of the build and switch to the loadout meant for it. The overlay shows the current
   zone. The log is found in any Steam library, or chosen by hand, and is only read.
