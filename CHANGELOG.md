@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   weapon set, armour and jewellery, with runes; passives are a list of keystones, ascendancy
   passives and notables that marks what is new since the previous loadout. Builds with several
   loadouts get a track to switch between them.
-- Link, code and file import share one field, which also takes a dropped `.xml` file. Deleting a
+- Link, code and file import share one field, which also takes dropped `.xml` and `.build` files. Deleting a
   build asks for confirmation.
 - Challenge Mode still runs on PoE1 data and is hidden. Build with `VITE_CHALLENGE_MODE=true` to
   show it.
@@ -46,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Import of `.build` files, the format of the in-game Build Planner, which sites such as Maxroll
+  offer for download. Several files can be picked or dropped at once; the files of one build
+  become one entry, with a loadout for each level at which passives, skills or gear change.
+- Order of the passives for imported `.build` files: a list below the tree, step numbers on the
+  tree when zoomed in, and the step in the tooltip.
 - Interactive passive tree for PoE2 builds, in the desktop window and the overlay: zoom, move,
   hover for names and stats. It shows the passives of the selected loadout, what attribute
   passives are set to, socketed jewels, and the passives of each weapon set in their own colour
@@ -65,7 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `src/data/poe2/`; the PoE1 `data:*` scripts and files are untouched.
   - `data:gems2` (`fetch-pob2-gems.mjs`): 314 active skill gems and 628 support gems
     with attribute, skill types, support requirements/exclusions, Spirit reservation,
-    lineage and meta flags.
+    lineage and meta flags, and the names for the 1243 gem ids used in `.build` files.
   - `data:bases2` (`fetch-pob2-bases.mjs`): 1594 base items keyed by game metadata path,
     including the PoE2-only types (crossbow, spear, flail, focus, talisman, trap tool,
     quiver, charm).

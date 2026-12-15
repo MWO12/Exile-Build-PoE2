@@ -12,6 +12,10 @@
  *    Planner does not accept them. The `support = true` entries inside the act_*
  *    files are hidden helper skills of those gems, not gems, and are skipped.
  *
+ * `items` maps the game id of a gem item (last part of `Metadata/Items/Gems/...`), which
+ * `.build` files use, to `[name, skill id]`. It also covers gems without an entry in the
+ * tables above, such as skills granted by ascendancies.
+ *
  * Only fields the app reads are written; descriptions and stat tables are dropped.
  *
  * Usage:  node scripts/fetch-pob2-gems.mjs
@@ -27,6 +31,7 @@ import {
   fetchPob2,
   parseLua,
   collectAssignments,
+  evalReturnedTable,
   skillTypeNames,
   safeName,
   safeIdent,
@@ -53,6 +58,23 @@ function attrOf(gem) {
 async function readFile(file) {
   const lua = await fetchPob2(`Data/Skills/${file}.lua`);
   return collectAssignments(parseLua(lua), "skills");
+}
+
+/** Minion gems are named after the chosen monster ("Spectre: {0}"); the id does not say which. */
+async function readGemItems() {
+  const items = {};
+  let rejected = 0;
+
+  for (const gem of Object.values(evalReturnedTable(parseLua(await fetchPob2("Data/Gems.lua"))))) {
+    const id = safeIdent(String(gem.gameId ?? "").split("/").pop());
+    const name = safeName(String(gem.name ?? "").replace(/: \{0\}$/, ""));
+    const skillId = safeIdent(gem.grantedEffectId);
+
+    if (!id || !name || !skillId || items[id]) rejected++;
+    else items[id] = [name, skillId];
+  }
+
+  return { items, rejected };
 }
 
 async function main() {
@@ -130,10 +152,13 @@ async function main() {
   const sortKeys = (record) =>
     Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
+  const { items, rejected } = await readGemItems();
+
   const output = {
     source: POB2_SOURCE,
     actives: sortKeys(actives),
     supports: sortKeys(supports),
+    items: sortKeys(items),
   };
 
   for (const [file, stat] of Object.entries(stats)) {
@@ -143,6 +168,8 @@ async function main() {
         (stat.rejected ? `, ${stat.rejected} REJECTED` : ""),
     );
   }
+
+  console.log(`  items    ${Object.keys(items).length} gem items${rejected ? `, ${rejected} REJECTED` : ""}`);
 
   const json = JSON.stringify(output);
   writeFileSync(OUT_PATH, json + "\n");

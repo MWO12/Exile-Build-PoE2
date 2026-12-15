@@ -19,6 +19,7 @@ import {
   UserProgress,
 } from "@/domain/models";
 import { resolveSpecClass } from "@/domain/poe2-classes";
+import { isPlannerSource, parsePlannerData } from "@/services/build-planner-import";
 import { createChallengeBuild, rehydrateChallengeBuild } from "@/services/challenge/challenge-build";
 import { parseChallengeCode } from "@/services/challenge/rng";
 import { remoteErrorMessage } from "@/services/desktop-error";
@@ -270,8 +271,10 @@ function namedTitle(sets: Array<{ title: string }>, active: { title: string } | 
 function createSnapshotActions(pob: PobData) {
   const activeSpec = getActivePobTreeSpec(pob);
   const mainSkill = getActivePobMainSkill(pob);
+  // Planner files come with a description of the build, not with steps to tick off.
+  const isPlanner = pob.origin === "planner";
   const noteActions = dedupeSnapshotActions(
-    splitNoteSections(pob.notes)
+    splitNoteSections(isPlanner ? "" : pob.notes)
       .map((section) => createActionFromNoteSection(section))
       .filter((action): action is SnapshotAction => Boolean(action)),
   );
@@ -287,7 +290,7 @@ function createSnapshotActions(pob: PobData) {
     ...(itemSetTitle
       ? [{ text: t("importer.reviewGear", { name: itemSetTitle }), type: "gear" as const, loadoutPart: "gear" as const }]
       : [{ text: t("importer.checkImportedGear"), type: "gear" as const, loadoutPart: "gear" as const }]),
-    ...(pob.notes
+    ...(pob.notes && !isPlanner
       ? [{ text: t("importer.openPobNotes"), type: "note" as const, required: false }]
       : []),
   ];
@@ -920,8 +923,9 @@ export async function createImportedBuild(sourceType: BuildSourceType, sourceVal
     return createChallengeBuild(parsed.difficulty, parsed.seed);
   }
 
-  const xml = await resolvePobXml(sourceType, sourceValue);
-  const { name, className, ascendancy, notes, pob } = parsePobData(xml);
+  const { name, className, ascendancy, notes, pob } = isPlannerSource(sourceValue)
+    ? parsePlannerData(sourceValue)
+    : parsePobData(await resolvePobXml(sourceType, sourceValue));
   const id = crypto.randomUUID();
 
   return {

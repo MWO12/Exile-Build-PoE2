@@ -97,6 +97,8 @@ export interface PobTreeSpec {
   attributeNodes?: PobAttributeNodes;
   /** Choices on multiple-choice passives: nodeId → effectId. */
   variantNodes?: Record<string, number>;
+  /** Order in which to take the passives: nodeId → step. Each weapon set counts on its own. */
+  allocationSteps?: Record<string, number>;
   /** PoE1 only. Mastery selections: nodeId → effectId (plain object for JSON persistence) */
   masteryEffects?: Record<string, number>;
   isActive: boolean;
@@ -190,6 +192,8 @@ export interface PobItem {
 }
 
 export interface PobData {
+  /** Set when the data comes from `.build` files, which know no gem levels and no main skill. */
+  origin?: "planner";
   version?: string;
   level: number;
   /** PoE1 only, like both pantheon fields. */

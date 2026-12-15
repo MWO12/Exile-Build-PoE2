@@ -1,6 +1,7 @@
 import { type DragEvent, useState } from "react";
 import type { BuildSourceType } from "@/domain/models";
 import { useI18n } from "@/i18n";
+import { groupImportFiles } from "@/services/build-planner-import";
 
 interface ImportFormProps {
   /** The start screen gives the form more room than the sidebar. */
@@ -22,26 +23,42 @@ export function ImportForm({ large = false, busy, error, onImport }: ImportFormP
   const [value, setValue] = useState("");
   const [isDropTarget, setDropTarget] = useState(false);
   const [isEmptyError, setEmptyError] = useState(false);
+  const [fileError, setFileError] = useState("");
 
   const importText = async () => {
     const source = value.trim();
     setEmptyError(!source);
+    setFileError("");
     if (source && (await onImport(detectSourceType(source), source))) setValue("");
   };
 
-  const importFile = async (file?: File) => {
-    if (!file) return;
+  const importFiles = async (files: File[]) => {
+    if (files.length === 0) return;
     setEmptyError(false);
-    await onImport("file", await file.text());
+    setFileError("");
+
+    const contents = await Promise.all(files.map((file) => file.text()));
+    let sources: string[];
+
+    try {
+      sources = groupImportFiles(contents);
+    } catch (caughtError) {
+      setFileError(caughtError instanceof Error ? caughtError.message : t("import.genericError"));
+      return;
+    }
+
+    for (const source of sources) {
+      if (!(await onImport("file", source))) return;
+    }
   };
 
   const handleDrop = (event: DragEvent) => {
     event.preventDefault();
     setDropTarget(false);
-    void importFile(event.dataTransfer.files[0]);
+    void importFiles([...event.dataTransfer.files]);
   };
 
-  const message = isEmptyError ? t("import.emptyError") : error;
+  const message = isEmptyError ? t("import.emptyError") : fileError || error;
 
   return (
     <form
@@ -83,15 +100,17 @@ export function ImportForm({ large = false, busy, error, onImport }: ImportFormP
         <label className="eb-button">
           {t("import.chooseFile")}
           <input
-            accept=".xml,.txt"
+            accept=".build,.xml,.txt"
+            multiple
             onChange={(event) => {
-              void importFile(event.target.files?.[0]);
+              void importFiles([...(event.target.files ?? [])]);
               event.target.value = "";
             }}
             type="file"
           />
         </label>
       </div>
+      <p className="eb-meta">{t("import.fileHint")}</p>
     </form>
   );
 }

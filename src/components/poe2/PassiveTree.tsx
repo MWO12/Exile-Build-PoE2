@@ -36,6 +36,8 @@ interface Size {
 }
 
 const MAX_SCALE = 0.5;
+/** From here on the steps of the allocation order have room next to their passives. */
+const STEP_SCALE = 0.06;
 /** CSS pixels around a fitted area; leaves room for the name above an ascendancy. */
 const MARGIN = 45;
 /** Weapon sets differ in the line too, not only in colour. In line widths, by weapon set. */
@@ -212,6 +214,17 @@ function paint(canvas: HTMLCanvasElement, { width, height }: Size, view: View, s
       context.fillStyle = colour("--ground");
       context.font = `600 ${radius * 1.2}px ${colour("--font-ui")}`;
       context.fillText(initials[attribute], node.x, node.y + radius * 0.08);
+    }
+
+    const step = spec.allocationSteps?.[id];
+    if (step && scale >= STEP_SCALE) {
+      context.font = `600 ${px(11)}px ${colour("--font-ui")}`;
+      context.lineWidth = px(3);
+      context.lineJoin = "round";
+      context.strokeStyle = colour("--ground");
+      context.strokeText(String(step), node.x, node.y - radius - px(8));
+      context.fillStyle = colour("--bone-0");
+      context.fillText(String(step), node.x, node.y - radius - px(8));
     }
   }
 
@@ -450,6 +463,9 @@ function NodeTip({ hover: { node, x, y }, size, spec, previous, tree }: NodeTipP
       {!isStart && (
         <div className="eb-tags">
           {set === undefined && <span className="eb-tag">{t("tree.notAllocated")}</span>}
+          {spec.allocationSteps?.[node.id] && (
+            <span className="eb-tag">{t("tree.step", { step: spec.allocationSteps[node.id] })}</span>
+          )}
           {Boolean(set) && <span className="eb-tag">{t("weaponSet.only", { set: weaponSetName(set!) })}</span>}
           {set !== undefined && previous && !previous.nodes?.includes(node.id) && (
             <span className="eb-tag is-strong">{t("passives.new")}</span>

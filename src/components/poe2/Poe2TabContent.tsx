@@ -72,7 +72,8 @@ export function Poe2TabContent({
       return <GearView condensed={condensed} overview={view.gear} setTitle={deviatingTitle(view.itemSet?.title)} />;
 
     case "notes": {
-      const slotNotes = Object.entries(view.gear.notes);
+      // In planner files these are the stats to look for, which belong to the gear tab.
+      const slotNotes = pob.origin === "planner" ? [] : Object.entries(view.gear.notes);
       const gemNotes = view.skills.rows.flatMap((row) => row.group.gems.filter((gem) => gem.note));
 
       return (

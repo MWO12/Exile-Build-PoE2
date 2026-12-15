@@ -74,7 +74,8 @@ export function LoadoutTrack({ pob, onSelect }: LoadoutProps) {
               onClick={() => onSelect(spec.id)}
             >
               <span className="eb-track-ring" />
-              <span className="eb-track-title">{sanitizePobInlineText(spec.title)}</span>
+              {/* The line below says the level already. */}
+              <span className="eb-track-title">{sanitizePobInlineText(spec.title).replace(/^Level \d+ · /, "")}</span>
               <span className="eb-track-points">
                 {spec.levelHint
                   ? t("loadout.fromLevel", { level: spec.levelHint })

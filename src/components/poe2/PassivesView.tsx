@@ -1,6 +1,6 @@
 import type { PobTreeSpec } from "@/domain/models";
 import { sanitizePobInlineText } from "@/services/pob-display";
-import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, weaponSetName } from "@/services/pob2-view";
+import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, describeOrder, weaponSetName } from "@/services/pob2-view";
 import { JewelList } from "@/components/poe2/GearView";
 import { PassiveTree } from "@/components/poe2/PassiveTree";
 import { useI18n } from "@/i18n";
@@ -30,6 +30,28 @@ export function PassiveList({ title, entries }: { title: string; entries: Passiv
   );
 }
 
+/** In which order to take the passives: each row is the way to the next passive worth naming. */
+function OrderList({ spec }: { spec: PobTreeSpec }) {
+  const { t } = useI18n();
+
+  return describeOrder(spec).map(({ set, legs }) => (
+    <section className="eb-area" key={set}>
+      <h3>
+        {t("passives.order")} <span>{set > 0 && t("weaponSet.only", { set: weaponSetName(set) })}</span>
+      </h3>
+      <p className="eb-meta">{t("passives.orderHint")}</p>
+      <ol className="eb-order">
+        {legs.map(({ from, to, name }) => (
+          <li key={from}>
+            <span className="eb-order-step">{from === to ? to : `${from}–${to}`}</span>
+            {name ? <strong className="eb-name">{name}</strong> : <span>{t("passives.orderRest")}</span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ));
+}
+
 const displayVersion = (treeVersion: string) => treeVersion.replace("_", ".");
 
 interface PassivesViewProps {
@@ -48,6 +70,7 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
   if (overview.ascendancyPoints > 0) facts.push([t("passives.ascendancy"), overview.ascendancyPoints]);
   if (attributes) {
     facts.push([t("passives.attributes"), `${attributes.str} / ${attributes.dex} / ${attributes.int}`]);
+    if (attributes.open) facts.push([t("passives.attributesOpen"), attributes.open]);
   }
 
   return (
@@ -71,6 +94,10 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
         </p>
       )}
 
+      {spec.treeVersion === BUNDLED_TREE_VERSION && overview.unknown > 0 && (
+        <p className="eb-hint">{t("passives.unknownIds", { count: overview.unknown })}</p>
+      )}
+
       {previous && (
         <p className="eb-meta">
           {t("passives.comparedTo", { title: sanitizePobInlineText(previous.title) })}{" "}
@@ -79,6 +106,8 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
       )}
 
       <PassiveTree previous={previous} spec={spec} />
+
+      <OrderList spec={spec} />
 
       <PassiveList entries={overview.keystones} title={t("passives.keystones")} />
       <PassiveList entries={overview.ascendancy} title={t("passives.ascendancy")} />

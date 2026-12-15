@@ -38,8 +38,9 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P4 `.build` export | done; checked in the running app and in the game |
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
+| P7 Import `.build` | done; checked in the running app |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532.
 
 ## What exists (P1)
 
@@ -47,7 +48,7 @@ Source of all PoE2 data: Path of Building Community PoE2, repo `PathOfBuildingCo
 
 | npm script | Script | Output |
 |---|---|---|
-| `data:gems2` | `scripts/fetch-pob2-gems.mjs` | `src/data/poe2/gems.json` (314 active, 628 supports) |
+| `data:gems2` | `scripts/fetch-pob2-gems.mjs` | `src/data/poe2/gems.json` (314 active, 628 supports, 1243 names by game id) |
 | `data:bases2` | `scripts/fetch-pob2-bases.mjs` | `src/data/poe2/base-items.json` (1594 bases) |
 | `data:tree2` | `scripts/convert-pob2-tree.mjs [treeVersion]` | `src/data/poe2/tree.json` (5422 nodes), `src/data/poe2/classes-poe2.json` (10 classes, 27 ascendancies) |
 | `data:poe2` | all three | |
@@ -117,7 +118,7 @@ Research for P4, compared with 12 `.build` files in the owner's `BuildPlanner` f
 
 - **Passives**: all 1331 entries equal a `sid` in `tree.json`. No mapping table is needed.
 - **Per-class variants**: the files use the id of the base node, never a variant. PoB2 exports also save only the base node (95 builds), so variants matter for display only.
-- **Skills and supports**: all 168 ids equal a `gameId` in PoB2's `Data/Gems.lua`, which is the `gemId` in the XML (`PobGem.gemId`). `gems.json` does not carry it; it is not needed for imported builds. None of the files contains a meta gem.
+- **Skills and supports**: all 168 ids equal a `gameId` in PoB2's `Data/Gems.lua`, which is the `gemId` in the XML (`PobGem.gemId`). `gems.json` carries them since P7 as `items`, keyed by the last path segment, which is unique. None of the files contains a meta gem.
 - **Ascendancy**: the internal id (`Mercenary2`, `Witch1`), as in `classes-poe2.json`.
 - **Weapon sets**: `weapon_set` is 1 or 2 and absent for normal passives.
 - **Levels**: `level_interval` is always a pair such as `[1, 100]`.
@@ -254,6 +255,30 @@ Decisions:
 To check the app while the owner plays, replace `BrowserWindow` (hidden, `offscreen: true`) and `globalShortcut` in a wrapper script before requiring `dist-electron/main.js`. Nothing then appears over the game.
 
 Not done: highlighting passives that are new since the previous loadout on the map (the tooltip and the lists mark them), jewel radii, a search.
+
+### P7 Import `.build` (done)
+
+Wanted by the owner, to see Maxroll builds in the app. Maxroll's planner only offers `.build` downloads; the user downloads the files, the app never contacts Maxroll. Checked on 2026-12-15 in the built app (own profile) with the owner's 12 files, which hold 6 builds. They are third-party guide content and not committed; the tests use invented builds and the app's own export.
+
+| File | Purpose |
+|---|---|
+| `src/services/build-planner-import.ts` | groups the files by build and turns them into `PobData`. Tests: `build-planner-import.test.ts` |
+| `src/services/importer.ts` | branches on `isPlannerSource()`; `pob.origin` is `planner` for these builds |
+| `src/components/poe2/ImportForm.tsx` | several files at once, picked or dropped |
+| `src/services/pob2-view.ts` (`describeOrder`), `PassivesView.tsx`, `PassiveTree.tsx` | order of the passives |
+
+What the files look like, beyond "Ids for `.build` files" (seen in Maxroll's files, not documented anywhere):
+- Files of one build share `link`; the stage is the part of `name` after the last ` - `. Names are cut off at 40 characters.
+- Every passive has its step in `additional_text` (`Allocation Step #12`). Weapon sets count separately.
+- The attribute an attribute passive is set to is given only by the colour of the word "Attribute". Other choices name the stat.
+- Passives, skills and gear of one stage can start at different levels, and the intervals of skills differ inside a file. So there is one loadout per level at which anything changes, and each section keeps the previous stage until the new one starts.
+
+Decisions:
+- Loadouts are titled `Level 45 · Campaign`, because tree, skill set and item set are matched by title and the level is read from it. The track strips the level.
+- Files with the same start level, such as the app's own export, are alternatives and become one loadout each.
+- The files name no main skill, gem levels or item mods, so the app shows none. Item texts become notes in the gear tab.
+- Ids missing in the bundled tree are counted and reported in the passives tab, not dropped silently.
+- All files of a build have to be imported together; importing a later stage alone makes a second build.
 
 ## Do not
 

@@ -73,7 +73,7 @@ const START_KINDS = new Set(["classStart", "ascStart", "image"]);
  * PoB slot → GGG inventory, from PoB2's `Data/InventorySlots.lua`, which is generated from the
  * game data. Other planners put charms in `Trinket1`; the game loads that but does not show them.
  */
-const INVENTORIES: Record<string, [id: string, slotX: number]> = {
+export const PLANNER_INVENTORIES: Record<string, [id: string, slotX: number]> = {
   "Weapon 1": ["Weapon1", 0],
   "Weapon 2": ["Offhand1", 0],
   "Weapon 1 Swap": ["Weapon2", 0],
@@ -251,7 +251,7 @@ function exportSlots(pob: PobData) {
     // Jewels belong to the passive they are socketed in.
     if ((!item && !slot.note) || gearAreaOf(slot.name) === "jewels") continue;
 
-    const inventory = Object.hasOwn(INVENTORIES, slot.name) ? INVENTORIES[slot.name] : undefined;
+    const inventory = Object.hasOwn(PLANNER_INVENTORIES, slot.name) ? PLANNER_INVENTORIES[slot.name] : undefined;
 
     if (!inventory) {
       skipped.push(slot.name);

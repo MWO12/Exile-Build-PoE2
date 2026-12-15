@@ -20,9 +20,10 @@ interface GemInfo {
   color?: GemColor;
 }
 
-const { actives, supports } = gemsData as unknown as {
+const { actives, supports, items } = gemsData as unknown as {
   actives: Record<string, GemEntry>;
   supports: Record<string, GemEntry>;
+  items: Record<string, [name: string, skillId: string]>;
 };
 
 const ATTR_TO_COLOR: Record<string, GemColor> = { str: "red", dex: "green", int: "blue", none: "white" };
@@ -60,6 +61,15 @@ export function lookupGem(skillId: string, gemId: string, name: string): GemInfo
     isMeta: Boolean(byName?.meta),
     color: byName ? ATTR_TO_COLOR[byName.attr] : undefined,
   };
+}
+
+// The folder in front of the id is spelled in three ways, the last part is unique.
+const GEM_ITEMS = new Map(Object.entries(items).map(([id, item]) => [id.toLowerCase(), item]));
+
+/** Name and skill id of a gem by its game id (`Metadata/Items/Gems/SkillGemVolcano`). */
+export function lookupGemItem(gemId: string) {
+  const [name, skillId] = GEM_ITEMS.get(gemId.split("/").at(-1)!.toLowerCase()) ?? [];
+  return name && skillId ? { name, skillId } : undefined;
 }
 
 const BASE_NAMES = new Set(

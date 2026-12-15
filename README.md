@@ -5,7 +5,7 @@ Open-source Windows desktop overlay for Path of Exile 2 build progression, power
 > **Fork notice / status: work in progress.** This project is a fork of [Exile Build PoE](https://github.com/IrugaDesu/Exile-Build-PoE) by IrugaDesu (GPL-3.0-only), being converted from Path of Exile 1 to Path of Exile 2. Most of the text and features below still describe the upstream PoE1 tool and are being replaced step by step. See [CHANGELOG.md](./CHANGELOG.md) for what has actually changed in this fork.
 >
 > **Planned scope (PoE2):**
-> 1. Import builds from Path of Building 2 (PoB code, pobb.in link, `.xml` file you provide yourself).
+> 1. Import builds from Path of Building 2 (PoB code, pobb.in link, `.xml` file you provide yourself) or from `.build` files of the in-game Build Planner.
 > 2. Show them in the desktop window and the always-on-top overlay (overview, gems, gear, notes, level checklist).
 > 3. Optionally export them as `.build` files for the in-game Build Planner.
 > 4. Take the level of your character and the current zone from the game's log `Client.txt` (read-only, English client).

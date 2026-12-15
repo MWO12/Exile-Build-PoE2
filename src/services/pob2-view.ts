@@ -42,7 +42,8 @@ export interface PassiveOverview {
   points: number;
   ascendancyPoints: number;
   weaponSetPoints: number;
-  attributes?: { str: number; dex: number; int: number };
+  /** `open`: attribute passives the build leaves to the player, absent when there are none. */
+  attributes?: { str: number; dex: number; int: number; open?: number };
   keystones: PassiveEntry[];
   ascendancy: PassiveEntry[];
   notables: PassiveEntry[];
@@ -158,10 +159,54 @@ export function describePassives(spec: PobTreeSpec, previous?: PobTreeSpec): Pas
 
   if (spec.attributeNodes) {
     const { str, dex, int } = spec.attributeNodes;
-    overview.attributes = { str: str.length, dex: dex.length, int: int.length };
+    const chosen = new Set([...str, ...dex, ...int]);
+    const open = [...now].filter((id) => TREE_NODES[id]?.k === "attribute" && !chosen.has(id)).length;
+    overview.attributes = { str: str.length, dex: dex.length, int: int.length, ...(open > 0 && { open }) };
   }
 
   return overview;
+}
+
+export interface AllocationOrder {
+  /** 0 for the passives that always count, otherwise the weapon set, which has steps of its own. */
+  set: number;
+  /** Steps that lead to a passive worth naming. The last entry can be without a name. */
+  legs: Array<{ from: number; to: number; name?: string }>;
+}
+
+/** The order the author takes the passives in, if the build has one. */
+export function describeOrder(spec: PobTreeSpec): AllocationOrder[] {
+  const setOf = new Map(
+    Object.entries(spec.weaponSetNodes ?? {}).flatMap(([set, ids]) => ids.map((id) => [id, Number(set)] as const)),
+  );
+  const bySet = new Map<number, Array<[step: number, id: number]>>();
+
+  for (const [key, step] of Object.entries(spec.allocationSteps ?? {})) {
+    const id = Number(key);
+    const set = setOf.get(id) ?? 0;
+    if (!bySet.has(set)) bySet.set(set, []);
+    bySet.get(set)!.push([step, id]);
+  }
+
+  return [...bySet]
+    .sort(([left], [right]) => left - right)
+    .map(([set, steps]) => {
+      const legs: AllocationOrder["legs"] = [];
+      let from: number | undefined;
+
+      steps.sort(([left], [right]) => left - right);
+      for (const [index, [step, id]] of steps.entries()) {
+        const node = TREE_NODES[id]!;
+        const named = isHighlight(node);
+
+        from ??= step;
+        if (!named && index < steps.length - 1) continue;
+        legs.push({ from, to: step, name: named ? describeNode(node, id, spec).name : undefined });
+        from = undefined;
+      }
+
+      return { set, legs };
+    });
 }
 
 /** What is new in this loadout comes first, then by name. */

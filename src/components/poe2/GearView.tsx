@@ -1,5 +1,5 @@
 import type { PobItem, PobTreeSocket } from "@/domain/models";
-import { parsePobItemDetailed, sanitizePobInlineText } from "@/services/pob-display";
+import { parsePobItemDetailed, sanitizePobInlineText, sanitizePobNotes } from "@/services/pob-display";
 import type { GearArea, GearOverview } from "@/services/pob2-view";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n/locales/en";
@@ -82,7 +82,7 @@ function ItemBody({ item, note }: { item: PobItem; note?: string }) {
           ))}
         </div>
       )}
-      {note && <p className="eb-note">{sanitizePobInlineText(note)}</p>}
+      {note && <p className="eb-note">{sanitizePobNotes(note)}</p>}
     </div>
   );
 }
@@ -204,7 +204,7 @@ export function GearView({ overview, setTitle, condensed }: GearViewProps) {
       )}
       {notesWithoutItem.map(([slot, note]) => (
         <p className="eb-note" key={slot}>
-          <b>{slotLabel(slot, t)}:</b> {sanitizePobInlineText(note)}
+          <b>{slotLabel(slot, t)}:</b> {sanitizePobNotes(note)}
         </p>
       ))}
     </section>

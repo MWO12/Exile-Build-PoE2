@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. Damit sind alle geplanten Pakete umgesetzt. Maurice testet noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Damit sind alle Pakete umgesetzt. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 510 | 26 Dateien; Baseline war 343 |
+| Tests grün | 532 | 27 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -27,6 +27,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P4 | Export .build | 8 / 8 | erledigt |
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
+| P7 | Import .build | 6 / 6 | erledigt |
 
 ## Aufgaben
 
@@ -110,11 +111,22 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Attributknoten-Wahl und Waffenset-Passives darstellen | erledigt | Waffensets unterscheiden sich in Farbe und Linienart, Attributknoten in Farbe und Anfangsbuchstabe |
 | Prüfung in der laufenden App | erledigt | Alle fünf Fixtures mit eigenem Profil: Zoom, Ziehen, Tastatur, Tooltips, Loadout-Wechsel, Overlay |
 
+### P7 Import .build
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Format an echten Dateien prüfen | erledigt | Vier Dateien zum Minion Army Infernalist: alle Passives und Gems sind in den PoB2-Daten bekannt. Testweise in PoB2-XML umgewandelt, zehn Stufen in der App angezeigt |
+| .build-Dateien einlesen, Stufen aus den Levelbereichen bilden | erledigt | Mehrere Dateien eines Builds werden ein Build; eine Stufe pro Level, an dem sich Passives, Skills oder Ausrüstung ändern |
+| Dateiauswahl und Ablegen für mehrere .build-Dateien | erledigt | Alle Dateien eines Builds zusammen auswählen; .xml geht weiterhin |
+| Reihenfolge der Passivpunkte anzeigen | erledigt | Liste unter dem Baum, Schrittnummern im Baum beim Hineinzoomen und im Tooltip; Waffensets getrennt |
+| Tests | erledigt | 22 neue Tests, insgesamt 532 grün. Mit erfundenen Builds, weil die echten Dateien fremde Guide-Texte enthalten |
+| Prüfung in der laufenden App | erledigt | Mit eigenem Profil: alle 12 echten Dateien ergeben 6 Builds, der Infernalist 11 Stufen. Dazu Overlay, kaputte Datei, erneuter Import und PoB-XML |
+
 ## Erzeugte Dateien
 
 | Datei | Script | Einträge | KB | Reproduzierbar |
 |---|---|---|---|---|
-| `src/data/poe2/gems.json` | `scripts/fetch-pob2-gems.mjs` | 942 | 156 | ja |
+| `src/data/poe2/gems.json` | `scripts/fetch-pob2-gems.mjs` | 942 | 240 | ja |
 | `src/data/poe2/base-items.json` | `scripts/fetch-pob2-bases.mjs` | 1594 | 338 | ja |
 | `src/data/poe2/tree.json` | `scripts/convert-pob2-tree.mjs` | 5422 | 980 | ja |
 | `src/data/poe2/classes-poe2.json` | `scripts/convert-pob2-tree.mjs` | 10 | 5 | ja |
@@ -172,3 +184,5 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 33 | P5 | P5 abgenommen: Maurice hat Level und Zone im Spiel geprüft |
 | 34 | P6 | Baum gebaut und mit allen fünf Fixtures in der App geprüft: Typecheck grün, 510 Tests grün |
 | 35 | P6 | Lücken im Weg bei Builds aus 0.4 und 0.5 geklärt: GGG hat Verbindungen geändert, im eigenen Baum hängen die Builds zusammen. Die Ansicht sagt das dazu |
+| 36 | P7 | Maurice möchte Builds von Maxroll in der App sehen. Maxroll bietet nur .build-Dateien an, also lernt die App, sie zu importieren |
+| 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
