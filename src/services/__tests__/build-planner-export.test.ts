@@ -57,7 +57,7 @@ describe.each(FILES)("%s", (file) => {
       const { build: exported, skipped } = createPlannerExport(build, spec.id);
       checkBuild(JSON.parse(JSON.stringify(exported)));
       // Only start nodes may be missing without being reported.
-      expect(new Set(spec.nodes).size - exported.passives.length - skipped.passives).toBeLessThanOrEqual(3);
+      expect(new Set(spec.nodes).size - exported.passives.length - skipped.passives.length).toBeLessThanOrEqual(3);
     }
   });
 });
@@ -95,7 +95,8 @@ describe("createPlannerExport", () => {
     const build = await load("druid-oracle-0_5.xml");
     build.pob!.treeSpecs[0].nodes!.push(9999999);
     const { skipped } = createPlannerExport(build);
-    expect(skipped.passives).toBe(2);
+    expect(skipped.passives).toHaveLength(2);
+    expect(skipped.passives).toContain(9999999);
     expect(skipped.slots).toContain("Arm 1");
   });
 

@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n";
 interface Result {
   target: "planner" | "file";
   files: string[];
+  /** Over all exported loadouts; they share most of their passives. */
   skipped: PlannerExport["skipped"];
 }
 
@@ -43,7 +44,7 @@ export function ExportMenu({ build }: { build: Build }) {
           target,
           files,
           skipped: {
-            passives: exports.reduce((sum, entry) => sum + entry.skipped.passives, 0),
+            passives: [...new Set(exports.flatMap((entry) => entry.skipped.passives))],
             skills: [...new Set(exports.flatMap((entry) => entry.skipped.skills))],
             slots: [...new Set(exports.flatMap((entry) => entry.skipped.slots))],
           },
@@ -57,7 +58,7 @@ export function ExportMenu({ build }: { build: Build }) {
   };
 
   const skipped = result && [
-    result.skipped.passives > 0 && t("planner.skippedPassives", { count: result.skipped.passives }),
+    result.skipped.passives.length > 0 && t("planner.skippedPassives", { count: result.skipped.passives.length }),
     result.skipped.skills.length > 0 && t("planner.skippedSkills", { names: result.skipped.skills.join(", ") }),
     result.skipped.slots.length > 0 &&
       t("planner.skippedSlots", { names: result.skipped.slots.map((slot) => slotLabel(slot, t)).join(", ") }),

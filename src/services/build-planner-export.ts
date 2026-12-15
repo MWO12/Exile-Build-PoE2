@@ -57,8 +57,8 @@ export interface PlannerExport {
   build: PlannerBuild;
   /** What the loadout has and the file does not. */
   skipped: {
-    /** Passives the bundled tree does not know. */
-    passives: number;
+    /** Node ids the bundled tree does not know. */
+    passives: number[];
     skills: string[];
     slots: string[];
   };
@@ -149,7 +149,7 @@ function itemText(item: Pick<PobItem, "title" | "baseType" | "rarity">, mods: st
 
 function exportPassives(spec: PobTreeSpec | undefined) {
   const passives: PlannerPassive[] = [];
-  let unknown = 0;
+  const unknown: number[] = [];
   const setOf = new Map(
     Object.entries(spec?.weaponSetNodes ?? {}).flatMap(([set, ids]) => ids.map((id) => [id, Number(set)] as const)),
   );
@@ -164,7 +164,7 @@ function exportPassives(spec: PobTreeSpec | undefined) {
     const node = TREE_NODES[id];
 
     if (!node) {
-      unknown += 1;
+      unknown.push(id);
       continue;
     }
 
