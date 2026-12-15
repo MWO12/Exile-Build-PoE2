@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   desecrated / fractured mods, several selected variants, and the active tree, item set and
   skill set. PoE1 exports are rejected with a message.
 - Ascendancy notes become `trial` checklist entries; the Labs tab is called Trials.
+- Builds without named loadouts no longer show "Default" in objectives and stage names.
 - Tab names are translated (English and German; other languages fall back to English).
 - New app icon.
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.

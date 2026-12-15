@@ -236,6 +236,8 @@ const de: Record<TranslationKey, string> = {
   "importer.doTrial": "{{name}} absolvieren",
   "importer.followSetup": "Setup {{name}} folgen",
   "importer.followTree": "Tree {{name}} folgen",
+  "importer.followPassiveTree": "Passivbaum folgen",
+  "importer.wholeBuild": "Gesamter Build",
   "importer.checkImportedTree": "Importierten PoB Tree pr\u00fcfen",
   "importer.setupMainSkill": "Main Skill {{name}} einrichten",
   "importer.checkActiveSkillSet": "Aktives PoB Skill Set pr\u00fcfen",

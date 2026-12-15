@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 418 | 19 Dateien; Baseline war 343 |
+| Tests grün | 420 | 19 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -147,3 +147,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 16 | P2 | IDs für .build geklärt: Passives und Skills kommen direkt aus PoB2 |
 | 17 | P2 | P2 fertig: Typecheck grün, 418 Tests grün, Abnahme offen |
 | 18 | P2 | Erster Start auf Windows: leeres Fenster behoben (Dev-Server lauschte nur auf ::1) |
+| 19 | P2 | Rückmeldung aus dem Test: „Default“ entfällt bei Builds ohne benannte Loadouts |

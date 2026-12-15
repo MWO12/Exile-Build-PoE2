@@ -165,6 +165,37 @@ describe("loadouts", () => {
   });
 });
 
+describe("texts for builds without named loadouts", () => {
+  const texts = (build: Build) => [
+    build.summary.nextUpgrade,
+    ...build.labs.map((card) => card.ascendancyChoice),
+    ...build.stages.flatMap((stage) => [
+      stage.title,
+      stage.summary,
+      ...stage.passives.map((passive) => passive.targetName),
+      ...stage.checklist.map((item) => item.text),
+    ]),
+  ];
+
+  it("leaves out PoB2's name for an untitled set", async () => {
+    const build = await importXml(readFixture("witch-lich-1_0"));
+
+    expect(texts(build).filter((text) => /Default/.test(text))).toEqual([]);
+    expect(build.stages[0].title).toBe("Whole build");
+    expect(build.stages[0].checklist[0].text).toBe("Follow the passive tree");
+  });
+
+  it("keeps it when the build has several loadouts to tell apart", async () => {
+    const xml = readFixture("warrior-warbringer-loadouts-0_5")
+      .replace(/activeSpec="4"/, 'activeSpec="1"')
+      .replace(/activeItemSet="4"/, 'activeItemSet="1"');
+    const build = await importXml(xml);
+
+    expect(build.stages[0].title).toBe("Default");
+    expect(build.stages[0].checklist.map((item) => item.text)).toContain("Review gear from set Default");
+  });
+});
+
 describe("items", () => {
   it("reads name, base and rune sockets", async () => {
     const { pob } = await importXml(readFixture("witch-lich-1_0"));

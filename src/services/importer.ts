@@ -243,21 +243,33 @@ function dedupeSnapshotActions(actions: SnapshotAction[]) {
   });
 }
 
+/**
+ * Title worth showing for a tree or item set. A build with a single one that PoB2 calls
+ * "Default" has no named loadouts, and "Follow tree Default" tells the player nothing.
+ */
+function namedTitle(sets: Array<{ title: string }>, active: { title: string } | undefined) {
+  const title = sanitizePobInlineText(active?.title ?? "");
+
+  return sets.length === 1 && title === "Default" ? undefined : title || undefined;
+}
+
 function createSnapshotActions(pob: PobData) {
   const activeSpec = pob.treeSpecs.find((spec) => spec.id === pob.activeTreeSpecId) ?? pob.treeSpecs[0];
   const activeItemSet = pob.itemSets.find((itemSet) => itemSet.id === pob.activeItemSetId) ?? pob.itemSets[0];
   const noteActions = splitNoteSections(pob.notes)
     .map((section) => createActionFromNoteSection(section))
     .filter((action): action is SnapshotAction => Boolean(action));
+  const treeTitle = namedTitle(pob.treeSpecs, activeSpec);
+  const itemSetTitle = namedTitle(pob.itemSets, activeItemSet);
   const fallbackActions: SnapshotAction[] = [
     ...(activeSpec
-      ? [{ text: t("importer.followTree", { name: sanitizePobInlineText(activeSpec.title) }), type: "quest" as const }]
+      ? [{ text: treeTitle ? t("importer.followTree", { name: treeTitle }) : t("importer.followPassiveTree"), type: "quest" as const }]
       : [{ text: t("importer.checkImportedTree"), type: "quest" as const }]),
     ...(pob.mainSkill
       ? [{ text: t("importer.setupMainSkill", { name: sanitizePobInlineText(pob.mainSkill) }), type: "gem" as const }]
       : [{ text: t("importer.checkActiveSkillSet"), type: "gem" as const }]),
-    ...(activeItemSet
-      ? [{ text: t("importer.reviewGear", { name: sanitizePobInlineText(activeItemSet.title) }), type: "gear" as const }]
+    ...(itemSetTitle
+      ? [{ text: t("importer.reviewGear", { name: itemSetTitle }), type: "gear" as const }]
       : [{ text: t("importer.checkImportedGear"), type: "gear" as const }]),
     ...(pob.notes
       ? [{ text: t("importer.openPobNotes"), type: "note" as const, required: false }]
@@ -707,7 +719,7 @@ function parsePobData(xml: string): {
 }
 
 function createSummary(pob: PobData): BuildSummary {
-  const activeItemSet = pob.itemSets.find((itemSet) => itemSet.isActive);
+  const itemSetTitle = namedTitle(pob.itemSets, pob.itemSets.find((itemSet) => itemSet.isActive));
   const firstAction = createSnapshotActions(pob)[0]?.text;
 
   return {
@@ -721,8 +733,8 @@ function createSummary(pob: PobData): BuildSummary {
       : t("importer.exactImport"),
     nextUpgrade:
       firstAction ||
-      (activeItemSet
-        ? t("importer.reviewGearSet", { name: sanitizePobInlineText(activeItemSet.title) })
+      (itemSetTitle
+        ? t("importer.reviewGearSet", { name: itemSetTitle })
         : t("importer.reviewPobNotes")),
     warningCards: [],
   };
@@ -730,7 +742,13 @@ function createSummary(pob: PobData): BuildSummary {
 
 function createSnapshotStage(buildId: string, name: string, pob: PobData): BuildStage {
   const activeSpec = pob.treeSpecs.find((spec) => spec.isActive) ?? pob.treeSpecs[0];
-  const activeItemSet = pob.itemSets.find((itemSet) => itemSet.isActive) ?? pob.itemSets[0];
+  const itemSetTitle = namedTitle(
+    pob.itemSets,
+    pob.itemSets.find((itemSet) => itemSet.isActive) ?? pob.itemSets[0],
+  );
+  const stageTitle = activeSpec
+    ? namedTitle(pob.treeSpecs, activeSpec) ?? t("importer.wholeBuild")
+    : t("importer.snapshotImported");
   const activeSkillGroups = pob.skillGroups.filter((group) => group.isSelected);
   const displaySkillGroups = activeSkillGroups.length > 0 ? activeSkillGroups : pob.skillGroups;
   const snapshotActions = createSnapshotActions(pob);
@@ -749,12 +767,12 @@ function createSnapshotStage(buildId: string, name: string, pob: PobData): Build
     label: "PoB Snapshot",
     levelMin: 1,
     levelMax: 100,
-    title: sanitizePobInlineText(activeSpec?.title || t("importer.snapshotImported")),
+    title: stageTitle,
     summary:
       snapshotActions[0]?.text ||
       t("importer.snapshotSummary", {
         mainSkill: pob.mainSkill ? ` · ${sanitizePobInlineText(pob.mainSkill)}` : "",
-        itemSet: activeItemSet ? ` · ${sanitizePobInlineText(activeItemSet.title)}` : "",
+        itemSet: itemSetTitle ? ` · ${itemSetTitle}` : "",
       }),
     passives:
       pob.treeSpecs.length > 0
@@ -762,7 +780,7 @@ function createSnapshotStage(buildId: string, name: string, pob: PobData): Build
             stagePassive(
               stageId,
               index + 1,
-              spec.title,
+              namedTitle(pob.treeSpecs, spec) ?? stageTitle,
               spec.levelHint ?? 0,
               spec.url ? t("importer.treeUrl", { url: spec.url }) : t("importer.treeSpecImported"),
             ),
@@ -814,9 +832,9 @@ function createCharacterCards(buildId: string, ascendancy: string, pob: PobData)
 
   cards.push(["Ascendancy", ascendancy || t("importer.noAscendancy"), t("importer.ascendancyImported")]);
 
-  const activeItemSet = pob.itemSets.find((itemSet) => itemSet.isActive);
-  if (activeItemSet) {
-    cards.push(["Item Set", activeItemSet.title, t("importer.activeSetImported")]);
+  const itemSetTitle = namedTitle(pob.itemSets, pob.itemSets.find((itemSet) => itemSet.isActive));
+  if (itemSetTitle) {
+    cards.push(["Item Set", itemSetTitle, t("importer.activeSetImported")]);
   }
 
   return cards.map(([title, ascendancyChoice, notes], index) => ({

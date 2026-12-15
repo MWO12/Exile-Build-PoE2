@@ -235,6 +235,8 @@ const en = {
   "importer.doTrial": "Do {{name}}",
   "importer.followSetup": "Follow setup {{name}}",
   "importer.followTree": "Follow tree {{name}}",
+  "importer.followPassiveTree": "Follow the passive tree",
+  "importer.wholeBuild": "Whole build",
   "importer.checkImportedTree": "Check the imported PoB tree",
   "importer.setupMainSkill": "Set up main skill {{name}}",
   "importer.checkActiveSkillSet": "Check the active PoB skill set",
