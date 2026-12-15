@@ -118,7 +118,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 
 | Nr. | Frage | Wer | Stand | Notiz |
 |---|---|---|---|---|
-| 1 | Name, Repo-URL und Icon des Forks | Maurice | beantwortet | Repo MWO12/Exile-Build-PoE2, Icon aus Maurices Vorlage (Ausschnitt ohne GGG-Logos) |
+| 1 | Name, Repo-URL und Icon des Forks | Maurice | beantwortet | Repo MWO12/Exile-Build-PoE2, Icon aus Maurices Vorlage (ohne GGG-Logos) |
 | 2 | Testcodes PoB2 (3–5 Builds) | Maurice | beantwortet | Fünf Builds freigegeben am 15.12.2026 |
 | 3 | Beispielzeilen aus der PoE2-Client.txt | Maurice | beantwortet | Datei lokal gefunden, Zeilenformat in HANDOFF.md |
 | 4 | Pfad der Standalone-Installation von PoE2 | Maurice | beantwortet | Auf diesem PC gibt es nur die Steam-Installation |
