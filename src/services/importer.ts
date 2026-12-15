@@ -21,6 +21,7 @@ import {
 import { resolveSpecClass } from "@/domain/poe2-classes";
 import { createChallengeBuild, rehydrateChallengeBuild } from "@/services/challenge/challenge-build";
 import { parseChallengeCode } from "@/services/challenge/rng";
+import { remoteErrorMessage } from "@/services/desktop-error";
 import { isMetaLine, parsePobItemDetailed, sanitizePobInlineText, sanitizePobNotes } from "@/services/pob-display";
 import {
   getActivePobItemSet,
@@ -493,10 +494,7 @@ async function resolvePobXml(sourceType: PobSourceType, sourceValue: string) {
   try {
     return await desktop.resolvePobSource(sourceType, sourceValue);
   } catch (error) {
-    // Electron wraps what the main process throws: "Error invoking remote method
-    // 'pob:resolve-source': Error: <message>". Only the message is meant for the user.
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(message.replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, ""), { cause: error });
+    throw new Error(remoteErrorMessage(error), { cause: error });
   }
 }
 

@@ -309,6 +309,52 @@ body[data-view="main"] {
   opacity: 0.6;
 }
 
+/* A popover sits in the top layer, so nothing in the header can cover or clip it. */
+.eb-export-trigger {
+  anchor-name: --eb-export;
+}
+
+.eb-export {
+  position-anchor: --eb-export;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  width: 320px;
+  max-height: 70vh;
+  margin: 8px 0 0;
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bone-1);
+}
+
+.eb-export:popover-open {
+  display: grid;
+  gap: 10px;
+}
+
+.eb-export h2 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 1rem;
+}
+
+.eb-export p {
+  margin: 0;
+}
+
+.eb-export ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.eb-export-done {
+  color: var(--bone-0);
+}
+
 .eb-link {
   padding: 2px 4px;
   background: none;

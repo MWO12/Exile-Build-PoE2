@@ -55,6 +55,12 @@ const en: Record<string, string> = {
   "electron.dialogClose": "Close app",
   "electron.dialogMinimize": "Minimize",
   "electron.dialogCancel": "Cancel",
+  "electron.plannerConflictTitle": "Build Planner",
+  "electron.plannerConflict":
+    "The Build Planner folder already has a file with this name and other content.",
+  "electron.plannerKeepBoth": "Keep both",
+  "electron.plannerReplace": "Replace",
+  "electron.plannerWriteFailed": "The build could not be saved. {{reason}}",
 };
 
 const ptBR: Record<string, string> = {
@@ -194,6 +200,12 @@ const de: Record<string, string> = {
   "electron.dialogClose": "App schließen",
   "electron.dialogMinimize": "Minimieren",
   "electron.dialogCancel": "Abbrechen",
+  "electron.plannerConflictTitle": "Build Planner",
+  "electron.plannerConflict":
+    "Im Build-Planner-Ordner liegt schon eine Datei mit diesem Namen und anderem Inhalt.",
+  "electron.plannerKeepBoth": "Beide behalten",
+  "electron.plannerReplace": "Ersetzen",
+  "electron.plannerWriteFailed": "Der Build konnte nicht gespeichert werden. {{reason}}",
 };
 
 const ru: Record<string, string> = {

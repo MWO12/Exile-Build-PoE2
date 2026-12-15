@@ -61,9 +61,13 @@ function isHighlight(node: TreeNode) {
   return node.k === "keystone" || node.k === "notable" || node.mc === "option";
 }
 
+/** What a multiple-choice passive is set to. */
+export function getChosenOption(id: number, spec: PobTreeSpec) {
+  return TREE_NODES[id]?.op?.find((option) => option.eid === spec.variantNodes?.[id]);
+}
+
 function describeNode(node: TreeNode, id: number, spec: PobTreeSpec) {
-  const chosen = node.op?.find((option) => option.eid === spec.variantNodes?.[id]);
-  const shown = chosen ?? node.v?.[spec.className ?? ""] ?? node;
+  const shown = getChosenOption(id, spec) ?? node.v?.[spec.className ?? ""] ?? node;
 
   // One entry can hold several lines ("...\nEnergy Shield does not Recharge").
   return { name: shown.n, stats: (shown.s ?? []).flatMap((line) => line.split("\n")) };
@@ -155,6 +159,13 @@ export function getPreviousTreeSpec(pob: PobData, spec: PobTreeSpec) {
 }
 
 // ── Skills ──
+
+const ROMAN = ["", "I", "II", "III"];
+
+/** Weapon sets carry roman numerals, as in the game. */
+export function weaponSetName(set: number) {
+  return ROMAN[set] ?? String(set);
+}
 
 export interface SkillRow {
   group: PobSkillGroup;

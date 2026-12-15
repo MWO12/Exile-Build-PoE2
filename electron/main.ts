@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
+import { buildPlannerDir, parsePlannerFiles, toFileStem, writeFileWhole, writePlannerFiles } from "./build-planner";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
@@ -1153,6 +1154,47 @@ function registerShortcuts(): HotkeyState {
   return hotkeyState;
 }
 
+/** Returns the names of the written files, or null when the user cancelled. */
+async function exportBuildPlannerFiles(window: BrowserWindow, target: unknown, value: unknown) {
+  const files = parsePlannerFiles(value);
+  const dir = buildPlannerDir(app.getPath("documents"));
+
+  try {
+    if (target === "file") {
+      const { canceled, filePath } = await dialog.showSaveDialog(window, {
+        defaultPath: path.join(app.getPath("documents"), `${toFileStem(files[0].name)}.build`),
+        filters: [{ name: "Path of Exile 2 Build Planner", extensions: ["build"] }],
+      });
+
+      if (canceled || !filePath) return null;
+
+      writeFileWhole(filePath, files[0].content);
+      return [filePath];
+    }
+
+    return await writePlannerFiles(dir, files, async (fileNames) => {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        buttons: [t("electron.plannerKeepBoth"), t("electron.plannerReplace"), t("electron.dialogCancel")],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+        title: t("electron.plannerConflictTitle"),
+        message: t("electron.plannerConflict"),
+        detail: fileNames.join("\n"),
+      });
+
+      return (["keep-both", "replace"] as const)[response] ?? "cancel";
+    });
+  } catch (error) {
+    console.error("[BuildPlanner] Export failed:", error);
+    throw new Error(
+      t("electron.plannerWriteFailed", { reason: error instanceof Error ? error.message : String(error) }),
+      { cause: error },
+    );
+  }
+}
+
 /**
  * One copy of the app at a time. Launching it again from a shortcut while it sat in
  * the tray used to start a second copy with its own overlay window, whose hotkey
@@ -1202,6 +1244,11 @@ app.whenReady().then(() => {
 
   ipcMain.handle("pob:resolve-source", async (_event, sourceType: ImportSourceType, sourceValue: string) => {
     return resolvePobSource(sourceType, sourceValue);
+  });
+
+  ipcMain.handle("buildplanner:export", async (event, target: unknown, files: unknown) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? exportBuildPlannerFiles(window, target, files) : null;
   });
 
   ipcMain.handle("app:set-locale", async (_event, locale: string) => {

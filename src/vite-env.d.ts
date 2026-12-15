@@ -24,6 +24,14 @@ declare global {
       /** Shrink the overlay window to the minibar's size, or restore it with null. */
       setOverlayMinimized: (size: { width: number; height: number } | null) => Promise<void>;
       resolvePobSource: (sourceType: ImportSourceType, sourceValue: string) => Promise<string>;
+      /**
+       * Write `.build` files to the game's Build Planner folder, or save one where the user
+       * wants it. Resolves to the file names, or null when the user cancelled.
+       */
+      exportBuildPlanner: (
+        target: "planner" | "file",
+        files: Array<{ name: string; content: string }>,
+      ) => Promise<string[] | null>;
       setLocale: (locale: string) => Promise<void>;
       onShortcut: (handler: (name: ShortcutEventName) => void) => () => void;
       updaterCheck: () => Promise<unknown>;

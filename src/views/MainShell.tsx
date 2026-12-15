@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { BuildTabContent } from "@/components/BuildTabContent";
 import { LevelStepper, LoadoutTrack } from "@/components/poe2/BuildControls";
+import { ExportMenu } from "@/components/poe2/ExportMenu";
 import { ImportForm } from "@/components/poe2/ImportForm";
 import { Poe2TabContent } from "@/components/poe2/Poe2TabContent";
 import { CHALLENGE_MODE_ENABLED } from "@/config/features";
@@ -463,6 +464,7 @@ export function MainShell() {
                     level={progress.playerLevel}
                     onChange={(level) => actions.setPlayerLevel(build.id, level)}
                   />
+                  {build.pob && isPoe2Build(build) && <ExportMenu build={build} key={build.id} />}
                   <button className="eb-button is-primary" onClick={toggleOverlay} type="button">
                     {t("header.overlay")}
                   </button>

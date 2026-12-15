@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). Als Nächstes P4. Maurice testet noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist gebaut und per Test geprüft; offen sind die Prüfung in der laufenden App und im Spiel. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 459 | 21 Dateien; Baseline war 343 |
+| Tests grün | 474 | 23 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -24,7 +24,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P1 | Datenpipeline PoE2 | 9 / 9 | erledigt |
 | P2 | Importer PoB2 | 6 / 6 | erledigt |
 | P3 | UI-Minimum | 7 / 7 | erledigt |
-| P4 | Export .build | 0 / 6 | offen |
+| P4 | Export .build | 6 / 7 | in Arbeit |
 | P5 | Client.txt-Tracking | 0 / 4 | offen |
 | P6 | Passive-Tree-Canvas | 0 / 2 | offen |
 
@@ -81,12 +81,13 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| build-planner-export.ts (.build-JSON nach Spezifikation) | offen |  |
-| ID-Mapping PoB nach GGG (Passives, Gems, Inventories) | offen | IDs geklärt (Punkt 5), Umsetzung offen |
-| Level-Intervalle aus Tree-Specs, ItemSets, Skill-Sets | offen |  |
-| IPC-Handler buildplanner:export | offen | Keine Dateien ohne Rückfrage überschreiben |
-| Buttons: An In-Game-Planner senden, Als Datei speichern | offen |  |
-| Schema-Validierung per Test | offen |  |
+| build-planner-export.ts (.build-JSON nach Spezifikation) | erledigt | Eine Datei pro Loadout, wie PoB2 und alle 12 Referenzdateien |
+| ID-Mapping PoB nach GGG (Passives, Gems, Inventories) | erledigt | Alle Gem-IDs der zwölf Fixture-Loadouts stehen in PoB2s Gems.lua; nicht Zuordenbares wird gemeldet |
+| Level-Intervalle aus Tree-Specs, ItemSets, Skill-Sets | erledigt | Bewusst keine: laut PoB2-Entwicklern verschwinden Knoten im Spiel, sobald man über das Intervall hinauslevelt |
+| IPC-Handler buildplanner:export | erledigt | Fragt vor dem Ersetzen: beide behalten, ersetzen, abbrechen |
+| Buttons: An In-Game-Planner senden, Als Datei speichern | erledigt | Menü „Exportieren“ im Hauptfenster, auch für alle Loadouts auf einmal; Aussehen noch nicht geprüft |
+| Schema-Validierung per Test | erledigt | Feldprüfung von Hand, weil es kein offizielles Schema zum Herunterladen gibt |
+| Prüfung in der laufenden App und im Spiel | offen | Menü und Dialoge ansehen; im Spiel laden und den Charm-Slot prüfen (Punkt 7) |
 
 ### P5 Client.txt-Tracking
 
@@ -125,6 +126,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 4 | Pfad der Standalone-Installation von PoE2 | Maurice | beantwortet | Auf diesem PC gibt es nur die Steam-Installation |
 | 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Offen ist nur der Slot der Charms (Test im Spiel in P4) |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
+| 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | offen | So steht es in PoB2s Spieldaten; andere Planner nutzen Trinket1. Umstellen: INVENTORIES in build-planner-export.ts |
 
 ## Verlauf
 
@@ -157,3 +159,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 25 | P3 | Abnahme P3: Ansichten, Overlay und Import in Ordnung; Checkliste bleibt beim Loadout-Wechsel stehen, Fix beauftragt |
 | 26 | P3 | Checkliste folgt dem Loadout, 20 neue Tests; in der Oberfläche an allen neun Loadouts von Monk und Warbringer geprüft |
 | 27 | P3 | P3 abgenommen: Typecheck grün, 459 Tests grün, Build in Ordnung |
+| 28 | P4 | Export gebaut: 474 Tests grün, Typecheck und Build in Ordnung; Prüfung in App und Spiel offen |

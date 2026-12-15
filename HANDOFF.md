@@ -35,11 +35,11 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P1 Data pipeline PoE2 | done, commit `1f6f761` |
 | P2 Importer PoB2 | done, accepted |
 | P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
-| P4 `.build` export | not started |
+| P4 `.build` export | built and unit-tested; not yet checked in the running app or in the game |
 | P5 `Client.txt` tracking | not started (sample lines below) |
 | P6 Passive tree canvas | later |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474.
 
 ## What exists (P1)
 
@@ -170,7 +170,22 @@ Design rules:
 
 Not done on purpose: `Content.ggpk` extraction is switched off (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`), not removed. Passive names and stats always come from tree 1_0; for older builds the view says so and counts the passives that no longer exist. New strings are only in `en.ts` and `de.ts`.
 
-### P4 Export `.build` (start here)
+### P4 Export `.build` (finish here)
+
+Built: `src/services/build-planner-export.ts` (content), `electron/build-planner.ts` (files, conflicts), IPC `buildplanner:export`, `src/components/poe2/ExportMenu.tsx`.
+
+Left to do:
+1. Run the app and look at the Export menu and its dialogs. Use a separate `--user-data-dir` and a test documents folder, not the owner's `BuildPlanner`.
+2. Load an export in the game. `Client.txt` logs `[BuildPlanner] Successfully loaded build '<file>'`; no failure line has been seen yet.
+3. Check that charms show up. The export follows PoB2 (`Flask1`, `slot_x` 2 to 4); other planners use `Trinket1`. The table is `INVENTORIES`.
+
+Decisions:
+- One file per loadout and no `level_interval`. PoB2's developers tried intervals across loadouts and dropped them (PR 2432): entries vanish once the character outlevels them.
+- `weapon_set` 3, `Weapon3` and `Offhand3` follow PoB2's tests; the spec below still says 0-2. Unverified in game.
+- Charm slots 4 to 6 (new in 1.0) are reported as skipped until PoB2 settles their ids (PR 2661).
+- pathofexile.com answers scripts with HTTP 403; do not work around it.
+
+Original plan:
 
 Spec (GGG developer docs, "File Formats", Build Planner, PoE2 only, version 1, experimental):
 - Folder (Windows): `C:\Users\<Name>\Documents\My Games\Path of Exile 2\BuildPlanner\`, extension `.build`, content JSON. The game watches the folder.

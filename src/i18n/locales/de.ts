@@ -508,6 +508,23 @@ const de: Record<TranslationKey, string> = {
   "checklist.pinShort": "Anpinnen",
   "checklist.unpinShort": "Lösen",
   "notes.details": "Notizen zu Skills und Ausrüstung",
+  "planner.export": "Exportieren",
+  "planner.heading": "Build Planner im Spiel",
+  "planner.loadout": "Loadout: {{title}}",
+  "planner.send": "An In-Game-Planner senden",
+  "planner.sendAll": "Alle {{count}} Loadouts senden",
+  "planner.saveFile": "Als Datei speichern…",
+  "planner.sent": "Im Build-Planner-Ordner des Spiels:",
+  "planner.saved": "Gespeichert:",
+  "planner.openInGame": "Öffne im Spiel den Passive Tree (P) und klicke oben links auf das Build-Planner-Symbol.",
+  "planner.skipped": "Nicht in der Datei, weil der Planner es nicht anzeigen kann:",
+  "planner.skippedPassives": "Passives, die es im aktuellen Baum nicht mehr gibt: {{count}}",
+  "planner.skippedSkills": "Skills: {{names}}",
+  "planner.skippedSlots": "Slots: {{names}}",
+  "planner.desktopRequired": "Zum Exportieren brauchst du die Desktop-App.",
+  "planner.level": "Level {{level}}",
+  "planner.quality": "{{quality}} % Qualität",
+  "planner.insideMeta": "Gesockelt in {{name}}",
 };
 
 export default de;

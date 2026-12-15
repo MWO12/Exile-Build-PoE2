@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld("desktop", {
     ipcRenderer.invoke("overlay:set-minimized", size),
   resolvePobSource: (sourceType: ImportSourceType, sourceValue: string) =>
     ipcRenderer.invoke("pob:resolve-source", sourceType, sourceValue),
+  exportBuildPlanner: (target: "planner" | "file", files: Array<{ name: string; content: string }>) =>
+    ipcRenderer.invoke("buildplanner:export", target, files) as Promise<string[] | null>,
   setLocale: (locale: string) => ipcRenderer.invoke("app:set-locale", locale),
   onShortcut: (handler: (name: ShortcutName) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName) => {

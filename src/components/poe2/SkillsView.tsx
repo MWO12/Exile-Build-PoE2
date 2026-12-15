@@ -1,21 +1,14 @@
 import type { PobGem } from "@/domain/models";
 import { sanitizePobInlineText } from "@/services/pob-display";
-import type { SkillOverview, SkillRow } from "@/services/pob2-view";
+import { type SkillOverview, type SkillRow, weaponSetName } from "@/services/pob2-view";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n/locales/en";
-
-const ROMAN = ["", "I", "II", "III"];
 
 const ATTRIBUTE_KEYS: Record<string, TranslationKey> = {
   red: "attribute.str",
   green: "attribute.dex",
   blue: "attribute.int",
 };
-
-/** Weapon sets carry roman numerals, as in the game. */
-export function weaponSetName(set: number) {
-  return ROMAN[set] ?? String(set);
-}
 
 function WeaponSetBadge({ set }: { set: number }) {
   const { t } = useI18n();

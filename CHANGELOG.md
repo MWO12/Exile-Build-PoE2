@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Export to the in-game Build Planner: writes the selected loadout, or all of them, as `.build`
+  files into the game's folder, or saves one as a file. Existing files are only replaced after
+  asking, and anything the planner cannot show is listed.
 - Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next
   to pobb.in and Pastebin. Maxroll links are refused with a hint to paste the code instead.
 - Five real PoB2 exports as test fixtures, and `jsdom` as a dev dependency for the importer tests.

@@ -511,6 +511,23 @@ const en = {
   "checklist.pinShort": "Pin",
   "checklist.unpinShort": "Unpin",
   "notes.details": "Notes on skills and gear",
+  "planner.export": "Export",
+  "planner.heading": "In-game Build Planner",
+  "planner.loadout": "Loadout: {{title}}",
+  "planner.send": "Send to in-game planner",
+  "planner.sendAll": "Send all {{count}} loadouts",
+  "planner.saveFile": "Save as file…",
+  "planner.sent": "In the game's Build Planner folder:",
+  "planner.saved": "Saved:",
+  "planner.openInGame": "In the game, open the passive tree (P) and click the Build Planner icon at the top left.",
+  "planner.skipped": "Not in the file, because the planner cannot show it:",
+  "planner.skippedPassives": "Passives removed from the current tree: {{count}}",
+  "planner.skippedSkills": "Skills: {{names}}",
+  "planner.skippedSlots": "Slots: {{names}}",
+  "planner.desktopRequired": "Exporting needs the desktop app.",
+  "planner.level": "Level {{level}}",
+  "planner.quality": "{{quality}}% quality",
+  "planner.insideMeta": "Socketed in {{name}}",
 } as const;
 
 export type TranslationKey = keyof typeof en;
