@@ -71,7 +71,7 @@ Other additions:
 - `poe-classes.ts` was **not** converted: Challenge Mode and the PoE1 importer use it, with tests. The importer switches to `poe2-classes.ts` in P2; Challenge Mode goes behind a feature flag in P3.
 - Cloud sessions are told to develop on branch `claude/beautiful-feynman-hn9msj`; locally it was called `poe2`. Use whatever branch the current environment prescribes.
 - `.github/FUNDING.yml` (upstream sponsor config) was removed; README links upstream.
-- The sidebar dashboard of the cloud session is not part of the repo.
+- Progress tracking: `PROGRESS.md` (German) is the source of truth; update it in the same commit that finishes a task or package. A private dashboard artifact on claude.ai (https://claude.ai/artifact/42PEjjncxysLQ8gsjDQZ4u, slug `187cdd1a-da29-480d-9daa-b576d74cf2fa`, type "Data", five CSV datasets: tasks, metrics, outputs, questions, log) shows the same data. It is not part of the repo and can only be updated by a session that has the artifact tools. If it is missing or you cannot reach it, rebuild it from `PROGRESS.md` or skip it.
 
 ## Gotchas found so far
 
