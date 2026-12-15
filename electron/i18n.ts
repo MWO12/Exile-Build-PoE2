@@ -31,6 +31,10 @@ const en: Record<string, string> = {
     "Could not decode the Path of Building code.",
   "electron.decompressFailed":
     "Could not decompress the Path of Building code.",
+  "electron.maxrollLink":
+    "This is a Maxroll link, which the app does not open. On the Maxroll page, copy the Path of Building code and paste it here.",
+  "electron.notAPobLink":
+    "This link does not point to a Path of Building export. In Path of Building 2, go to Import/Export and copy the code or create a share link.",
   "electron.invalidPastebinLink": "Invalid Pastebin link.",
   "electron.emptyImport":
     "Enter a Path of Building link, code, or file.",
@@ -167,6 +171,10 @@ const de: Record<string, string> = {
     "Der Path of Building Code konnte nicht dekodiert werden.",
   "electron.decompressFailed":
     "Der Path of Building Code konnte nicht dekomprimiert werden.",
+  "electron.maxrollLink":
+    "Das ist ein Maxroll-Link, den die App nicht öffnet. Kopiere auf der Maxroll-Seite den Path-of-Building-Code und füge ihn hier ein.",
+  "electron.notAPobLink":
+    "Dieser Link führt zu keinem Path-of-Building-Export. Gehe in Path of Building 2 zu Import/Export und kopiere den Code oder erstelle einen Link.",
   "electron.invalidPastebinLink": "Ungültiger Pastebin-Link.",
   "electron.emptyImport":
     "Gib einen Path of Building Link, Code oder eine Datei ein.",

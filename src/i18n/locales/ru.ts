@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ru: Record<TranslationKey, string> = {
+const ru: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Вставь ссылку или код",
   "import.pobFile": "Файл PoB",
@@ -223,7 +223,7 @@ const ru: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Выбери бандита: {{name}}",
   "importer.pantheonMajor": "Пантеон мажор: {{name}}",
   "importer.pantheonMinor": "Пантеон минор: {{name}}",
-  "importer.doLab": "Пройди {{name}}",
+  "importer.doTrial": "Пройди {{name}}",
   "importer.followSetup": "Следуй настройке {{name}}",
   "importer.followTree": "Следуй дереву {{name}}",
   "importer.checkImportedTree": "Проверь импортированное дерево PoB",

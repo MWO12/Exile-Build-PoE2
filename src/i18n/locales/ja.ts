@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ja: Record<TranslationKey, string> = {
+const ja: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URLまたはコードを貼り付け",
   "import.pobFile": "PoBファイル",
@@ -228,7 +228,7 @@ const ja: Record<TranslationKey, string> = {
   "importer.chooseBandit": "バンディットを選択: {{name}}",
   "importer.pantheonMajor": "パンテオン（メジャー）: {{name}}",
   "importer.pantheonMinor": "パンテオン（マイナー）: {{name}}",
-  "importer.doLab": "{{name}} ラビリンスを攻略",
+  "importer.doTrial": "{{name}} ラビリンスを攻略",
   "importer.followSetup": "セットアップ {{name}} に従う",
   "importer.followTree": "ツリー {{name}} に従う",
   "importer.checkImportedTree": "インポートしたPoBツリーを確認する",

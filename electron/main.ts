@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { gunzipSync, inflateRawSync, inflateSync } from "node:zlib";
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
+import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
 type ShortcutName =
   | "next-tab"
@@ -444,87 +444,6 @@ function attachExternalLinkHandlers(window: BrowserWindow) {
   });
 }
 
-function isPobXml(value: string) {
-  return /<PathOfBuilding[\s>]/i.test(value) || /<Build[\s>]/i.test(value);
-}
-
-function assertPobXml(value: string) {
-  const normalized = value.trim();
-
-  if (!isPobXml(normalized)) {
-    throw new Error(t("electron.invalidPobContent"));
-  }
-
-  return normalized;
-}
-
-function decodePobCodeToXml(code: string) {
-  const cleaned = code.replace(/\s+/g, "").trim();
-
-  if (!cleaned) {
-    throw new Error(t("electron.emptyPobCode"));
-  }
-
-  const normalizedBase64 = cleaned.replace(/-/g, "+").replace(/_/g, "/");
-  const paddedBase64 = normalizedBase64.padEnd(
-    normalizedBase64.length + ((4 - (normalizedBase64.length % 4)) % 4),
-    "=",
-  );
-  const compressed = Buffer.from(paddedBase64, "base64");
-
-  if (compressed.length === 0) {
-    throw new Error(t("electron.decodeFailed"));
-  }
-
-  const attempts = [inflateRawSync, inflateSync, gunzipSync];
-
-  for (const inflate of attempts) {
-    try {
-      const xml = inflate(compressed).toString("utf8");
-
-      if (isPobXml(xml)) {
-        return xml;
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  throw new Error(t("electron.decompressFailed"));
-}
-
-function normalizePobLink(rawLink: string) {
-  const trimmed = rawLink.trim();
-  const normalizedInput = /^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const url = new URL(normalizedInput);
-  const hostname = url.hostname.toLowerCase();
-
-  if (hostname === "pobb.in" || hostname === "www.pobb.in") {
-    const pathParts = url.pathname.split("/").filter(Boolean);
-
-    if (pathParts.at(-1) !== "raw") {
-      pathParts.push("raw");
-    }
-
-    url.pathname = `/${pathParts.join("/")}`;
-    url.search = "";
-    url.hash = "";
-    return url.toString();
-  }
-
-  if (hostname === "pastebin.com" || hostname === "www.pastebin.com") {
-    const pasteId = url.pathname.split("/").filter(Boolean).at(-1);
-
-    if (!pasteId) {
-      throw new Error(t("electron.invalidPastebinLink"));
-    }
-
-    return `https://pastebin.com/raw/${pasteId}`;
-  }
-
-  return url.toString();
-}
-
 async function resolvePobSource(sourceType: ImportSourceType, sourceValue: string) {
   const trimmed = sourceValue.trim();
 
@@ -540,12 +459,13 @@ async function resolvePobSource(sourceType: ImportSourceType, sourceValue: strin
     return isPobXml(trimmed) ? assertPobXml(trimmed) : decodePobCodeToXml(trimmed);
   }
 
+  const link = normalizePobLink(trimmed);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
 
   let response: Response;
   try {
-    response = await fetch(normalizePobLink(trimmed), {
+    response = await fetch(link, {
       redirect: "follow",
       signal: controller.signal,
     });

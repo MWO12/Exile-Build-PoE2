@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const th: Record<TranslationKey, string> = {
+const th: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "วาง URL หรือโค้ด",
   "import.pobFile": "ไฟล์ PoB",
@@ -225,7 +225,7 @@ const th: Record<TranslationKey, string> = {
   "importer.chooseBandit": "เลือกแบนดิท: {{name}}",
   "importer.pantheonMajor": "Pantheon หลัก: {{name}}",
   "importer.pantheonMinor": "Pantheon รอง: {{name}}",
-  "importer.doLab": "ทำ {{name}}",
+  "importer.doTrial": "ทำ {{name}}",
   "importer.followSetup": "ทำตามเซ็ตอัป {{name}}",
   "importer.followTree": "ทำตามทรี {{name}}",
   "importer.checkImportedTree": "ตรวจสอบทรี PoB ที่นำเข้า",

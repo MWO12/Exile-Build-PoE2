@@ -5,7 +5,7 @@ import { BUILD_TABS, BuildSourceType } from "@/domain/models";
 import { CHALLENGE_DIFFICULTIES, type ChallengeDifficulty } from "@/domain/challenge";
 import { DIFFICULTY_LABEL_KEYS } from "@/services/challenge/generator";
 import { normalizeSeed, parseChallengeCode } from "@/services/challenge/rng";
-import { sanitizePobInlineText } from "@/services/pob-display";
+import { formatBuildClass, sanitizePobInlineText } from "@/services/pob-display";
 import {
   getActivePobTreeSpec,
   getNextPobTreeSpecForLevel,
@@ -211,7 +211,8 @@ export function MainShell() {
 
     if (
       /^https?:\/\//i.test(trimmed) ||
-      /^(?:www\.)?(?:pobb\.in|pastebin\.com)\//i.test(trimmed)
+      // "pobb.in/abc": export codes are base64 and never contain a dot
+      /^[\w-]+(?:\.[\w-]+)+\//.test(trimmed)
     ) {
       return "link";
     }
@@ -479,7 +480,7 @@ export function MainShell() {
                             type="button"
                           >
                             <strong>{entry.name}</strong>
-                            <span>{entry.className} · {entry.ascendancy}</span>
+                            <span>{formatBuildClass(entry)}</span>
                             {entry.sourceType === "random" && (
                               <span className="build-seed-chip">{entry.sourceValue}</span>
                             )}
@@ -549,7 +550,7 @@ export function MainShell() {
             <h1>{build ? build.name : t("header.tagline")}</h1>
             <p className="header-subcopy">
               {build
-                ? `${build.className} · ${build.ascendancy} · ${displayStageTitle}`
+                ? `${formatBuildClass(build)} · ${displayStageTitle}`
                 : t("header.importPrompt")}
             </p>
           </div>
@@ -952,7 +953,7 @@ export function MainShell() {
                   onClick={() => actions.setActiveTab(tab)}
                   type="button"
                 >
-                  {tab}
+                  {t(`tab.${tab}`)}
                 </button>
               ))}
             </nav>

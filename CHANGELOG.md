@@ -12,10 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forked from Exile Build PoE 1.3.0 (upstream: IrugaDesu/Exile-Build-PoE, GPL-3.0-only)
   to build a Path of Exile 2 version. Package name, product name, appId, updater and
   CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
+- The importer reads Path of Building 2 exports: classes and ascendancies of PoE2, supports
+  inside the skill gem, weapon-set passives, attribute choices, rune sockets and runes, rune /
+  desecrated / fractured mods, several selected variants, and the active tree, item set and
+  skill set. PoE1 exports are rejected with a message.
+- Ascendancy notes become `trial` checklist entries; the Labs tab is called Trials.
+- Tab names are translated (English and German; other languages fall back to English).
+- New app icon.
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
 
 ### Added
 
+- Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next
+  to pobb.in and Pastebin. Maxroll links are refused with a hint to paste the code instead.
+- Five real PoB2 exports as test fixtures, and `jsdom` as a dev dependency for the importer tests.
 - PoE2 data pipeline, reading Path of Building 2 at the pinned commit `3d6df1a`
   (`scripts/lib/pob2.mjs`). `npm run data:poe2` runs all three steps and writes to
   `src/data/poe2/`; the PoE1 `data:*` scripts and files are untouched.
@@ -29,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `classes-poe2.json` (10 classes, 27 ascendancies, start nodes). Format documented in
     the script header.
 - `src/domain/poe2-classes.ts`: class and ascendancy tables derived from that data, same
-  exports as the PoE1 module (not wired into the importer yet).
+  exports as the PoE1 module.
 - Tests for the Lua evaluator and for spot checks on the generated data.
 - `luaparse` as a dev dependency (MIT, scripts only; nothing is executed from the Lua files).
 

@@ -1,5 +1,6 @@
 import { BUILD_TABS, Build, BuildStage, BuildTab, UserProgress } from "@/domain/models";
 import { BuildTabContent } from "@/components/BuildTabContent";
+import { formatBuildClass } from "@/services/pob-display";
 import { getActivePobTreeSpec } from "@/services/pob-selectors";
 import { useI18n } from "@/i18n";
 
@@ -56,7 +57,7 @@ export function OverlayPanel({
     >
       <header className="overlay-header">
         <div className="overlay-meta">
-          <span className="eyebrow">{build.className + " · " + build.ascendancy}</span>
+          <span className="eyebrow">{formatBuildClass(build)}</span>
           <h2>{build.name}</h2>
           <p>
             Lvl {progress.playerLevel} · {displayStageTitle}
@@ -86,7 +87,7 @@ export function OverlayPanel({
               onClick={() => onSetTab?.(tab)}
               type="button"
             >
-              {tab}
+              {t(`tab.${tab}`)}
             </button>
           ))}
         </nav>

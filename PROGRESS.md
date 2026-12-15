@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: nach P1, Commit `1f6f761` (Daten) und `ce26cf6` (HANDOFF.md).
+Stand: nach P2 (Importer), Abnahme durch Maurice steht aus.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 364 | 17 Dateien; Baseline war 343 |
+| Tests grün | 418 | 19 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -22,7 +22,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 |---|---|---|---|
 | P0 | Setup | 5 / 5 | erledigt |
 | P1 | Datenpipeline PoE2 | 9 / 9 | erledigt |
-| P2 | Importer PoB2 | 0 / 6 | in Arbeit |
+| P2 | Importer PoB2 | 6 / 6 | erledigt |
 | P3 | UI-Minimum | 0 / 6 | offen |
 | P4 | Export .build | 0 / 6 | offen |
 | P5 | Client.txt-Tracking | 0 / 4 | offen |
@@ -58,12 +58,12 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| PoB2-Exporte als Fixtures ablegen | in Arbeit | Fünf öffentliche Builds aus PoB2-Fehlerberichten, von Maurice freigegeben |
-| parsePobData / importer.ts auf PoB2-XML umstellen | offen | Gems mit Supports, Waffensets, Tree-Version, Items ohne Links |
-| TREE_VERSION_TO_LEAGUE für PoE2 (0_2 bis 1_0) | offen |  |
-| Link-Resolver in main.ts (pobb.in, poe2.ninja) | offen | Nur öffentliche PoB-Hosting-Endpunkte |
-| models.ts: PoE1-only-Typen entfernen oder optional machen | offen | ItemInfluence, Gem-Farben, Cluster-Sockets |
-| Lab nach Trials umbenennen (Checklist-Typ, i18n-Keys) | offen |  |
+| PoB2-Exporte als Fixtures ablegen | erledigt | Fünf öffentliche Builds, von Maurice freigegeben: Lich, Stormweaver, Warbringer, Monk, Oracle |
+| parsePobData / importer.ts auf PoB2-XML umstellen | erledigt | Alle fünf Fixtures stimmen mit dem XML überein; zusätzlich laufen 95 von 95 öffentlichen Builds lokal durch |
+| TREE_VERSION_TO_LEAGUE für PoE2 (0_2 bis 1_0) | erledigt | Patchnamen statt Liganamen, weil eine Tree-Version mehrere Ligen umfassen kann |
+| Link-Resolver in main.ts (pobb.in, poe2.ninja) | erledigt | Jetzt electron/pob-source.ts. Maxroll-Links werden mit Hinweis abgelehnt. Live geprüft: pobb.in und pob.codes |
+| models.ts: PoE1-only-Typen entfernen oder optional machen | erledigt | Bleiben optional und sind als PoE1 markiert, weil Challenge Mode sie nutzt |
+| Lab nach Trials umbenennen (Checklist-Typ, i18n-Keys) | erledigt | Neuer Typ trial; lab bleibt nur für den Challenge Mode |
 
 ### P3 UI-Minimum
 
@@ -81,7 +81,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Aufgabe | Status | Notiz |
 |---|---|---|
 | build-planner-export.ts (.build-JSON nach Spezifikation) | offen |  |
-| ID-Mapping PoB nach GGG (Passives, Gems, Inventories) | offen | Offener Punkt 5 |
+| ID-Mapping PoB nach GGG (Passives, Gems, Inventories) | offen | IDs geklärt (Punkt 5), Umsetzung offen |
 | Level-Intervalle aus Tree-Specs, ItemSets, Skill-Sets | offen |  |
 | IPC-Handler buildplanner:export | offen | Keine Dateien ohne Rückfrage überschreiben |
 | Buttons: An In-Game-Planner senden, Als Datei speichern | offen |  |
@@ -91,9 +91,9 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Client.txt-Pfad konfigurierbar, Default-Kandidaten | offen | Wartet auf Standalone-Pfad von Maurice |
+| Client.txt-Pfad konfigurierbar, Default-Kandidaten | offen | Steam-Pfad bekannt, Standalone-Pfad ungeprüft |
 | Datei tailen (nur lesen, Rotation, Truncation) | offen |  |
-| Level-up und Zonenwechsel erkennen | offen | Wartet auf Beispielzeilen von Maurice |
+| Level-up und Zonenwechsel erkennen | offen | Beispielzeilen stehen in HANDOFF.md |
 | Level automatisch setzen | offen |  |
 
 ### P6 Passive-Tree-Canvas
@@ -122,7 +122,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 2 | Testcodes PoB2 (3–5 Builds) | Maurice | beantwortet | Fünf Builds freigegeben am 15.12.2026 |
 | 3 | Beispielzeilen aus der PoE2-Client.txt | Maurice | beantwortet | Datei lokal gefunden, Zeilenformat in HANDOFF.md |
 | 4 | Pfad der Standalone-Installation von PoE2 | Maurice | beantwortet | Auf diesem PC gibt es nur die Steam-Installation |
-| 5 | Herkunft der GGG-IDs für .build | Claude Code | in Arbeit | Hinweise, nicht verifiziert: Bases sind in PoB2 nach Metadata-Pfad geschlüsselt (Groß-/Kleinschreibung uneinheitlich), Tree-Knoten tragen eine stringId, Start-Region-Knoten haben pro Klasse eigene IDs. Abgleich mit realen Exporten und poe2-build-forge steht aus |
+| 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Offen ist nur der Slot der Charms (Test im Spiel in P4) |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
 
 ## Verlauf
@@ -140,3 +140,9 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 9 | P1 | Tree-Konverter fertig: 5422 Knoten, Gegenprobe der Gruppenzuordnung bestanden |
 | 10 | P1 | poe.ninja geprüft: PoE2-Icons nur für Stapel-Items |
 | 11 | P1 | P1 abgeschlossen: Typecheck grün, 364 Tests grün, Commit 1f6f761 gepusht |
+| 12 | P2 | App-Icon des Forks eingebaut (Maurices Vorlage) |
+| 13 | P2 | Fünf PoB2-Builds als Fixtures abgelegt, XML-Format an 95 Builds geprüft |
+| 14 | P2 | Annahme widerlegt: classId gilt erst ab Tree 0_5, davor andere Nummern. Importer nutzt classInternalId |
+| 15 | P2 | Importer, Link-Resolver und Trials umgestellt |
+| 16 | P2 | IDs für .build geklärt: Passives und Skills kommen direkt aus PoB2 |
+| 17 | P2 | P2 fertig: Typecheck grün, 418 Tests grün, Abnahme offen |

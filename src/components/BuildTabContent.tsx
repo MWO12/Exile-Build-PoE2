@@ -14,6 +14,7 @@ import {
   parseItemSockets,
   sanitizePobInlineText,
   splitPobParagraphs,
+  formatBuildClass,
 } from "@/services/pob-display";
 import type { PobItemMod, SocketGroup } from "@/services/pob-display";
 import {
@@ -713,7 +714,7 @@ export function BuildTabContent({
                 <div className="section-heading">
                   <h3>{t("overview.pobNow")}</h3>
                   <span>
-                    Lvl {pob.level} · {build.className} {build.ascendancy}
+                    Lvl {pob.level} · {formatBuildClass(build)}
                   </span>
                 </div>
                 <p className="lead-copy">{displayTagline}</p>
@@ -814,7 +815,7 @@ export function BuildTabContent({
               <div className="section-heading">
                 <h3>{t("overview.buildNow")}</h3>
                 <span>
-                  Lvl {progress.playerLevel} · {build.className} {build.ascendancy}
+                  Lvl {progress.playerLevel} · {formatBuildClass(build)}
                 </span>
               </div>
               <p className="lead-copy">{displayTagline}</p>
@@ -1184,7 +1185,7 @@ export function BuildTabContent({
               <article className="stage-card is-small" key={lab.id}>
                 <div className="stage-card-header">
                   <div>
-                    <span className="eyebrow">Lab {lab.order}</span>
+                    <span className="eyebrow">{t("trials.card", { order: lab.order })}</span>
                     <h3>{lab.title}</h3>
                   </div>
                   <span className="pill">{lab.levelHint}</span>

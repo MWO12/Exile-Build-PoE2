@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ptBR: Record<TranslationKey, string> = {
+const ptBR: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Colar URL ou code",
   "import.pobFile": "PoB file",
@@ -227,7 +227,7 @@ const ptBR: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Escolher bandit: {{name}}",
   "importer.pantheonMajor": "Pantheon major: {{name}}",
   "importer.pantheonMinor": "Pantheon minor: {{name}}",
-  "importer.doLab": "Fazer {{name}}",
+  "importer.doTrial": "Fazer {{name}}",
   "importer.followSetup": "Seguir setup {{name}}",
   "importer.followTree": "Seguir a tree {{name}}",
   "importer.checkImportedTree": "Conferir a tree importada do PoB",

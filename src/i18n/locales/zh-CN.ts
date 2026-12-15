@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const zhCN: Record<TranslationKey, string> = {
+const zhCN: Partial<Record<TranslationKey, string>> = {
   // ── 导入 ──
   "import.pasteUrlOrCode": "粘贴链接或代码",
   "import.pobFile": "PoB 文件",
@@ -223,7 +223,7 @@ const zhCN: Record<TranslationKey, string> = {
   "importer.chooseBandit": "选择强盗: {{name}}",
   "importer.pantheonMajor": "主神殿: {{name}}",
   "importer.pantheonMinor": "副神殿: {{name}}",
-  "importer.doLab": "完成 {{name}}",
+  "importer.doTrial": "完成 {{name}}",
   "importer.followSetup": "按照配置 {{name}} 操作",
   "importer.followTree": "按照天赋树 {{name}} 操作",
   "importer.checkImportedTree": "检查导入的 PoB 天赋树",

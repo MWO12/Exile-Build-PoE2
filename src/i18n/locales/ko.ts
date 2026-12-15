@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ko: Record<TranslationKey, string> = {
+const ko: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URL 또는 코드 붙여넣기",
   "import.pobFile": "PoB 파일",
@@ -225,7 +225,7 @@ const ko: Record<TranslationKey, string> = {
   "importer.chooseBandit": "밴딧 선택: {{name}}",
   "importer.pantheonMajor": "판테온 메이저: {{name}}",
   "importer.pantheonMinor": "판테온 마이너: {{name}}",
-  "importer.doLab": "{{name}} 래비린스 완료",
+  "importer.doTrial": "{{name}} 래비린스 완료",
   "importer.followSetup": "{{name}} 세팅 따라가기",
   "importer.followTree": "{{name}} 트리 따라가기",
   "importer.checkImportedTree": "가져온 PoB 트리 확인",

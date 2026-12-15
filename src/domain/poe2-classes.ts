@@ -1,16 +1,17 @@
 /**
  * PoE2 classes and ascendancies, generated from the Path of Building 2 passive tree
- * (`npm run data:tree2` writes `src/data/poe2/classes-poe2.json`). Nothing is
- * hand-written here, so a new class or ascendancy in PoB2 only needs a data refresh.
+ * (`npm run data:tree2` writes `src/data/poe2/classes-poe2.json`). Nothing but the
+ * legacy id table is hand-written here, so a new class or ascendancy in PoB2 only
+ * needs a data refresh.
  *
- * Same export names as `poe-classes.ts` (the PoE1 module) on purpose: the importer
- * switches to this module in the PoE2 importer work package. The PoE1 module stays
- * untouched because the challenge generator still depends on it.
+ * Same export names as `poe-classes.ts` (the PoE1 module) on purpose. The PoB2
+ * importer uses this module; the PoE1 module stays untouched because the challenge
+ * generator still depends on it.
  *
- * UNVERIFIED against real PoB2 exports: that `classId` in a PoB2 `<Spec>` equals the
- * class `id` below, and that `ascendClassId` is the 1-based `index` of the
- * ascendancy in its class (including replacement entries such as Abyssal Lich).
- * Confirm both with the PoB2 fixtures before relying on them.
+ * Which `<Spec>` attribute to trust (checked against real exports, see HANDOFF.md):
+ * `classInternalId` and `ascendancyInternalId` are stable. `classId` is an index that
+ * was numbered differently up to tree 0_4 (Monk is 8 there and 10 from 0_5 on) and
+ * only serves exports that predate the internal ids.
  */
 
 import classesData from "@/data/poe2/classes-poe2.json";
@@ -55,4 +56,49 @@ export const CLASS_IDS = Object.keys(CLASS_ID_TO_NAME);
 
 export function ascendancyIdsForClass(classId: string): string[] {
   return Object.keys(ASCENDANCY_BY_CLASS_ID[classId] ?? {});
+}
+
+const ASCENDANCY_BY_INTERNAL_ID = new Map(
+  POE2_CLASSES.flatMap((cls) => cls.ascendancies.map((asc) => [asc.internalId, asc.name] as const)),
+);
+
+/** `classId` → internal id for trees saved before PoB2 wrote `classInternalId` (from PoB2's PassiveSpec.lua). */
+const LEGACY_CLASS_IDS: Record<string, Record<string, string>> = {
+  "0_1": { "0": "2", "1": "6", "2": "9", "3": "1", "4": "7", "5": "10" },
+  "0_2": { "0": "2", "1": "8", "2": "6", "3": "9", "4": "1", "5": "7", "6": "10" },
+  "0_3": { "0": "2", "1": "8", "2": "6", "3": "9", "4": "1", "5": "7", "6": "10" },
+};
+
+export interface SpecClassAttributes {
+  treeVersion?: string;
+  classId?: string;
+  classInternalId?: string;
+  ascendClassId?: string;
+  /** `undefined` when the attribute is absent, `""` when PoB wrote "no ascendancy". */
+  ascendancyInternalId?: string;
+}
+
+/**
+ * Class and ascendancy of a PoB2 tree spec. `ascendancy` is `""` when the character
+ * has none yet; a field is `undefined` when the ids are unknown to the bundled data.
+ */
+export function resolveSpecClass(spec: SpecClassAttributes): { className?: string; ascendancy?: string } {
+  const classId =
+    spec.classInternalId ||
+    LEGACY_CLASS_IDS[spec.treeVersion ?? ""]?.[spec.classId ?? ""] ||
+    spec.classId ||
+    "";
+  const className = CLASS_ID_TO_NAME[classId];
+
+  if (spec.ascendancyInternalId !== undefined) {
+    return {
+      className,
+      ascendancy: spec.ascendancyInternalId === "" ? "" : ASCENDANCY_BY_INTERNAL_ID.get(spec.ascendancyInternalId),
+    };
+  }
+
+  return {
+    className,
+    ascendancy: spec.ascendClassId === "0" ? "" : ASCENDANCY_BY_CLASS_ID[classId]?.[spec.ascendClassId ?? ""],
+  };
 }

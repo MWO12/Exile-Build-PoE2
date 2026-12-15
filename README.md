@@ -22,7 +22,7 @@ Open-source Windows desktop overlay for Path of Exile 2 build progression, power
    - [pobb.in](https://pobb.in) — Paste the share link directly
    - [Mobalytics](https://mobalytics.gg/poe) — Copy the PoB code from any build guide
    - [PoE Ninja](https://poe.ninja/builds) — Copy the PoB code from any character
-   - [Maxroll](https://maxroll.gg/poe) — Copy the PoB code from any guide
+   - [Maxroll](https://maxroll.gg/poe) — Copy the PoB code from any guide (links are not supported)
    - [Pastebin](https://pastebin.com) — Paste the pastebin link
 3. **Paste the code or link** into the import field and click Import
 4. **Press `Ctrl+Shift+O`** to toggle the in-game overlay
@@ -56,6 +56,8 @@ Exile Build PoE bridges the gap between planning a build in Path of Building and
 |--------|---------|
 | pobb.in link | `https://pobb.in/abc123` |
 | Pastebin link | `https://pastebin.com/abc123` |
+| poe.ninja PoB link | `https://poe.ninja/poe2/pob/abc123` |
+| pob.codes link | `https://pob.codes/b/abc123` |
 | Raw PoB code | Base64 export string from PoB |
 | XML file | Exported `.xml` from Path of Building |
 

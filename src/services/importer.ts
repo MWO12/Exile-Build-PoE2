@@ -18,12 +18,11 @@ import {
   PobTreeSpec,
   UserProgress,
 } from "@/domain/models";
-import { ASCENDANCY_BY_CLASS_ID, CLASS_ID_TO_NAME } from "@/domain/poe-classes";
+import { resolveSpecClass } from "@/domain/poe2-classes";
 import { createChallengeBuild, rehydrateChallengeBuild } from "@/services/challenge/challenge-build";
 import { parseChallengeCode } from "@/services/challenge/rng";
-import { resolveGemColor } from "@/services/gem-colors";
-import { sanitizePobInlineText, sanitizePobNotes } from "@/services/pob-display";
-import { resolveGemIcons, resolveItemIcons } from "@/services/poe-icons";
+import { isMetaLine, parsePobItemDetailed, sanitizePobInlineText, sanitizePobNotes } from "@/services/pob-display";
+import { findBaseInName, lookupGem } from "@/services/pob2-lookup";
 import { t } from "@/i18n";
 
 function getDesktopBridge() {
@@ -39,6 +38,12 @@ function parseXmlDocument(xml: string) {
 
   if (document.getElementsByTagName("parsererror").length > 0) {
     throw new Error(t("importer.invalidXml"));
+  }
+
+  // PoE1 exports have the same structure under another root element. Importing one
+  // would silently show PoE1 gems and items in a PoE2 tool.
+  if (document.documentElement.tagName === "PathOfBuilding") {
+    throw new Error(t("importer.poe1Build"));
   }
 
   return document;
@@ -88,65 +93,38 @@ function attributeBoolean(element: Element | null, name: string, fallback = true
   return fallback;
 }
 
-function formatIdentifier(rawValue: string) {
-  return rawValue
-    .replace(/^Metadata\/Items\/Gems\//, "")
-    .replace(/^Metadata\/Items\//, "")
+/** "ThornsPlayer" → "Thorns": effects without a gem carry only PoB's skill id. */
+function formatSkillId(skillId: string) {
+  return skillId
+    .replace(/Player$/, "")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/\s+/g, " ")
-    .replace(/^Support\s+/i, "")
-    .replace(/\s+Support$/i, "")
-    .replace(/\bAnd\b/g, "and")
-    .replace(/\bOf\b/g, "of")
     .trim();
 }
 
-function buildGemName(skillId: string, nameSpec: string) {
-  const baseName = skillId ? formatIdentifier(skillId) : "";
-
-  if (nameSpec && baseName) {
-    // Avoid redundant "Name (Name)" when both resolve to the same string
-    if (baseName.toLowerCase() === nameSpec.toLowerCase()) {
-      return nameSpec;
-    }
-    return `${baseName} (${nameSpec})`;
-  }
-
-  if (nameSpec) {
-    return nameSpec;
-  }
-
-  return baseName || t("importer.importedGem");
+function parseNodeIds(raw: string) {
+  return (raw.match(/\d+/g) ?? []).map(Number);
 }
 
-/** Extract itemLevel, quality, corrupted, and influence from PoB rawText metadata lines. */
+/** Extract item level, quality, corruption and rune sockets from PoB's raw item text. */
 function parseItemMetadata(rawText: string) {
-  const lines = rawText.split(/\r?\n/);
   let itemLevel: number | undefined;
   let quality: number | undefined;
+  let runeSockets: number | undefined;
   let corrupted = false;
-  const influences: import("@/domain/models").ItemInfluence[] = [];
+  const runes: string[] = [];
 
-  for (const line of lines) {
+  for (const line of rawText.split(/\r?\n/)) {
     const trimmed = line.trim();
+    const [, key, value] = trimmed.match(/^(Item Level|Quality|Sockets|Rune):\s*(.*)$/) ?? [];
 
-    const ilvlMatch = trimmed.match(/^Item Level:\s*(\d+)/i);
-    if (ilvlMatch) { itemLevel = Number(ilvlMatch[1]); continue; }
-
-    const qualMatch = trimmed.match(/^Quality:\s*(\d+)/i);
-    if (qualMatch) { quality = Number(qualMatch[1]); continue; }
-
-    if (/^Corrupted$/i.test(trimmed)) { corrupted = true; continue; }
-
-    if (/^Shaper Item$/i.test(trimmed)) { influences.push("shaper"); continue; }
-    if (/^Elder Item$/i.test(trimmed)) { influences.push("elder"); continue; }
-    if (/^Crusader Item$/i.test(trimmed)) { influences.push("crusader"); continue; }
-    if (/^Hunter Item$/i.test(trimmed)) { influences.push("hunter"); continue; }
-    if (/^Redeemer Item$/i.test(trimmed)) { influences.push("redeemer"); continue; }
-    if (/^Warlord Item$/i.test(trimmed)) { influences.push("warlord"); continue; }
+    if (key === "Item Level") itemLevel = Number(value) || undefined;
+    else if (key === "Quality") quality = parseInt(value, 10) || undefined;
+    else if (key === "Sockets") runeSockets = value.split(/\s+/).filter(Boolean).length || undefined;
+    else if (key === "Rune" && value !== "None") runes.push(value);
+    else if (/^(?:Twice )?Corrupted$/.test(trimmed)) corrupted = true;
   }
 
-  return { itemLevel, quality, corrupted, influences };
+  return { itemLevel, quality, corrupted, runeSockets, runes };
 }
 
 function extractLevelHint(title: string) {
@@ -187,15 +165,15 @@ function cleanNoteLine(value: string) {
 function inferActionType(text: string): ChecklistItem["type"] {
   const normalized = text.toLowerCase();
 
-  if (/(lab|ascend)/.test(normalized)) {
-    return "lab";
+  if (/\b(trials?|ascend\w*|sekhemas?)\b/.test(normalized)) {
+    return "trial";
   }
 
-  if (/(gem|skill|aura|support|link|socket)/.test(normalized)) {
+  if (/(gem|skill|aura|spirit|support)/.test(normalized)) {
     return "gem";
   }
 
-  if (/(gear|item|weapon|helmet|helm|body|armour|gloves|boots|ring|belt|amulet|flask)/.test(normalized)) {
+  if (/(gear|item|weapon|helmet|helm|body|armour|gloves|boots|ring|belt|amulet|flask|charm|rune|jewel)/.test(normalized)) {
     return "gear";
   }
 
@@ -229,24 +207,9 @@ function createActionFromNoteSection(lines: string[]): SnapshotAction | undefine
     return undefined;
   }
 
-  const banditMatch = lead.match(/^bandits?\s*[-:]\s*(.+)$/i);
-  if (banditMatch) {
-    return { text: t("importer.chooseBandit", { name: cleanNoteLine(banditMatch[1]) }), type: "quest" };
-  }
-
-  const majorGodMatch = lead.match(/^major god\s*[-:]\s*(.+)$/i);
-  if (majorGodMatch) {
-    return { text: t("importer.pantheonMajor", { name: cleanNoteLine(majorGodMatch[1]) }), type: "quest" };
-  }
-
-  const minorGodMatch = lead.match(/^minor god\s*[-:]\s*(.+)$/i);
-  if (minorGodMatch) {
-    return { text: t("importer.pantheonMinor", { name: cleanNoteLine(minorGodMatch[1]) }), type: "quest" };
-  }
-
-  const labMatch = lead.match(/^(lab|ascendancy)\s*[-:]\s*(.+)$/i);
-  if (labMatch) {
-    return { text: t("importer.doLab", { name: cleanNoteLine(labMatch[2]) }), type: "lab" };
+  const trialMatch = lead.match(/^(trials?|ascendancy|ascension)\s*[-:]\s*(.+)$/i);
+  if (trialMatch) {
+    return { text: t("importer.doTrial", { name: cleanNoteLine(trialMatch[2]) }), type: "trial" };
   }
 
   const detailLine = cleanedLines.find((line, index) => index > 0 && !NOTE_PROMO_PATTERN.test(line));
@@ -287,13 +250,6 @@ function createSnapshotActions(pob: PobData) {
     .map((section) => createActionFromNoteSection(section))
     .filter((action): action is SnapshotAction => Boolean(action));
   const fallbackActions: SnapshotAction[] = [
-    ...(pob.bandit ? [{ text: t("importer.chooseBandit", { name: sanitizePobInlineText(pob.bandit) }), type: "quest" as const }] : []),
-    ...(pob.pantheonMajor
-      ? [{ text: t("importer.pantheonMajor", { name: sanitizePobInlineText(pob.pantheonMajor) }), type: "quest" as const }]
-      : []),
-    ...(pob.pantheonMinor
-      ? [{ text: t("importer.pantheonMinor", { name: sanitizePobInlineText(pob.pantheonMinor) }), type: "quest" as const }]
-      : []),
     ...(activeSpec
       ? [{ text: t("importer.followTree", { name: sanitizePobInlineText(activeSpec.title) }), type: "quest" as const }]
       : [{ text: t("importer.checkImportedTree"), type: "quest" as const }]),
@@ -309,30 +265,6 @@ function createSnapshotActions(pob: PobData) {
   ];
 
   return dedupeSnapshotActions([...noteActions, ...fallbackActions]);
-}
-
-function isMetadataLine(line: string) {
-  return (
-    /^Rarity:/i.test(line) ||
-    /^Unique ID:/i.test(line) ||
-    /^[0-9a-f]{24,}$/i.test(line) ||
-    /^Implicits:\s*\d+/i.test(line) ||
-    /BasePercentile/i.test(line) ||
-    /^crafted:\s*true$/i.test(line) ||
-    /^Prefix:\s*/i.test(line) ||
-    /^Suffix:\s*/i.test(line) ||
-    /^Selected Variant:/i.test(line) ||
-    /^Selected Alt Variant:/i.test(line) ||
-    /^Has Alt Variant:/i.test(line) ||
-    /^Variant:/i.test(line) ||
-    /^Quality:\s*\d+/i.test(line) ||
-    /^Sockets:/i.test(line) ||
-    /^Item Level:/i.test(line) ||
-    /^LevelReq:/i.test(line) ||
-    /^Catalyst/i.test(line) ||
-    /^(Searing Exarch|Eater of Worlds|Shaper|Elder|Crusader|Hunter|Redeemer|Warlord) Item$/i.test(line) ||
-    line === "--------"
-  );
 }
 
 function parseItemHeader(rawText: string) {
@@ -351,7 +283,7 @@ function parseItemHeader(rawText: string) {
     // Strip PoB tags before checking
     const clean = line.replace(/\{[^}]+\}/g, "").replace(/\^(?:x[0-9a-fA-F]{6}|[0-9])/g, "").trim();
     if (!clean) continue;
-    if (isMetadataLine(clean) || clean === "--------") break;
+    if (isMetaLine(clean)) break;
     // Lines with ":" are usually stats/metadata (e.g. "Physical Damage: 10-20")
     // Exception: item names can have ":" but those are the first 1-2 lines max
     if (headerLines.length >= 2) break;
@@ -359,104 +291,78 @@ function parseItemHeader(rawText: string) {
     headerLines.push(clean);
   }
 
-  if ((rarity === "Rare" || rarity === "Unique") && headerLines.length >= 2) {
-    return {
-      title: headerLines[0],
-      baseType: headerLines[1],
-      rarity,
-    };
+  const title = headerLines[0] ?? t("importer.importedItem");
+
+  // Normal and magic items have a single name line that contains the base.
+  if (rarity === "NORMAL" || rarity === "MAGIC") {
+    const base = findBaseInName(title);
+    return { title, baseType: base === title ? undefined : base, rarity };
   }
 
-  return {
-    title: headerLines[0] ?? t("importer.importedItem"),
-    baseType: headerLines[1],
-    rarity,
-  };
+  return { title, baseType: headerLines[1], rarity };
 }
 
-/** Extract visible mod lines from PoB raw item text. */
-function parseJewelMods(rawText: string): string[] {
-  const lines = rawText.replace(/\r/g, "").split("\n").map((l) => l.trim());
-  const mods: string[] = [];
-  let pastImplicits = false;
-
-  for (const line of lines) {
-    if (!line) continue;
-
-    // Strip PoB formatting tags like {variant:N}, {range:N}, {tags}, ^xHEXCOLOR, ^digit
-    const clean = line
-      .replace(/\{[^}]+\}/g, "")
-      .replace(/\^(?:x[0-9a-fA-F]{6}|[0-9])/g, "")
-      .trim();
-    if (!clean) continue;
-
-    // Once we see "Implicits: N", everything after is mods (implicit then explicit)
-    if (/^Implicits:\s*\d+/i.test(clean)) {
-      pastImplicits = true;
-      continue;
-    }
-    if (!pastImplicits) continue;
-
-    // Skip metadata/internal lines
-    if (isMetadataLine(clean)) continue;
-    if (clean === "--------") continue;
-    if (/^(Corrupted|Mirrored|Split)$/i.test(clean)) continue;
-    // Skip PoB internal mod names (e.g. "AfflictionNotableRenewal", no spaces = internal ID)
-    if (/^[A-Za-z][A-Za-z0-9_]+$/.test(clean) && !clean.includes(" ")) continue;
-    // Skip "Limited to: N" and similar
-    if (/^Limited to:/i.test(clean)) continue;
-    if (/^Radius:/i.test(clean)) continue;
-
-    mods.push(clean);
-  }
-
-  return mods;
+function specClass(spec: Element | null) {
+  return resolveSpecClass({
+    treeVersion: attribute(spec, "treeVersion"),
+    classId: attribute(spec, "classId"),
+    classInternalId: attribute(spec, "classInternalId"),
+    ascendClassId: attribute(spec, "ascendClassId"),
+    ascendancyInternalId: spec?.getAttribute("ascendancyInternalId")?.trim(),
+  });
 }
 
 function inferClassName(buildElement: Element | null, activeTreeSpec: Element | null) {
-  const explicit = attribute(buildElement, "className");
-
-  if (explicit) {
-    return explicit;
-  }
-
-  const classId = attribute(activeTreeSpec, "classId");
-  return CLASS_ID_TO_NAME[classId] ?? t("importer.unknownClass");
+  return attribute(buildElement, "className") || specClass(activeTreeSpec).className || t("importer.unknownClass");
 }
 
-function inferAscendancy(buildElement: Element | null, activeTreeSpec: Element | null, className: string) {
+/** Empty string when the character has not ascended yet; PoB2 writes "None" then. */
+function inferAscendancy(buildElement: Element | null, activeTreeSpec: Element | null) {
   const explicit = attribute(buildElement, "ascendClassName");
 
   if (explicit) {
-    return explicit;
+    return explicit === "None" ? "" : explicit;
   }
 
-  const classId = attribute(activeTreeSpec, "classId");
-  const ascendClassId = attribute(activeTreeSpec, "ascendClassId");
-  const inferred = ASCENDANCY_BY_CLASS_ID[classId]?.[ascendClassId];
-
-  return inferred ?? (className === "Scion" ? "Ascendant" : t("importer.unknownAscendancy"));
+  return specClass(activeTreeSpec).ascendancy ?? t("importer.unknownAscendancy");
 }
 
 function resolveBuildName(buildElement: Element | null, className: string, ascendancy: string, mainSkill?: string) {
-  const explicit = attribute(buildElement, "title");
+  return attribute(buildElement, "title") || [className, ascendancy, mainSkill].filter(Boolean).join(" ");
+}
 
-  if (explicit) {
-    return explicit;
-  }
+/** The skill a group is about: PoB2's `mainActiveSkill` counts the active skills in the group. */
+function primaryGemOf(gems: PobGem[], mainActiveSkill = 1) {
+  const actives = gems.filter((gem) => !gem.isSupport);
+  const enabled = actives.filter((gem) => gem.enabled);
 
-  if (mainSkill) {
-    return `${className} ${ascendancy} ${mainSkill}`;
-  }
+  return enabled[mainActiveSkill - 1] ?? enabled[0] ?? actives[0];
+}
 
-  return `${className} ${ascendancy}`;
+/**
+ * PoB2 shows an untitled set as "Default". Trees, item sets and skill sets are matched
+ * by title, so the first untitled one of each kind must get the same name.
+ */
+function setTitles(elements: Element[], fallback: string) {
+  let defaultUsed = elements.some((element) => attribute(element, "title") === "Default");
+
+  return elements.map((element, index) => {
+    const title = attribute(element, "title");
+
+    if (title || defaultUsed) {
+      return title || `${fallback} ${index + 1}`;
+    }
+
+    defaultUsed = true;
+    return "Default";
+  });
 }
 
 function gemCategoryFromGroup(group: PobSkillGroup, mainSkill?: string): GemCategory {
   const slot = (group.slot ?? "").toLowerCase();
   const label = group.label.toLowerCase();
 
-  if (mainSkill && group.label === mainSkill) {
+  if (mainSkill && primaryGemOf(group.gems)?.name === mainSkill) {
     return "main";
   }
 
@@ -555,7 +461,6 @@ function parsePobData(xml: string): {
   pob: PobData;
 } {
   const document = parseXmlDocument(xml);
-  const root = document.documentElement;
   const buildElement = firstElement(document, "Build");
   const treeElement = firstElement(document, "Tree");
   const skillsElement = firstElement(document, "Skills");
@@ -564,53 +469,45 @@ function parsePobData(xml: string): {
 
   const activeTreeSpecId = attribute(treeElement, "activeSpec");
   const treeSpecElements = treeElement ? childElements(treeElement, "Spec") : [];
+  // PoB2 specs have no id: `activeSpec` is the 1-based position.
   const activeTreeSpecElement =
-    treeSpecElements.find((spec) => attribute(spec, "id") === activeTreeSpecId) ??
-    treeSpecElements[0] ??
-    null;
+    treeSpecElements[Number(activeTreeSpecId) - 1] ?? treeSpecElements[0] ?? null;
 
   const className = inferClassName(buildElement, activeTreeSpecElement);
-  const ascendancy = inferAscendancy(buildElement, activeTreeSpecElement, className);
+  const ascendancy = inferAscendancy(buildElement, activeTreeSpecElement);
 
+  const treeTitles = setTitles(treeSpecElements, "Tree");
   const treeSpecs: PobTreeSpec[] = treeSpecElements.map((spec, index) => {
-    const id = attribute(spec, "id") || String(index + 1);
-    const title = attribute(spec, "title") || `Tree ${index + 1}`;
+    const id = String(index + 1);
+    const title = treeTitles[index];
 
-    // PoB stores the tree data in various ways depending on version:
-    //  1) <URL> child element (PoB Community Fork)
-    //  2) "url" attribute on <Spec>
-    //  3) Direct textContent of <Spec> (full URL or raw base64)
-    const urlChild = childElements(spec, "URL")[0];
-    const urlChildText = urlChild ? (urlChild.textContent ?? "").trim() : "";
-    const specText = (spec.textContent ?? "").trim();
-    const url =
-      (urlChildText.length > 10 ? urlChildText : undefined) ||
-      attribute(spec, "url") ||
-      (specText.includes("passive-skill-tree") ? specText : undefined) ||
-      (specText.length > 10 && /^[A-Za-z0-9_\-+/=\s]+$/.test(specText)
-        ? specText.replace(/\s+/g, "")
-        : undefined);
+    const url = childElements(spec, "URL")[0]?.textContent?.trim() || undefined;
 
-    // Parse <Socket nodeId="..." itemId="..."/> — may be direct children or inside <Sockets>
     const socketsContainer = childElements(spec, "Sockets")[0];
-    const socketElements = socketsContainer
-      ? childElements(socketsContainer, "Socket")
-      : childElements(spec, "Socket");
+    const socketElements = socketsContainer ? childElements(socketsContainer, "Socket") : [];
     const sockets: PobTreeSocket[] = socketElements
       .map((sock) => ({
         nodeId: Number(attribute(sock, "nodeId")),
         itemId: attribute(sock, "itemId"),
       }))
-      .filter((s) => s.nodeId > 0 && s.itemId);
+      .filter((s) => s.nodeId > 0 && Number(s.itemId) > 0);
 
-    // Parse masteryEffects attribute: "{nodeId,effectId},{nodeId,effectId},..."
-    const masteryEffects: Record<string, number> = {};
-    const meAttr = attribute(spec, "masteryEffects") || "";
-    let meCount = 0;
-    for (const m of meAttr.matchAll(/\{(\d+),(\d+)\}/g)) {
-      masteryEffects[m[1]] = Number(m[2]); // nodeId → effectId
-      meCount++;
+    // <WeaponSet1 nodes="..."/>, <WeaponSet2/>, ... list the passives bound to one set.
+    const weaponSetNodes: Record<string, number[]> = {};
+    for (const child of Array.from(spec.children)) {
+      const set = child.tagName.match(/^WeaponSet(\d)$/)?.[1];
+      const nodes = set ? parseNodeIds(attribute(child, "nodes")) : [];
+      if (set && nodes.length > 0) weaponSetNodes[set] = nodes;
     }
+
+    const overrides = childElements(spec, "Overrides")[0];
+    const attributeOverride = overrides ? childElements(overrides, "AttributeOverride")[0] : undefined;
+    const variantNodes = Object.fromEntries(
+      (overrides ? childElements(overrides, "VariantOverride") : []).map((variant) => [
+        attribute(variant, "nodeId"),
+        Number(attribute(variant, "effectId")),
+      ]),
+    );
 
     return {
       id,
@@ -619,65 +516,82 @@ function parsePobData(xml: string): {
       treeVersion: attribute(spec, "treeVersion") || undefined,
       url,
       sockets: sockets.length > 0 ? sockets : undefined,
-      masteryEffects: meCount > 0 ? masteryEffects : undefined,
+      ...specClass(spec),
+      nodes: parseNodeIds(attribute(spec, "nodes")),
+      weaponSetNodes: Object.keys(weaponSetNodes).length > 0 ? weaponSetNodes : undefined,
+      attributeNodes: attributeOverride
+        ? {
+            str: parseNodeIds(attribute(attributeOverride, "strNodes")),
+            dex: parseNodeIds(attribute(attributeOverride, "dexNodes")),
+            int: parseNodeIds(attribute(attributeOverride, "intNodes")),
+          }
+        : undefined,
+      variantNodes: Object.keys(variantNodes).length > 0 ? variantNodes : undefined,
       isActive: id === activeTreeSpecId || (!activeTreeSpecId && index === 0),
     };
   });
 
-  const activeSkillSetId =
-    attribute(skillsElement, "activeSkillSet") || attribute(buildElement, "activeSkillSet");
   const skillSetElements = skillsElement ? childElements(skillsElement, "SkillSet") : [];
+  const activeSkillSetId =
+    attribute(skillsElement, "activeSkillSet") || attribute(skillSetElements[0] ?? null, "id") || "1";
+  const skillSetTitles = setTitles(skillSetElements, "Skill Set");
+  const mainSocketGroup = attributeNumber(buildElement, "mainSocketGroup") ?? 1;
   const skillGroups: PobSkillGroup[] = [];
+  let mainSkill: string | undefined;
 
   skillSetElements.forEach((skillSet, setIndex) => {
     const setId = attribute(skillSet, "id") || String(setIndex + 1);
-    const setTitle = attribute(skillSet, "title") || `Skill Set ${setId}`;
+    const setTitle = skillSetTitles[setIndex];
+    const isSelected = setId === activeSkillSetId;
+    // PoB2 also saves groups the user deleted, so that an item does not add them again.
+    const skillElements = childElements(skillSet, "Skill").filter((skill) => attribute(skill, "removed") !== "true");
 
-    childElements(skillSet, "Skill").forEach((skill, groupIndex) => {
+    skillElements.forEach((skill, groupIndex) => {
       const gems: PobGem[] = childElements(skill, "Gem").map((gem, gemIndex) => {
-        const skillId = attribute(gem, "skillId") || "";
-        const nameSpec = attribute(gem, "nameSpec") || "";
-        const name = buildGemName(skillId, nameSpec);
-        const lowerName = name.toLowerCase();
-        const lowerSkillId = skillId.toLowerCase();
-
-        // Detect support, vaal, awakened
-        const isSupport =
-          lowerSkillId.includes("support") || lowerName.includes("support");
-        const isVaal = lowerName.startsWith("vaal ");
-        const isAwakened = lowerName.startsWith("awakened ");
-
-        // Alternate quality
-        const qualityIdRaw = attribute(gem, "qualityId") || "Default";
-        const qualityType = (
-          ["Default", "Anomalous", "Divergent", "Phantasmal"].includes(qualityIdRaw)
-            ? qualityIdRaw
-            : "Default"
-        ) as import("@/domain/models").GemQualityType;
-
-        // Gem color: infer from skill path or keywords
-        const gemColor = resolveGemColor(name);
+        const skillId = attribute(gem, "skillId");
+        const gemId = attribute(gem, "gemId");
+        const name =
+          attribute(gem, "nameSpec") ||
+          formatSkillId(skillId) ||
+          t("importer.importedGem");
+        const info = lookupGem(skillId, gemId, name);
 
         return {
           id: `${setId}-${groupIndex + 1}-${gemIndex + 1}`,
           name,
-          rawName: skillId || nameSpec || `Gem ${gemIndex + 1}`,
+          rawName: skillId || name,
           level: attributeNumber(gem, "level"),
           quality: attributeNumber(gem, "quality"),
           enabled: attributeBoolean(gem, "enabled"),
-          isSupport: isSupport || undefined,
-          isVaal: isVaal || undefined,
-          isAwakened: isAwakened || undefined,
-          qualityType: qualityType !== "Default" ? qualityType : undefined,
-          gemColor,
+          isSupport: info.isSupport || undefined,
+          isMeta: info.isMeta || undefined,
+          gemId: gemId || undefined,
+          corrupted: attributeBoolean(gem, "corrupted", false) || undefined,
+          note: attribute(gem, "note") || undefined,
+          gemColor: info.color,
         };
       });
 
+      const primaryGem = primaryGemOf(gems, attributeNumber(skill, "mainActiveSkill"));
       const label =
         attribute(skill, "label") ||
-        gems.find((gem) => !gem.rawName.toLowerCase().includes("support"))?.name ||
+        primaryGem?.name ||
         gems[0]?.name ||
         t("importer.group", { index: groupIndex + 1 });
+
+      // `mainSocketGroup` counts every group of the active set, empty ones included.
+      if (isSelected && groupIndex === mainSocketGroup - 1) {
+        mainSkill = primaryGem?.name;
+      }
+
+      // Authors use empty groups as headings ("=== Auras ==="); there is nothing to show.
+      if (gems.length === 0) {
+        return;
+      }
+
+      // Older exports lack `set3`, the oldest all three: absent means the set did not exist yet.
+      const knownSets = [1, 2, 3].filter((set) => attribute(skill, `set${set}`));
+      const weaponSets = knownSets.filter((set) => attributeBoolean(skill, `set${set}`));
 
       skillGroups.push({
         id: `${setId}-${groupIndex + 1}`,
@@ -685,17 +599,19 @@ function parsePobData(xml: string): {
         setTitle,
         label,
         slot: attribute(skill, "slot") || undefined,
+        grantedBy: attribute(skill, "source").match(/^Item:\d+:(.+)$/)?.[1],
+        weaponSets: weaponSets.length < knownSets.length ? weaponSets : undefined,
         enabled: attributeBoolean(skill, "enabled"),
-        isSelected: setId === activeSkillSetId || (!activeSkillSetId && setIndex === 0),
+        isSelected,
         gems,
       });
     });
   });
 
-  const mainSkill =
-    skillGroups.find((group) => group.isSelected && group.enabled)?.label ||
-    skillGroups.find((group) => group.enabled)?.label ||
-    skillGroups[0]?.label;
+  mainSkill ??= skillGroups
+    .filter((group) => group.isSelected && group.enabled)
+    .map((group) => primaryGemOf(group.gems)?.name)
+    .find(Boolean);
 
   const activeItemSetId =
     attribute(itemsElement, "activeItemSet") || attribute(buildElement, "activeItemSet");
@@ -708,9 +624,10 @@ function parsePobData(xml: string): {
   });
 
   const itemSetElements = itemsElement ? childElements(itemsElement, "ItemSet") : [];
+  const itemSetTitles = setTitles(itemSetElements, "Item Set");
   const itemSets: PobItemSet[] = itemSetElements.map((itemSet, index) => {
     const id = attribute(itemSet, "id") || String(index + 1);
-    const title = attribute(itemSet, "title") || `Item Set ${id}`;
+    const title = itemSetTitles[index];
 
     return {
       id,
@@ -718,7 +635,8 @@ function parsePobData(xml: string): {
       isActive: id === activeItemSetId || (!activeItemSetId && index === 0),
       slots: childElements(itemSet, "Slot").map((slot) => ({
         name: attribute(slot, "name") || "Slot",
-        itemId: attribute(slot, "itemId") || undefined,
+        itemId: Number(attribute(slot, "itemId")) > 0 ? attribute(slot, "itemId") : undefined,
+        note: attribute(slot, "note") || undefined,
       })),
     };
   });
@@ -743,7 +661,8 @@ function parsePobData(xml: string): {
           itemLevel: meta.itemLevel,
           quality: meta.quality,
           corrupted: meta.corrupted || undefined,
-          influences: meta.influences.length > 0 ? meta.influences : undefined,
+          runeSockets: meta.runeSockets,
+          runes: meta.runes.length > 0 ? meta.runes : undefined,
         };
       }),
   );
@@ -758,35 +677,18 @@ function parsePobData(xml: string): {
         sock.jewelName = parsed.title;
         sock.jewelBaseType = parsed.baseType;
         sock.jewelRarity = parsed.rarity;
-        sock.jewelMods = parseJewelMods(rawText);
+        sock.jewelMods = parsePobItemDetailed(rawText).mods.map((mod) => mod.text);
       }
     }
   }
 
   const notes = sanitizePobNotes(notesElement?.textContent ?? "");
 
-  // Resolve icon URLs from poe-icons.json
-  const allGems = skillGroups.flatMap((g) => g.gems);
-  resolveGemIcons(allGems);
-  resolveItemIcons(items);
-
   const pob: PobData = {
-    version: attribute(root, "version") || undefined,
     level: attributeNumber(buildElement, "level") ?? 1,
-    bandit: attribute(buildElement, "bandit") || undefined,
-    pantheonMajor:
-      attribute(buildElement, "pantheonMajorGod") ||
-      attribute(buildElement, "pantheonMajor") ||
-      undefined,
-    pantheonMinor:
-      attribute(buildElement, "pantheonMinorGod") ||
-      attribute(buildElement, "pantheonMinor") ||
-      undefined,
     activeTreeSpecId: treeSpecs.find((spec) => spec.isActive)?.id,
     activeItemSetId: itemSets.find((itemSet) => itemSet.isActive)?.id,
-    activeSkillSetId:
-      skillGroups.find((group) => group.isSelected)?.setId ||
-      skillGroups[0]?.setId,
+    activeSkillSetId: skillGroups.find((group) => group.isSelected)?.setId ?? skillGroups[0]?.setId,
     mainSkill,
     treeSpecs,
     skillGroups,
@@ -910,19 +812,7 @@ function createSnapshotStage(buildId: string, name: string, pob: PobData): Build
 function createCharacterCards(buildId: string, ascendancy: string, pob: PobData): LabStep[] {
   const cards: Array<[string, string, string]> = [];
 
-  cards.push(["Ascendancy", ascendancy, t("importer.ascendancyImported")]);
-
-  if (pob.bandit) {
-    cards.push(["Bandit", pob.bandit, t("importer.banditImported")]);
-  }
-
-  if (pob.pantheonMajor || pob.pantheonMinor) {
-    cards.push([
-      "Pantheon",
-      [pob.pantheonMajor, pob.pantheonMinor].filter(Boolean).join(" · "),
-      t("importer.pantheonImported"),
-    ]);
-  }
+  cards.push(["Ascendancy", ascendancy || t("importer.noAscendancy"), t("importer.ascendancyImported")]);
 
   const activeItemSet = pob.itemSets.find((itemSet) => itemSet.isActive);
   if (activeItemSet) {
@@ -939,17 +829,17 @@ function createCharacterCards(buildId: string, ascendancy: string, pob: PobData)
   }));
 }
 
+/**
+ * Patch names, not league names: one tree version can span several leagues (0_5 ran
+ * Runes of Aldur and Forbidden Rites).
+ */
 export const TREE_VERSION_TO_LEAGUE: Record<string, string> = {
-  "3_29": "3.29 Allflame",
-  "3_28": "3.28 Mirage",
-  "3_27": "3.27 Early Access",
-  "3_26": "3.26 Dawn",
-  "3_25": "3.25 Settlers",
-  "3_24": "3.24 Necropolis",
-  "3_23": "3.23 Affliction",
-  "3_22": "3.22 Ancestor",
-  "3_21": "3.21 Crucible",
-  "3_20": "3.20 Sanctum",
+  "1_0": "1.0 Conquerors of Wraeclast",
+  "0_5": "0.5 Return of the Ancients",
+  "0_4": "0.4 The Last of the Druids",
+  "0_3": "0.3 The Third Edict",
+  "0_2": "0.2 Dawn of the Hunt",
+  "0_1": "0.1 Early Access",
 };
 
 function detectLeague(pob: PobData): string | undefined {
@@ -1013,11 +903,6 @@ export function rehydrateImportedBuild(build: Build): Build {
   if (!build.pob) {
     return build;
   }
-
-  // Re-resolve icon URLs for existing builds (covers builds imported before icon support)
-  const allGems = build.pob.skillGroups.flatMap((g) => g.gems);
-  resolveGemIcons(allGems);
-  resolveItemIcons(build.pob.items);
 
   return {
     ...build,

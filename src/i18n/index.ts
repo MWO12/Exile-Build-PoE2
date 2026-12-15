@@ -47,7 +47,7 @@ export const SUPPORTED_LOCALES: Array<{ value: Locale; label: string }> = [
   { value: "th", label: "ไทย" },
 ];
 
-const translations: Record<Locale, Record<TranslationKey, string>> = {
+const translations: Record<Locale, Partial<Record<TranslationKey, string>>> = {
   en,
   "pt-BR": ptBR,
   es,

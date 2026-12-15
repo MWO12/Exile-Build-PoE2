@@ -33,13 +33,13 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 |---|---|
 | P0 Setup (fork metadata, README, CHANGELOG, CI names) | done, commit `3dd8a02` |
 | P1 Data pipeline PoE2 | done, commit `1f6f761` |
-| P2 Importer PoB2 | blocked: needs real PoB2 exports as fixtures |
+| P2 Importer PoB2 | done, waiting for the owner's acceptance test |
 | P3 UI minimum | not started |
 | P4 `.build` export | not started |
-| P5 `Client.txt` tracking | not started (needs sample lines) |
+| P5 `Client.txt` tracking | not started (sample lines below) |
 | P6 Passive tree canvas | later |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green.
 
 ## What exists (P1)
 
@@ -56,7 +56,7 @@ The PoE1 scripts (`data:tree`, `data:bases`, `data:gems`, `data:icons`, `mine:po
 
 Other additions:
 - `scripts/lib/pob2.mjs`: data-only Lua evaluator on `luaparse` (nothing is executed; function calls evaluate to `undefined`), pinned-commit fetch, shared validators.
-- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from `classes-poe2.json`, same export names as `poe-classes.ts`. **Not wired into the importer yet.**
+- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from `classes-poe2.json`, same export names as `poe-classes.ts`, plus `resolveSpecClass()`, which the importer uses.
 - Tests: `src/services/__tests__/pob2-lua.test.ts` (evaluator), `src/services/__tests__/poe2-data.test.ts` (spot checks, values pinned to commit `3d6df1a`).
 
 ### Data format notes
@@ -68,7 +68,7 @@ Other additions:
 ## Decisions and deviations from the original brief
 
 - New `*2` scripts and a separate `src/data/poe2/` instead of editing the PoE1 scripts, to keep upstream merges possible and Challenge Mode working.
-- `poe-classes.ts` was **not** converted: Challenge Mode and the PoE1 importer use it, with tests. The importer switches to `poe2-classes.ts` in P2; Challenge Mode goes behind a feature flag in P3.
+- `poe-classes.ts` was **not** converted: Challenge Mode and the PoE1 importer use it, with tests. The importer uses `poe2-classes.ts` since P2; Challenge Mode goes behind a feature flag in P3.
 - Cloud sessions are told to develop on branch `claude/beautiful-feynman-hn9msj`; locally it was called `poe2`. Use whatever branch the current environment prescribes.
 - `.github/FUNDING.yml` (upstream sponsor config) was removed; README links upstream.
 - Progress tracking: `PROGRESS.md` (German) is the source of truth; update it in the same commit that finishes a task or package. A private dashboard artifact on claude.ai (https://claude.ai/artifact/42PEjjncxysLQ8gsjDQZ4u, slug `187cdd1a-da29-480d-9daa-b576d74cf2fa`, type "Data", five CSV datasets: tasks, metrics, outputs, questions, log) shows the same data. It is not part of the repo and can only be updated by a session that has the artifact tools. If it is missing or you cannot reach it, rebuild it from `PROGRESS.md` or skip it.
@@ -80,46 +80,73 @@ Other additions:
 - Game metadata paths mix letter case (`Metadata/items/Weapons/...` for the Demigods bases). Any comparison with GGG ids must ignore case.
 - Tree: a start-region node can be shared by two classes (e.g. Duelist and Mercenary) and then carries per-class variants with different ids in `v` (e.g. node 97: Duelist 15734, Mercenary 13874). Switchable ascendancy nodes (Lich / Abyssal Lich) carry `sw`. Attribute nodes (+5 Str/Dex/Int) share one option list in `attributeOptions`. Master at Arms has multiple-choice nodes (`mc`, `op`).
 - poe.ninja (open item 6, answered): `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<name>&type=<Type>` returns icon URLs (`assets.poe.ninja`) only for tradable stackables: Currency, UncutGems, LineageSupportGems, Runes, SoulCores, Essences, and similar. Cut skill/support gems, uniques and base types return empty results. The league must be a current one from `https://poe.ninja/poe2/api/data/index-state` (the PoE1 `/api/data/...` paths return 404). `poe.ninja/poe2/builds` sits behind a Cloudflare challenge; do not try to bypass it.
-- The Build Planner needs GGG internal ids; see "Unverified assumptions".
+- The Build Planner needs GGG internal ids; see "Ids for `.build` files".
+- `gems.json` only holds gems a player can socket. Skills granted by items, ascendancies and default attacks, and some hidden or retired supports, appear in real exports but not there (97 ids in 95 builds). The importer keeps them, without colour.
+- `tree.json` is tree 1_0. About 3 % of the nodes in 0_5 and 4 % in 0_4 exports no longer exist there; never assume a node id resolves.
+- pobb.in answers HTTP 429 after roughly 40 downloads in a row.
+- In Windows sessions, clone with `git -c core.longpaths=true`; some paths are too long otherwise.
 
-## Unverified assumptions (check against real exports)
+## PoB2 XML format (verified)
 
-1. `classId` in a PoB2 `<Spec>` equals the class `id` in `classes-poe2.json` (note: id 5 does not exist; ids are 1,2,3,4,6,7,8,9,10,11).
-2. `ascendClassId` equals the 1-based `index` of the ascendancy in its class, including replacement entries (Abyssal Lich is index 4 of Witch).
-3. Tree node `stringId` might be, or map to, the GGG `PassiveSkills` id used by `.build` files. Not verified.
-4. PoB2 base keys (`Metadata/Items/...`) might equal the `BaseItemTypes` id used by `.build` files. Not verified.
-5. PoB2 XML gems may carry `gemId` / `skillId` that map to those ids. Not verified.
-6. How weapon-set passives and attribute-node choices appear in the PoB2 XML.
+Checked against 95 public exports (trees 0_4, 0_5, 1_0) and PoB2's own Lua source. Answers to the assumptions this file used to list:
+
+1. **`classId` equals the class id: only from tree 0_5 on.** In 0_4 the numbering differs (Monk 8, Ranger 0, Sorceress 6). `classInternalId` is stable and equals the ids in `classes-poe2.json`. Exports without it (0_1 to 0_3) need the table in `poe2-classes.ts`, copied from PoB2's `PassiveSpec.lua`; no sample that old was available.
+2. **`ascendClassId` is the 1-based index: confirmed**, but `ascendancyInternalId` (`Witch3`, `Monk1`, empty for none) is the safer field. Abyssal Lich did not occur in any sample.
+3. **Tree `stringId` equals the GGG passive id: confirmed**, see below.
+4. **Base keys equal the BaseItemTypes id: confirmed for gems.** `.build` files carry no base items, so it does not matter for them.
+5. **`gemId` is the game id, `skillId` is the `id` in `gems.json`: confirmed.** Compare `gemId` without regard to case (`Metadata/items/...` occurs).
+6. **Weapon sets and attribute choices: settled.** `<Spec>` has children `<WeaponSet1 nodes="..."/>`, `<WeaponSet2/>` (a third is possible); those nodes are also in `Spec@nodes`. Attribute choices are `<Overrides><AttributeOverride strNodes dexNodes intNodes/>`, multiple-choice nodes `<VariantOverride nodeId effectId/>`, node notes `<Notes><Note nodeId>`.
+
+Other facts the importer relies on:
+
+- The root element is `<PathOfBuilding2>`. `<PathOfBuilding>` is PoE1 and is rejected.
+- `<Spec>` has no id; `Tree@activeSpec` is a 1-based position. `Build@ascendClassName` is `None` before the first ascendancy.
+- `Build@mainSocketGroup` counts the groups of the active skill set without those marked `removed="true"`; `Skill@mainActiveSkill` counts the active skills inside the group.
+- `Gem@nameSpec` is the display name. An active skill and a support can share it (Unleash), so read the kind from the ids. Attributes can be the string `nil`.
+- `Skill@set1..set3` limit a group to weapon sets. Older exports lack `set3` or all three; a missing attribute means no limit. `Skill@source="Item:<id>:<name>"` marks a skill granted by an item.
+- Item text: `Implicits: N` also counts the `{enchant}{rune}` lines. Up to six variants can be selected at once (`Selected Alt Variant Two: 5`).
+- Loadouts are matched by title. Untitled sets are "Default". Authors mistype titles (the Monk fixture has a tree "INTERDULIO" and an item set "INTERLUDIO"), so matching can fail.
+
+## Ids for `.build` files
+
+Research for P4, compared with 12 `.build` files in the owner's `BuildPlanner` folder (all from one third-party planner, not committed):
+
+- **Passives**: all 1331 entries equal a `sid` in `tree.json`. No mapping table is needed.
+- **Per-class variants**: the files use the id of the base node, never a variant. PoB2 exports also save only the base node (95 builds), so variants matter for display only.
+- **Skills and supports**: all 168 ids equal a `gameId` in PoB2's `Data/Gems.lua`, which is the `gemId` in the XML (`PobGem.gemId`). `gems.json` does not carry it; it is not needed for imported builds. None of the files contains a meta gem.
+- **Ascendancy**: the internal id (`Mercenary2`, `Witch1`), as in `classes-poe2.json`.
+- **Weapon sets**: `weapon_set` is 1 or 2 and absent for normal passives.
+- **Levels**: `level_interval` is always a pair such as `[1, 100]`.
+- **Slots**: `BodyArmour1`, `Helm1`, `Gloves1`, `Boots1`, `Belt1`, `Amulet1`, `Ring1`, `Ring2`, `Weapon1`, `Offhand1`, `Weapon2` and `Offhand2` (swap), flasks `Flask1` with `slot_x` 0 and 1. **Conflict:** the files put charms in `Trinket1` with `slot_x` 2 to 4, PoB2's `Data/InventorySlots.lua` says `Flask1` with 2 to 4. Test in game before choosing.
+- PoB2 has its own exporter, `Modules/BuildExportPoE2.lua`; use it as the reference for P4.
 
 ## Open items
 
 | # | Question | Who | State |
 |---|---|---|---|
 | 1 | Name, repo URL, icon of the fork | owner | answered: repo is `MWO12/Exile-Build-PoE2`, icon in `build/icon.png` (owner artwork without GGG logos) |
-| 2 | 3-5 PoB2 codes (different classes, weapon-set passives, several tree specs / item sets) | owner | open, blocks P2 |
-| 3 | Sample lines from PoE2 `Client.txt` (level up, zone change) | owner | open, blocks P5 |
-| 4 | Path of a standalone PoE2 install | owner | open, blocks P5 |
-| 5 | Origin of GGG ids for `.build` (PoB2 data vs poe2-build-forge mapping vs datamining) | Claude | hints above, nothing verified |
+| 2 | 3-5 PoB2 codes (different classes, weapon-set passives, several tree specs / item sets) | owner | answered: five public builds approved, see `src/services/__tests__/fixtures/pob2/README.md` |
+| 3 | Sample lines from PoE2 `Client.txt` (level up, zone change) | owner | answered, see P5 |
+| 4 | Path of a standalone PoE2 install | owner | answered: the owner only has the Steam install, so the standalone path stays unverified |
+| 5 | Origin of GGG ids for `.build` (PoB2 data vs poe2-build-forge mapping vs datamining) | Claude | answered: PoB2 data is enough, see "Ids for `.build` files" |
 | 6 | Does poe.ninja serve PoE2 icons | Claude | answered, see gotchas |
 
 Cloud sessions could not read the owner's PC (`BuildPlanner` folder not offered to cloud sessions). A local session can read `Documents\My Games\Path of Exile 2\BuildPlanner\` directly; the owner has put many builds there. Those `.build` files are the best reference for P4 (real GGG ids).
 
 ## Next steps
 
-### P2 Importer PoB2 (start here once fixtures exist)
+### P2 Importer PoB2 (done)
 
-1. Put 3-5 real PoB2 exports (and, if available, the matching `.build` files) into `src/services/__tests__/fixtures/`.
-2. Inspect the real XML first; resolve unverified assumptions 1, 2, 5 and 6 and record the answers here.
-3. Adapt `parsePobData` / `src/services/importer.ts`: gems with supports inside the gem, weapon sets, tree version, items without links.
-4. `TREE_VERSION_TO_LEAGUE` for `0_2` ... `1_0`.
-5. Link resolver in `electron/main.ts` (`pob:resolve-source`, around line 502): check pobb.in, add poe2.ninja PoB links. Public PoB hosting endpoints only.
-6. `src/domain/models.ts`: remove or make optional PoE1-only types (`ItemInfluence`, gem colours, cluster sockets).
-7. Lab becomes Ascendancy Trials (checklist type `lab`, i18n keys, regexes near lines ~190 and ~247 of `importer.ts`).
-8. Switch the importer from `poe-classes.ts` to `poe2-classes.ts`.
+Files: `src/services/importer.ts`, `src/services/pob2-lookup.ts`, `src/services/pob-display.ts`, `src/domain/poe2-classes.ts`, `electron/pob-source.ts` (link resolver and code decoder, moved out of `main.ts`). Tests: `importer-pob2.test.ts` (needs the `jsdom` devDependency), `electron/__tests__/pob-source.test.ts`.
 
-Acceptance: every fixture imports without error; class, ascendancy, gems with supports, items and notes match PoB2 (tests).
+- PoE1-only model fields stay as optional and are commented as such, because Challenge Mode and the UI still read them. The importer no longer sets them.
+- Checklist type `trial` is new; `lab` remains for Challenge Mode.
+- Links: pobb.in, poe.ninja and poe2.ninja PoB links, pob.codes, poe2db.tw, pastebin, rentry. Addresses come from PoB2's `BuildSiteTools.lua`; only pobb.in and pob.codes were tried against the live site. Maxroll links are refused with a hint to paste the code.
+- `TREE_VERSION_TO_LEAGUE` holds patch names, because one tree version can span several leagues.
 
-### P3 UI minimum
+### P3 UI minimum (start here once P2 is accepted)
+
+Left over from P2: the gem board still shows PoE1 wording ("links") and the gear board draws coloured, linked sockets instead of `runeSockets` / `runes`; `grantedBy`, `weaponSets`, notes and the bandit/pantheon panel need UI work.
 
 Tabs `overview`, `gems`, `gear`, `notes` and the overlay work with PoE2 data. Hide the `tree` tab or show a notable list. Challenge Mode behind a feature flag (do not delete). Disable `Content.ggpk` asset extraction and update the UI status. i18n: maintain `en` and `de`, other locales fall back to `en`. Acceptance: `npm run dev` starts, importing a fixture shows plausible content, `npm run dist:win:portable` builds.
 
@@ -138,7 +165,17 @@ Work: `src/services/build-planner-export.ts`; ID mapping PoB to GGG (log and ski
 
 ### P5 `Client.txt` tracking (optional)
 
-Configurable path (Steam: `...\steamapps\common\Path of Exile 2\logs\Client.txt`; verify the standalone path), tail read-only from the end of file, handle rotation and truncation, detect level-up and zone-change lines (verify the regexes against real PoE2 lines), then set the level automatically via `getSuggestedPobTreeSpecForLevel` and friends. Reference: Path of Levelling 2.
+Configurable path (Steam: `...\steamapps\common\Path of Exile 2\logs\Client.txt`; the standalone path is unverified), tail read-only from the end of file, handle rotation and truncation, detect level-up and zone-change lines (samples below), then set the level automatically via `getSuggestedPobTreeSpecForLevel` and friends. Reference: Path of Levelling 2.
+
+Real lines from the owner's Steam install (2026-12-15, character name replaced):
+
+```
+2026/12/15 10:55:30 8426734 3ef23181 [INFO Client 26012] : <CHAR> (Witch) is now level 18
+2026/12/15 11:14:29 9565500 2caa05ff [DEBUG Client 26012] Generating level 32 area "G2_town" with seed 1
+2026/12/15 11:14:29 9565578 775ae813 [INFO Client 26012] [SCENE] Set Source [The Ardura Caravan]
+```
+
+The class in the level-up line may be the ascendancy once the character has one (not seen yet). Level-ups of party members use the same line, so compare the character name. `LatestClient.txt` was empty. The file's modification time lags hours behind its content, so poll the size instead of relying on it.
 
 ### P6 Passive tree canvas (later)
 
