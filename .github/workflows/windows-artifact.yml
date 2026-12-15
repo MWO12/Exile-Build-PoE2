@@ -80,7 +80,7 @@ jobs:
           VERSION: ${{ steps.pkg.outputs.version }}
         run: |
           ASSETS=$(gh api "repos/${{ github.repository }}/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .assets[].name")
-          for FILE in latest.yml "Exile-Build-PoE-Setup-$VERSION.exe" "Exile-Build-PoE-Setup-$VERSION.exe.blockmap"; do
+          for FILE in latest.yml "Exile-Build-PoE2-Setup-$VERSION.exe" "Exile-Build-PoE2-Setup-$VERSION.exe.blockmap"; do
             if ! grep -qxF "$FILE" <<< "$ASSETS"; then
               echo "::error::$FILE is missing from $TAG; the auto-updater would not see this release"
               exit 1
@@ -102,7 +102,7 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Exile-Build-PoE-installer-x64
+          name: Exile-Build-PoE2-installer-x64
           path: |
             release/*.exe
             release/latest.yml

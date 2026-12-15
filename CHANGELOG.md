@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Forked from Exile Build PoE 1.3.0 (upstream: IrugaDesu/Exile-Build-PoE, GPL-3.0-only)
+  to build a Path of Exile 2 version. Package name, product name, appId, updater and
+  CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
+- Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
+
+### Baseline (before any PoE2 change)
+
+- `npm run typecheck`: passes.
+- `npm test`: 15 test files, 343 tests, all passing.
+
 ## [1.3.0] - 2026-12-09
 
 ### Fixed

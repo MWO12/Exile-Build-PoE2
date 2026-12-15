@@ -1,10 +1,22 @@
-# Exile Build PoE
+# Exile Build PoE2
 
-Open-source Windows desktop overlay for Path of Exile build progression, powered by Path of Building imports.
+Open-source Windows desktop overlay for Path of Exile 2 build progression, powered by Path of Building 2 imports.
+
+> **Fork notice / status: work in progress.** This project is a fork of [Exile Build PoE](https://github.com/IrugaDesu/Exile-Build-PoE) by IrugaDesu (GPL-3.0-only), being converted from Path of Exile 1 to Path of Exile 2. Most of the text and features below still describe the upstream PoE1 tool and are being replaced step by step. See [CHANGELOG.md](./CHANGELOG.md) for what has actually changed in this fork.
+>
+> **Planned scope (PoE2):**
+> 1. Import builds from Path of Building 2 (PoB code, pobb.in link, `.xml` file you provide yourself).
+> 2. Show them in the desktop window and the always-on-top overlay (overview, gems, gear, notes, level checklist).
+> 3. Optionally export them as `.build` files for the in-game Build Planner.
+> 4. Later: detect level and zone from `Client.txt` (read-only).
+>
+> The app only displays information. It does not automate input, simulate keys or mouse, or read process memory.
+
+## Upstream documentation (PoE1, to be revised)
 
 ## Quick Start
 
-1. **Download** the latest installer from [GitHub Releases](https://github.com/IrugaDesu/Exile-Build-PoE/releases/latest)
+1. **Download** the latest installer from [GitHub Releases](https://github.com/MWO12/Exile-Build-PoE2/releases/latest)
 2. **Grab a build** from any of these sources:
    - [Path of Building](https://pathofbuilding.community/) — Copy → Share → Generate
    - [pobb.in](https://pobb.in) — Paste the share link directly
@@ -78,19 +90,15 @@ npm run dist:win
 
 ### Tech Stack
 
-- **Electron 41** — Desktop shell, global shortcuts, tray, auto-update
+- **Electron 45** — Desktop shell, global shortcuts, tray, auto-update
 - **React 19** — UI components
 - **Vite 8** — Build tool
 - **TypeScript** — Strict mode throughout
 - **Canvas API** — Passive tree rendering with GGG sprites
 
-## Support the Project
+## Upstream
 
-If Exile Build PoE helps your mapping sessions, consider supporting development:
-
-- [**GitHub Sponsors**](https://github.com/sponsors/IrugaDesu) — 100% goes to the developer
-
-Every contribution helps keep the project alive and motivates new features.
+This fork builds on the work of [IrugaDesu/Exile-Build-PoE](https://github.com/IrugaDesu/Exile-Build-PoE). If you play Path of Exile 1, use the upstream project. Its sponsor page is [here](https://github.com/sponsors/IrugaDesu).
 
 ## Contributing
 
@@ -106,6 +114,6 @@ This means you can freely use, modify, and distribute this software, but any der
 
 This is a community-made tool and is not affiliated with or endorsed by Grinding Gear Games.
 
-Path of Exile is a trademark of Grinding Gear Games.
+Path of Exile and Path of Exile 2 are trademarks of Grinding Gear Games.
 
 Game images and item icons are © Grinding Gear Games and used in compliance with the [Path of Exile Fan Creation Policy](https://www.pathofexile.com/legal/fan-content-policy).
