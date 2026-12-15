@@ -82,7 +82,7 @@ const zhCN: Partial<Record<TranslationKey, string>> = {
   "update.currentVersion": "当前版本：v{{version}}",
 
   // ── 顶栏 / 工作区 ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building 实战悬浮窗",
   "header.importPrompt":
     "导入 PoB，用始终可见的窗口跟随构建，减少干扰。",
@@ -273,12 +273,12 @@ const zhCN: Partial<Record<TranslationKey, string>> = {
     "下载 Path of Building 失败 ({{status}})。",
   "electron.networkTimeout": "下载超时。请检查网络连接后重试，或直接粘贴 PoB 代码。",
   "electron.networkError": "无法连接到服务器。请检查网络连接，或直接粘贴导出的 PoB 代码。",
-  "electron.trayOpen": "打开 Exile Build PoE",
+  "electron.trayOpen": "打开 Exile Build PoE2",
   "electron.trayShowOverlay": "显示悬浮窗",
   "electron.trayQuit": "退出",
-  "electron.dialogTitle": "退出 Exile Build PoE",
+  "electron.dialogTitle": "退出 Exile Build PoE2",
   "electron.dialogMessage":
-    "你想对 Exile Build PoE 做什么？",
+    "你想对 Exile Build PoE2 做什么？",
   "electron.dialogDetail":
     "关闭将退出应用并禁用全局快捷键。最小化将隐藏窗口到系统托盘并保持悬浮窗活跃。",
   "electron.dialogClose": "关闭应用",

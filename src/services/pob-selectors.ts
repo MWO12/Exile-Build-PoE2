@@ -249,3 +249,17 @@ export function getActivePobSkillGroups(pob?: PobData) {
 
   return selectedGroups.length > 0 ? selectedGroups : pob.skillGroups;
 }
+
+/**
+ * The build's main skill, if the selected loadout uses it. PoB only records the main skill
+ * of the skill set that was active at export; other loadouts may level with another skill.
+ */
+export function getActivePobMainSkill(pob?: PobData) {
+  const isUsed = getActivePobSkillGroups(pob).some(
+    (group) =>
+      group.enabled &&
+      group.gems.some((gem) => gem.enabled && !gem.isSupport && gem.name === pob?.mainSkill),
+  );
+
+  return isUsed ? pob?.mainSkill : undefined;
+}

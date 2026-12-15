@@ -1,7 +1,9 @@
-import { BUILD_TABS, Build, BuildStage, BuildTab, UserProgress } from "@/domain/models";
+import { Build, BuildStage, BuildTab, UserProgress } from "@/domain/models";
 import { BuildTabContent } from "@/components/BuildTabContent";
+import { LevelStepper, LoadoutSwitch } from "@/components/poe2/BuildControls";
+import { Poe2TabContent } from "@/components/poe2/Poe2TabContent";
+import { getBuildTabs, isPoe2Build, resolveBuildTab } from "@/services/build-tabs";
 import { formatBuildClass } from "@/services/pob-display";
-import { getActivePobTreeSpec } from "@/services/pob-selectors";
 import { useI18n } from "@/i18n";
 
 type DecoratedChecklistItem = {
@@ -17,12 +19,10 @@ interface OverlayPanelProps {
   progress: UserProgress;
   currentStage: BuildStage;
   activeTab: BuildTab;
-  nextObjectives: DecoratedChecklistItem[];
   pinnedItems: DecoratedChecklistItem[];
   onSetTab?: (tab: BuildTab) => void;
   onSetPobTreeSpec?: (specId: string) => void;
   onSetPlayerLevel?: (level: number) => void;
-  onMarkObjective?: () => void;
   onMinimize?: () => void;
   onTogglePin?: (itemId: string) => void;
   onToggleChecklist?: (itemId: string) => void;
@@ -33,21 +33,18 @@ export function OverlayPanel({
   build,
   progress,
   currentStage,
-  activeTab,
-  nextObjectives,
+  activeTab: storedTab,
   pinnedItems,
   onSetTab,
   onMinimize,
   onSetPobTreeSpec,
   onSetPlayerLevel,
-  onMarkObjective,
   onTogglePin,
   onToggleChecklist,
   variant = "preview",
 }: OverlayPanelProps) {
   const { t } = useI18n();
-  const activeTreeSpec = getActivePobTreeSpec(build.pob);
-  const displayStageTitle = activeTreeSpec?.title ?? currentStage.title;
+  const activeTab = resolveBuildTab(build, storedTab);
 
   return (
     <section
@@ -57,16 +54,15 @@ export function OverlayPanel({
     >
       <header className="overlay-header">
         <div className="overlay-meta">
-          <span className="eyebrow">{formatBuildClass(build)}</span>
           <h2>{build.name}</h2>
-          <p>
-            Lvl {progress.playerLevel} · {displayStageTitle}
-          </p>
+          <p>{formatBuildClass(build)}</p>
         </div>
+        <LevelStepper level={progress.playerLevel} onChange={(level) => onSetPlayerLevel?.(level)} />
         {variant === "live" && onMinimize && (
           <button
             className="minibar-collapse"
             type="button"
+            aria-label={t("overlay.minimize")}
             title={t("overlay.minimize")}
             onClick={onMinimize}
           >
@@ -79,31 +75,46 @@ export function OverlayPanel({
       </header>
 
       <div className="overlay-body">
-        <nav className="tab-bar is-overlay">
-          {BUILD_TABS.map((tab) => (
+        {build.pob && <LoadoutSwitch onSelect={(specId) => onSetPobTreeSpec?.(specId)} pob={build.pob} />}
+        <nav className="eb-tabs" aria-label={t("tabs.label")}>
+          {getBuildTabs(build).map((tab) => (
             <button
-              className={`tab-button ${activeTab === tab ? "is-active" : ""}`}
+              aria-current={activeTab === tab ? "page" : undefined}
               key={tab}
               onClick={() => onSetTab?.(tab)}
               type="button"
             >
-              {t(`tab.${tab}`)}
+              {t(tab === "tree" && isPoe2Build(build) ? "tab.passives" : `tab.${tab}`)}
             </button>
           ))}
         </nav>
 
-        <div className="overlay-expanded-content">
-          <BuildTabContent
-            activeTab={activeTab}
-            build={build}
-            progress={progress}
-            currentStage={currentStage}
-            onSetPobTreeSpec={onSetPobTreeSpec}
-            pinnedItems={pinnedItems}
-            condensed
-            onToggleChecklist={onToggleChecklist}
-            onTogglePin={onTogglePin}
-          />
+        <div className="overlay-expanded-content" key={`${build.id}-${activeTab}`}>
+          {build.pob && isPoe2Build(build) ? (
+            <Poe2TabContent
+              activeTab={activeTab}
+              condensed
+              currentStage={currentStage}
+              notes={build.notes}
+              onToggleChecklist={onToggleChecklist}
+              onTogglePin={onTogglePin}
+              pinnedItems={pinnedItems}
+              pob={build.pob}
+              progress={progress}
+            />
+          ) : (
+            <BuildTabContent
+              activeTab={activeTab}
+              build={build}
+              progress={progress}
+              currentStage={currentStage}
+              onSetPobTreeSpec={onSetPobTreeSpec}
+              pinnedItems={pinnedItems}
+              condensed
+              onToggleChecklist={onToggleChecklist}
+              onTogglePin={onTogglePin}
+            />
+          )}
         </div>
       </div>
     </section>

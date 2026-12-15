@@ -4,7 +4,6 @@ import { useAppStore } from "@/store/app-store";
 import {
   getBuildProgress,
   getCurrentStage,
-  getNextObjectives,
   getPinnedItems,
   getSelectedBuild,
 } from "@/store/selectors";
@@ -20,7 +19,6 @@ export function OverlayWindow() {
   const build = getSelectedBuild(state);
   const progress = build ? getBuildProgress(state, build.id) : undefined;
   const currentStage = build && progress ? getCurrentStage(build, progress) : undefined;
-  const nextObjectives = build && progress ? getNextObjectives(build, progress, 3) : [];
   const pinnedItems = build && progress ? getPinnedItems(build, progress) : [];
   const [minimized, setMinimized] = useState(false);
   const minibarRef = useRef<HTMLDivElement>(null);
@@ -28,7 +26,9 @@ export function OverlayWindow() {
   // The minibar only exists with a build: losing it while collapsed must give the
   // empty state a full-size window again.
   const collapsed = minimized && hasBuild;
-  const treeLabel = build ? (getActivePobTreeSpec(build.pob)?.title ?? currentStage?.title) : undefined;
+  // The loadout is only worth a word when there is more than one.
+  const loadoutTitle = build?.pob && build.pob.treeSpecs.length > 1 ? getActivePobTreeSpec(build.pob)?.title : undefined;
+  const treeLabel = [progress && `${t("level.short")} ${progress.playerLevel}`, loadoutTitle].filter(Boolean).join(" · ");
 
   // The window itself follows the minibar: a transparent leftover would still be
   // part of the window and keep catching clicks meant for the game. Measured in a
@@ -99,8 +99,6 @@ export function OverlayWindow() {
         activeTab={state.activeTab}
         build={build}
         currentStage={currentStage}
-        nextObjectives={nextObjectives}
-        onMarkObjective={() => actions.markNextObjective(build.id)}
         onMinimize={() => setMinimized(true)}
         onSetPobTreeSpec={(specId) => actions.setPobTreeSpec(build.id, specId)}
         onSetPlayerLevel={(level) => actions.setPlayerLevel(build.id, level)}

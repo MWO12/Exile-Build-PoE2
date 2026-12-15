@@ -68,6 +68,11 @@ let overlayWindow: BrowserWindow | null = null;
 let appTray: Tray | null = null;
 let isQuitting = false;
 let poeAssetsSyncPromise: Promise<PoeAssetsState> | null = null;
+/**
+ * Upstream mines icons from a PoE1 `Content.ggpk`. The fork ships no GGG graphics and the
+ * views use none, so nothing looks for a game install. Kept for upstream merges.
+ */
+const POE_ASSET_EXTRACTION_ENABLED: boolean = false;
 let cachedWindowState: PersistedWindowState | null = null;
 let pendingWindowStateFlush: NodeJS.Timeout | null = null;
 let pendingOverlaySettle: NodeJS.Timeout | null = null;
@@ -867,7 +872,7 @@ function createTray() {
   }
 
   appTray = new Tray(nativeImage.createFromPath(trayIconPath()));
-  appTray.setToolTip("Exile Build PoE");
+  appTray.setToolTip("Exile Build PoE2");
   appTray.setContextMenu(buildTrayMenu());
 
   appTray.on("click", () => {
@@ -978,7 +983,7 @@ function createOverlayWindow() {
     skipTaskbar: true,
     fullscreenable: false,
     backgroundColor: "#00000000",
-    title: "Exile Build PoE Overlay",
+    title: "Exile Build PoE2 Overlay",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -1174,8 +1179,9 @@ app.whenReady().then(() => {
   createOverlayWindow();
   createTray();
   registerShortcuts();
-  ensurePoeAssetsState();
-  void queueAutomaticPoeAssetSync();
+  if (POE_ASSET_EXTRACTION_ENABLED) {
+    void queueAutomaticPoeAssetSync();
+  }
   setupAutoUpdater();
 
   screen.on("display-added", ensureOverlayWindowPosition);

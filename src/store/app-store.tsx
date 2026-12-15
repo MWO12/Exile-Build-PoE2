@@ -7,13 +7,14 @@ import {
   useReducer,
   useRef,
 } from "react";
-import { AppState, Build, BUILD_TABS, BuildSourceType, BuildTab, UserProgress } from "@/domain/models";
+import { AppState, Build, BuildSourceType, BuildTab, UserProgress } from "@/domain/models";
 import type { ChallengeDifficulty } from "@/domain/challenge";
 
+import { getBuildTabs, resolveBuildTab } from "@/services/build-tabs";
 import { createChallengeBuild } from "@/services/challenge/challenge-build";
 import { createImportedBuild, createInitialProgress, rehydrateImportedBuild } from "@/services/importer";
 import { getSuggestedPobTreeSpecForLevel } from "@/services/pob-selectors";
-import { findStageForLevel, getCurrentStage, getNextObjectives } from "@/store/selectors";
+import { findStageForLevel, getCurrentStage, getNextObjectives, getSelectedBuild } from "@/store/selectors";
 
 const STORAGE_KEY = "exile-build-poe.state.v1";
 
@@ -130,6 +131,18 @@ function updateBuild(state: AppState, buildId: string, updater: (build: Build) =
   return didUpdate ? { ...state, builds } : state;
 }
 
+/** Everything the importer derives from a build describes the selected loadout, so it has to follow. */
+function selectPobTreeSpec(build: Build, specId: string): Build {
+  if (!build.pob) {
+    return build;
+  }
+
+  const selected = { ...build, pob: { ...build.pob, activeTreeSpecId: specId } };
+
+  // A challenge is generated from its seed and does not depend on the selected tree.
+  return build.sourceType === "random" ? selected : rehydrateImportedBuild(selected);
+}
+
 function updateProgress(
   state: AppState,
   buildId: string,
@@ -151,7 +164,7 @@ function updateProgress(
   };
 }
 
-function reducer(state: AppState, action: Action): AppState {
+export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "hydrate":
       return normalizeState(action.payload);
@@ -211,13 +224,7 @@ function reducer(state: AppState, action: Action): AppState {
           return build;
         }
 
-        return {
-          ...build,
-          pob: {
-            ...build.pob,
-            activeTreeSpecId: action.specId,
-          },
-        };
+        return selectPobTreeSpec(build, action.specId);
       });
     case "set-active-tab":
       return {
@@ -225,12 +232,14 @@ function reducer(state: AppState, action: Action): AppState {
         activeTab: action.tab,
       };
     case "cycle-tab": {
-      const currentIndex = BUILD_TABS.indexOf(state.activeTab);
-      const nextIndex = (currentIndex + action.direction + BUILD_TABS.length) % BUILD_TABS.length;
+      const build = getSelectedBuild(state);
+      const tabs = getBuildTabs(build);
+      const currentIndex = tabs.indexOf(resolveBuildTab(build, state.activeTab));
+      const nextIndex = (currentIndex + action.direction + tabs.length) % tabs.length;
 
       return {
         ...state,
-        activeTab: BUILD_TABS[nextIndex],
+        activeTab: tabs[nextIndex],
       };
     }
     case "set-player-level":
@@ -248,13 +257,7 @@ function reducer(state: AppState, action: Action): AppState {
             return build;
           }
 
-          return {
-            ...build,
-            pob: {
-              ...build.pob,
-              activeTreeSpecId: suggestedTreeSpec.id,
-            },
-          };
+          return selectPobTreeSpec(build, suggestedTreeSpec.id);
         });
       }
     case "toggle-checklist":

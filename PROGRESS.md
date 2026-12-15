@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: nach P2 (Importer), Abnahme durch Maurice steht aus.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). Als Nächstes P4. Maurice testet noch das Overlay über dem laufenden Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 421 | 19 Dateien; Baseline war 343 |
+| Tests grün | 459 | 21 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -23,7 +23,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P0 | Setup | 5 / 5 | erledigt |
 | P1 | Datenpipeline PoE2 | 9 / 9 | erledigt |
 | P2 | Importer PoB2 | 6 / 6 | erledigt |
-| P3 | UI-Minimum | 0 / 6 | offen |
+| P3 | UI-Minimum | 7 / 7 | erledigt |
 | P4 | Export .build | 0 / 6 | offen |
 | P5 | Client.txt-Tracking | 0 / 4 | offen |
 | P6 | Passive-Tree-Canvas | 0 / 2 | offen |
@@ -69,12 +69,13 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Tabs overview, gems, gear, notes und Overlay mit PoE2-Daten | offen |  |
-| Tab tree ausblenden oder Notable-Liste | offen |  |
-| Challenge Mode hinter Feature-Flag | offen | Nicht löschen |
-| Asset-Extraktion (Content.ggpk) deaktivieren | offen |  |
-| i18n: en und de pflegen, Rest fällt auf en zurück | offen |  |
-| npm run dev und dist:win:portable bauen | offen | Windows-Build testet Maurice lokal |
+| Tabs overview, gems, gear, notes und Overlay mit PoE2-Daten | erledigt | Neue Ansichten in src/components/poe2/, Overlay nutzt dieselben Bausteine |
+| Tab tree ausblenden oder Notable-Liste | erledigt | Liste aus Keystones, Ascendancy und Notables, „Neu“ gegenüber dem vorigen Loadout |
+| Challenge Mode hinter Feature-Flag | erledigt | VITE_CHALLENGE_MODE=true blendet ihn ein; Code unverändert vorhanden |
+| Asset-Extraktion (Content.ggpk) deaktivieren | erledigt | Schalter POE_ASSET_EXTRACTION_ENABLED in electron/main.ts |
+| i18n: en und de pflegen, Rest fällt auf en zurück | erledigt |  |
+| npm run dev und dist:win:portable bauen | erledigt | Portable EXE gebaut und gestartet; Overlay über dem laufenden Spiel testet Maurice |
+| Checkliste folgt dem gewählten Loadout | erledigt | Bei der Abnahme gefunden und behoben; Häkchen gelten jetzt pro Loadout |
 
 ### P4 Export .build
 
@@ -148,4 +149,11 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 17 | P2 | P2 fertig: Typecheck grün, 418 Tests grün, Abnahme offen |
 | 18 | P2 | Erster Start auf Windows: leeres Fenster behoben (Dev-Server lauschte nur auf ::1) |
 | 19 | P2 | Rückmeldung aus dem Test: „Default“ entfällt bei Builds ohne benannte Loadouts |
+| 20 | P3 | Design festgelegt: Leitfrage „Was soll mein Charakter auf diesem Stand haben?“, Farben aus dem App-Icon, Loadout-Weg als Navigation |
+| 21 | P3 | Hauptfenster, Overlay und PoE2-Ansichten gebaut, mit allen fünf Fixtures im Browser geprüft |
+| 22 | P3 | P3 fertig: Typecheck grün, 438 Tests grün, portable EXE gebaut, Abnahme offen |
 | 23 | P2 | P2 in der laufenden App geprüft (Code, pobb.in-Link, Ablehnungen, 9 Loadouts, Overlay); Fehlermeldungen ohne technischen Vorsatz |
+| 24 | P2 | P2 abgenommen: fünf Fixtures mit zwölf Loadouts gegen das Roh-XML verglichen, keine Abweichung |
+| 25 | P3 | Abnahme P3: Ansichten, Overlay und Import in Ordnung; Checkliste bleibt beim Loadout-Wechsel stehen, Fix beauftragt |
+| 26 | P3 | Checkliste folgt dem Loadout, 20 neue Tests; in der Oberfläche an allen neun Loadouts von Monk und Warbringer geprüft |
+| 27 | P3 | P3 abgenommen: Typecheck grün, 459 Tests grün, Build in Ordnung |

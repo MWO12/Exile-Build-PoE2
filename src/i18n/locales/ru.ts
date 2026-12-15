@@ -82,7 +82,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "update.currentVersion": "Текущая версия: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Оверлей для Path of Building",
   "header.importPrompt":
     "Импортируй PoB и следуй билду с помощью окна поверх игры — меньше шума, больше пользы.",
@@ -273,12 +273,12 @@ const ru: Partial<Record<TranslationKey, string>> = {
     "Не удалось скачать Path of Building ({{status}}).",
   "electron.networkTimeout": "Время загрузки истекло. Проверьте подключение и попробуйте снова, или вставьте код PoB напрямую.",
   "electron.networkError": "Не удалось подключиться к серверу. Проверьте подключение, или вставьте экспортированный код PoB напрямую.",
-  "electron.trayOpen": "Открыть Exile Build PoE",
+  "electron.trayOpen": "Открыть Exile Build PoE2",
   "electron.trayShowOverlay": "Показать оверлей",
   "electron.trayQuit": "Выход",
-  "electron.dialogTitle": "Выход из Exile Build PoE",
+  "electron.dialogTitle": "Выход из Exile Build PoE2",
   "electron.dialogMessage":
-    "Что ты хочешь сделать с Exile Build PoE?",
+    "Что ты хочешь сделать с Exile Build PoE2?",
   "electron.dialogDetail":
     "Закрытие завершает приложение и отключает глобальные хоткеи. Сворачивание прячет окно в трей и оставляет оверлей активным.",
   "electron.dialogClose": "Закрыть приложение",

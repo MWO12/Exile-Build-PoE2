@@ -88,7 +88,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "update.currentVersion": "Version actuelle : v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Overlay opérationnel pour Path of Building",
   "header.importPrompt":
     "Importe un PoB et suis le build avec une fenêtre toujours visible et moins de bruit.",
@@ -290,12 +290,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
     "Échec du téléchargement de Path of Building ({{status}}).",
   "electron.networkTimeout": "Le téléchargement a expiré. Vérifiez votre connexion et réessayez, ou collez le code PoB directement.",
   "electron.networkError": "Impossible de se connecter au serveur. Vérifiez votre connexion, ou collez le code PoB exporté directement.",
-  "electron.trayOpen": "Ouvrir Exile Build PoE",
+  "electron.trayOpen": "Ouvrir Exile Build PoE2",
   "electron.trayShowOverlay": "Afficher l'overlay",
   "electron.trayQuit": "Quitter",
-  "electron.dialogTitle": "Quitter Exile Build PoE",
+  "electron.dialogTitle": "Quitter Exile Build PoE2",
   "electron.dialogMessage":
-    "Que veux-tu faire avec Exile Build PoE ?",
+    "Que veux-tu faire avec Exile Build PoE2 ?",
   "electron.dialogDetail":
     "Fermer arrête l'application et désactive les raccourcis globaux. Minimiser masque la fenêtre dans la zone de notification et garde l'overlay actif.",
   "electron.dialogClose": "Fermer l'app",

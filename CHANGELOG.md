@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- New interface for PoE2 builds in the desktop window and the overlay. The overview shows what
+  the character should have at this point; skills list their supports by name; gear is grouped by
+  weapon set, armour and jewellery, with runes; passives are a list of keystones, ascendancy
+  passives and notables that marks what is new since the previous loadout. Builds with several
+  loadouts get a track to switch between them.
+- Link, code and file import share one field, which also takes a dropped `.xml` file. Deleting a
+  build asks for confirmation.
+- Challenge Mode still runs on PoE1 data and is hidden. Build with `VITE_CHALLENGE_MODE=true` to
+  show it.
+- The app no longer looks for `Content.ggpk` or extracts PoE1 graphics from it
+  (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`).
+- The Trials tab is hidden for PoE2 builds; trials appear in the checklist.
 - Forked from Exile Build PoE 1.3.0 (upstream: IrugaDesu/Exile-Build-PoE, GPL-3.0-only)
   to build a Path of Exile 2 version. Package name, product name, appId, updater and
   CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
@@ -24,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The checklist follows the selected loadout: switching it updates the tree, main skill and gear
+  entries at once, and each loadout keeps its own ticks.
+- The copy button in the build list shows its check mark again.
 - Import errors show only the message, without Electron's "Error invoking remote method" prefix.
 - `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
   It could end up on `::1` only, which left the app window empty.

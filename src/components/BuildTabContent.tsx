@@ -115,7 +115,7 @@ function ChecklistBlock({
   );
 }
 
-function NoteSections({
+export function NoteSections({
   text,
   emptyCopy,
   limit,

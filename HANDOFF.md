@@ -33,13 +33,13 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 |---|---|
 | P0 Setup (fork metadata, README, CHANGELOG, CI names) | done, commit `3dd8a02` |
 | P1 Data pipeline PoE2 | done, commit `1f6f761` |
-| P2 Importer PoB2 | done, waiting for the owner's acceptance test |
-| P3 UI minimum | not started |
+| P2 Importer PoB2 | done, accepted |
+| P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
 | P4 `.build` export | not started |
 | P5 `Client.txt` tracking | not started (sample lines below) |
 | P6 Passive tree canvas | later |
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green.
 
 ## What exists (P1)
 
@@ -84,6 +84,8 @@ Other additions:
 - `gems.json` only holds gems a player can socket. Skills granted by items, ascendancies and default attacks, and some hidden or retired supports, appear in real exports but not there (97 ids in 95 builds). The importer keeps them, without colour.
 - `tree.json` is tree 1_0. About 3 % of the nodes in 0_5 and 4 % in 0_4 exports no longer exist there; never assume a node id resolves.
 - `npm run dev` uses a fixed port (5173). Two checkouts cannot run it at the same time; the second one stops with "Port 5173 is already in use".
+- Electron allows one running copy per user data folder. For a second instance next to a running one, start only the renderer (`npx vite --port 5174`) or pass `--user-data-dir=<folder>` to the built app.
+- In a plain browser the importer accepts raw XML only; codes and links need the desktop app.
 - pobb.in answers HTTP 429 after roughly 40 downloads in a row.
 - In Windows sessions, clone with `git -c core.longpaths=true`; some paths are too long otherwise.
 
@@ -145,13 +147,30 @@ Files: `src/services/importer.ts`, `src/services/pob2-lookup.ts`, `src/services/
 - Links: pobb.in, poe.ninja and poe2.ninja PoB links, pob.codes, poe2db.tw, pastebin, rentry. Addresses come from PoB2's `BuildSiteTools.lua`; only pobb.in and pob.codes were tried against the live site. Maxroll links are refused with a hint to paste the code.
 - `TREE_VERSION_TO_LEAGUE` holds patch names, because one tree version can span several leagues.
 
-### P3 UI minimum (start here once P2 is accepted)
+### P3 UI minimum (done)
 
-Left over from P2: the gem board still shows PoE1 wording ("links") and the gear board draws coloured, linked sockets instead of `runeSockets` / `runes`; `grantedBy`, `weaponSets`, notes and the bandit/pantheon panel need UI work.
+PoE2 views live beside the upstream ones, so upstream merges stay possible: `MainShell` and `OverlayPanel` pick `Poe2TabContent` or upstream's `BuildTabContent` through `isPoe2Build()`.
 
-Tabs `overview`, `gems`, `gear`, `notes` and the overlay work with PoE2 data. Hide the `tree` tab or show a notable list. Challenge Mode behind a feature flag (do not delete). Disable `Content.ggpk` asset extraction and update the UI status. i18n: maintain `en` and `de`, other locales fall back to `en`. Acceptance: `npm run dev` starts, importing a fixture shows plausible content, `npm run dist:win:portable` builds.
+| File | Purpose |
+|---|---|
+| `src/services/pob2-view.ts` | what the views show, without React: skills, gear areas, passives and the difference to the previous loadout. Tests: `pob2-view.test.ts` |
+| `src/services/build-tabs.ts` | which tabs a build has |
+| `src/components/poe2/` | views, level stepper, loadout track and switch, import form |
+| `src/styles/poe2.css` | colour and font tokens, all `eb-*` classes; loaded after upstream's `styles.css`, which is unchanged |
+| `src/config/features.ts` | `CHALLENGE_MODE_ENABLED`, set with `VITE_CHALLENGE_MODE=true` at build time |
 
-### P4 Export `.build`
+Stages, checklist, summary and character cards are data of the build, generated for the selected loadout. `selectPobTreeSpec()` in `app-store.tsx` regenerates them on every switch. With several loadouts the tree, skill and gear entries have ids with the spec id, so ticks count per loadout.
+
+Design rules:
+- Every view answers one question: what should my character have at this point?
+- Ember red marks the active thing and the main action, nothing else. Rarity and gem attribute colours keep their game meaning.
+- Two system fonts: Bahnschrift for the app's own words, Constantia for names from the game. No font downloads.
+- The overlay uses the same components in one column (`condensed`); layout changes go through container queries, not window width.
+- Skill and support icons are coloured shapes, because icon data is not available (open item 6).
+
+Not done on purpose: `Content.ggpk` extraction is switched off (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`), not removed. Passive names and stats always come from tree 1_0; for older builds the view says so and counts the passives that no longer exist. New strings are only in `en.ts` and `de.ts`.
+
+### P4 Export `.build` (start here)
 
 Spec (GGG developer docs, "File Formats", Build Planner, PoE2 only, version 1, experimental):
 - Folder (Windows): `C:\Users\<Name>\Documents\My Games\Path of Exile 2\BuildPlanner\`, extension `.build`, content JSON. The game watches the folder.
