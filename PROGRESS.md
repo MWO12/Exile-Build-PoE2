@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 532 | 27 Dateien; Baseline war 343 |
+| Tests grün | 533 | 27 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -186,3 +186,6 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 35 | P6 | Lücken im Weg bei Builds aus 0.4 und 0.5 geklärt: GGG hat Verbindungen geändert, im eigenen Baum hängen die Builds zusammen. Die Ansicht sagt das dazu |
 | 36 | P7 | Maurice möchte Builds von Maxroll in der App sehen. Maxroll bietet nur .build-Dateien an, also lernt die App, sie zu importieren |
 | 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
+| 38 | PR | Pull Request 1 gegen main eröffnet. Zusatzprüfungen: Build, Lockfile, npm audit (13 Meldungen, identisch zu main), keine Geheimnisse, keine GGG-Grafiken, Daten neu erzeugt ohne Unterschied |
+| 39 | PR | CodeQL meldete einen hohen Alert in der Markup-Entfernung des .build-Imports (nur Text, kein HTML-Sink). Behoben, Test ergänzt: 533 Tests grün |
+| 40 | PR | README, CONTRIBUTING, SECURITY und Release-Titel auf PoE2 angepasst. Ein Merge nach main veröffentlicht automatisch das Release v0.1.0 |

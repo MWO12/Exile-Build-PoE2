@@ -65,7 +65,7 @@ jobs:
 
           printf 'Windows installer build from `main`.\n\nCommit: %s\n' "${{ github.sha }}" > "$RUNNER_TEMP/release-notes.md"
           gh release create "$TAG" --draft --target "${{ github.sha }}" \
-            --title "Exile Build PoE $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            --title "Exile Build PoE2 $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
 
       - name: Build & upload Windows installer
         env:
