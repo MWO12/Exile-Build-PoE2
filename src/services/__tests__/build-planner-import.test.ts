@@ -220,6 +220,11 @@ describe("importing .build files", () => {
   it("removes markup, also where a text was cut off", () => {
     expect(stripPlannerMarkup("<b>{<rgb(1, 2, 3)>{a}} < b\r\n<s>{c <i>{d}")).toBe("a < b\nc d");
   });
+
+  it("leaves no open tag behind when removing one reveals another", () => {
+    expect(stripPlannerMarkup("<<a>{b>{z")).toBe("z");
+    expect(stripPlannerMarkup("<<a>{<b>{c>{z}")).toBe("z");
+  });
 });
 
 describe("importing the app's own export", () => {

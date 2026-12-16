@@ -32,10 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Builds without named loadouts no longer show "Default" in objectives and stage names.
 - Tab names are translated (English and German; other languages fall back to English).
 - New app icon.
+- README, CONTRIBUTING and SECURITY describe the PoE2 fork (supported versions 0.1.x), and the
+  release workflow titles its releases "Exile Build PoE2 v<version>".
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
 
 ### Fixed
 
+- Removing the game's markup from `.build` texts now repeats until nothing changes, also for
+  tags that were cut off. Removing one open tag could leave another one behind. CodeQL reported
+  this as "incomplete multi-character sanitization"; the text is only ever shown as plain text.
 - Passives that Abyssal Lich has in place of Lich are listed with their own names and stats.
 - The checklist follows the selected loadout: switching it updates the tree, main skill and gear
   entries at once, and each loadout keeps its own ticks.

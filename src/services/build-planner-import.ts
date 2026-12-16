@@ -255,9 +255,16 @@ export function stripPlannerMarkup(markup = "") {
     result = result.replace(/<[^<>{}]+>\{([^{}]*)\}/g, "$1");
   } while (result !== before);
 
+  // Long texts are cut off, which leaves tags open. Removing one open tag can join the pieces
+  // around it into another, so this repeats until nothing changes, like the loop above.
+  do {
+    before = result;
+    result = result.replace(/<[^<>{}]+>\{/g, "");
+  } while (result !== before);
+
   return result
-    // Long texts are cut off, which leaves tags open. Text itself contains no braces.
-    .replace(/<[^<>{}]+>\{|[{}]/g, "")
+    // Text itself contains no braces.
+    .replace(/[{}]/g, "")
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
