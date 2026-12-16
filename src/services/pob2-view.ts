@@ -183,6 +183,8 @@ export function describeOrder(spec: PobTreeSpec): AllocationOrder[] {
 
   for (const [key, step] of Object.entries(spec.allocationSteps ?? {})) {
     const id = Number(key);
+    // A stored build can name passives that a newer bundled tree no longer has.
+    if (!TREE_NODES[id]) continue;
     const set = setOf.get(id) ?? 0;
     if (!bySet.has(set)) bySet.set(set, []);
     bySet.get(set)!.push([step, id]);

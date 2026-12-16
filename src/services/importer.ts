@@ -627,7 +627,8 @@ function parsePobData(xml: string): {
         gems[0]?.name ||
         t("importer.group", { index: groupIndex + 1 });
 
-      // `mainSocketGroup` counts every group of the active set, empty ones included.
+      // `mainSocketGroup` counts every group of the active set, empty ones included. Removed
+      // groups are not counted: PoB2 keeps them in a list of their own and saves them last.
       if (isSelected && groupIndex === mainSocketGroup - 1) {
         mainSkill = primaryGem?.name;
       }

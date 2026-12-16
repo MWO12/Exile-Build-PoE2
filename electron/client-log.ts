@@ -272,7 +272,12 @@ export class ClientLogWatcher {
     this.isFound = false;
     this.polls = 0;
     await this.poll(this.run);
-    return this.status();
+
+    // The poll only reports changes, and a file that is not there changes nothing: the other
+    // windows still show the file before.
+    const status = this.status();
+    this.onChange(status);
+    return status;
   }
 
   stop() {
@@ -316,6 +321,10 @@ export class ClientLogWatcher {
 
         changed ||= isFound !== this.isFound;
         this.isFound = isFound;
+
+        // A log found automatically can move (another Steam library, a new install): look
+        // for it again. A file the user chose stays.
+        if (!isFound && this.customPath === undefined) this.tail = undefined;
       }
     } catch (error) {
       console.error("[ClientLog] Could not read the log:", error);
