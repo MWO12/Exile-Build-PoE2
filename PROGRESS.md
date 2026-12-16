@@ -189,3 +189,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 38 | PR | Pull Request 1 gegen main eröffnet. Zusatzprüfungen: Build, Lockfile, npm audit (13 Meldungen, identisch zu main), keine Geheimnisse, keine GGG-Grafiken, Daten neu erzeugt ohne Unterschied |
 | 39 | PR | CodeQL meldete einen hohen Alert in der Markup-Entfernung des .build-Imports (nur Text, kein HTML-Sink). Behoben, Test ergänzt: 533 Tests grün |
 | 40 | PR | README, CONTRIBUTING, SECURITY und Release-Titel auf PoE2 angepasst. Ein Merge nach main veröffentlicht automatisch das Release v0.1.0 |
+| 41 | PR | Security-Review in der Cloud: Link-Import (kein Timeout und kein Größenlimit für den Antwort-Body, beliebige Hosts und Schemata), Export, Client.txt, Fenster-Einstellungen, CSP. README-Aussage zu den Link-Hosts war falsch und ist korrigiert. Maßnahmen offen, siehe Antwort an Maurice |

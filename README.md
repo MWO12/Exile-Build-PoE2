@@ -53,7 +53,7 @@ Instead of alt-tabbing to Path of Building every few minutes, the overlay keeps 
 | XML file | Exported `.xml` from Path of Building 2 |
 | `.build` files | Files of the in-game Build Planner; the files of one build become one entry |
 
-Link imports contact only the sites listed above, and only to fetch the build you pasted.
+Links to other sites are fetched as they are and have to return the Path of Building code as plain text.
 
 ## Default Hotkeys
 
