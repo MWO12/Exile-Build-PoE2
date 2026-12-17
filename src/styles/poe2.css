@@ -431,6 +431,42 @@ body[data-view="main"] {
   color: var(--bone-0);
 }
 
+/* P8: settings of the "Next" file at the bottom of the export menu. */
+.eb-next-file {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.eb-next-file h3 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 0.9rem;
+}
+
+.eb-next-toggle,
+.eb-next-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-next-toggle input {
+  margin: 0;
+  accent-color: var(--ember);
+}
+
+.eb-next-count select {
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  font: inherit;
+}
+
 .eb-link {
   padding: 2px 4px;
   background: none;

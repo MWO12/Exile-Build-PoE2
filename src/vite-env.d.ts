@@ -31,6 +31,11 @@ declare global {
     characters: LogCharacter[];
     area?: { id: string; level: number; name?: string };
   }
+  /** Mirrors electron/build-planner.ts. */
+  interface NextPlannerFileResult {
+    fileName: string;
+    status: "written" | "unchanged" | "foreign";
+  }
   type HotkeyAction = ShortcutEventName | "toggle-overlay";
   type HotkeyConfig = Record<HotkeyAction, string>;
   /** Config plus the actions the OS refused to bind (accelerator already taken). */
@@ -53,6 +58,16 @@ declare global {
         target: "planner" | "file",
         files: Array<{ name: string; content: string }>,
       ) => Promise<string[] | null>;
+      /**
+       * P8: write `<Build> - Next.build` into the Build Planner folder. Replaces only a "Next"
+       * file of this app; any other file of that name is left alone and reported as "foreign".
+       */
+      writeNextPlannerFile: (content: string) => Promise<NextPlannerFileResult>;
+      /** P8: delete the "Next" file of a build, never a file this app did not write. */
+      removeNextPlannerFile: (buildName: string) => Promise<{
+        fileName: string;
+        status: "removed" | "missing" | "foreign";
+      }>;
       getClientLog: () => Promise<ClientLogStatus>;
       /** Asks for the file; resolves to the unchanged status when the user cancelled. */
       chooseClientLog: () => Promise<ClientLogStatus>;

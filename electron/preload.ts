@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
+import type { NextFileResult, RemoveNextResult } from "./build-planner";
 import type { ClientLogStatus } from "./client-log";
 
 type ShortcutName =
@@ -34,6 +35,10 @@ contextBridge.exposeInMainWorld("desktop", {
     ipcRenderer.invoke("pob:resolve-source", sourceType, sourceValue),
   exportBuildPlanner: (target: "planner" | "file", files: Array<{ name: string; content: string }>) =>
     ipcRenderer.invoke("buildplanner:export", target, files) as Promise<string[] | null>,
+  writeNextPlannerFile: (content: string) =>
+    ipcRenderer.invoke("buildplanner:write-next", content) as Promise<NextFileResult>,
+  removeNextPlannerFile: (buildName: string) =>
+    ipcRenderer.invoke("buildplanner:remove-next", buildName) as Promise<RemoveNextResult>,
   getClientLog: () => ipcRenderer.invoke("clientlog:get") as Promise<ClientLogStatus>,
   chooseClientLog: () => ipcRenderer.invoke("clientlog:choose") as Promise<ClientLogStatus>,
   findClientLog: () => ipcRenderer.invoke("clientlog:find") as Promise<ClientLogStatus>,

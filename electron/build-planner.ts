@@ -119,3 +119,105 @@ export async function writePlannerFiles(
     return fileName;
   });
 }
+
+// ── "Next" file (P8) ──
+
+/** Mirrors `NEXT_FILE_AUTHOR` and `NEXT_FILE_SUFFIX` in `src/services/build-planner-export.ts`. */
+export const NEXT_FILE_AUTHOR = "Exile Build PoE2 (Next)";
+export const NEXT_FILE_SUFFIX = " - Next";
+
+/** Leaves room for the suffix within the length `toFileStem` allows. */
+const MAX_NEXT_STEM = 120 - NEXT_FILE_SUFFIX.length;
+
+/** `foreign`: a file of that name exists and is not ours; it was left alone. */
+export interface NextFileResult {
+  fileName: string;
+  status: "written" | "unchanged" | "foreign";
+}
+
+export interface RemoveNextResult {
+  fileName: string;
+  status: "removed" | "missing" | "foreign";
+}
+
+function isNextBuild(value: unknown): value is { name: string; author: string } {
+  const build = value as { name?: unknown; author?: unknown } | null;
+  return (
+    typeof build?.name === "string" &&
+    build.name.endsWith(NEXT_FILE_SUFFIX) &&
+    build.author === NEXT_FILE_AUTHOR
+  );
+}
+
+/** True only for a "Next" file this app wrote: both markers, valid JSON. */
+export function isOwnNextFile(content: string) {
+  try {
+    return isNextBuild(JSON.parse(content));
+  } catch {
+    return false;
+  }
+}
+
+/** `<stem> - Next.build`, with the suffix kept however long the build's name is. */
+export function nextFileName(name: string) {
+  const base = name.endsWith(NEXT_FILE_SUFFIX) ? name.slice(0, -NEXT_FILE_SUFFIX.length) : name;
+  const stem = toFileStem(base).slice(0, MAX_NEXT_STEM).replace(/[\s.]+$/, "") || "Build";
+  return `${stem}${NEXT_FILE_SUFFIX}${EXTENSION}`;
+}
+
+/** Checks what the renderer sent: only a marked "Next" build is written this way. */
+export function parseNextFile(value: unknown) {
+  if (typeof value !== "string" || value.length > MAX_CONTENT_LENGTH) throw new Error("Invalid next file");
+
+  let build: unknown;
+  try {
+    build = JSON.parse(value);
+  } catch {
+    throw new Error("Invalid next file");
+  }
+  if (!isNextBuild(build)) throw new Error("Invalid next file");
+
+  return { name: build.name, content: value };
+}
+
+function readIfExists(filePath: string) {
+  try {
+    return fs.readFileSync(filePath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
+/**
+ * Writes the "Next" file without asking, but only over a file of our own. Written whole under a
+ * temporary name and then renamed, so the game, which reloads the folder when a file is added,
+ * renamed or deleted, never reads half a file. Unchanged content is not written again.
+ */
+export function writeNextFile(dir: string, file: { name: string; content: string }): NextFileResult {
+  const fileName = nextFileName(file.name);
+  const filePath = path.join(dir, fileName);
+
+  fs.mkdirSync(dir, { recursive: true });
+
+  const existing = readIfExists(filePath);
+
+  if (existing !== undefined && !isOwnNextFile(existing)) return { fileName, status: "foreign" };
+  if (existing === file.content) return { fileName, status: "unchanged" };
+
+  writeFileWhole(filePath, file.content);
+  return { fileName, status: "written" };
+}
+
+/** Deletes the "Next" file of a build, never someone else's file. The UI asks first. */
+export function removeNextFile(dir: string, name: string): RemoveNextResult {
+  const fileName = nextFileName(name);
+  const filePath = path.join(dir, fileName);
+  const existing = readIfExists(filePath);
+
+  if (existing === undefined) return { fileName, status: "missing" };
+  if (!isOwnNextFile(existing)) return { fileName, status: "foreign" };
+
+  fs.rmSync(filePath);
+  return { fileName, status: "removed" };
+}

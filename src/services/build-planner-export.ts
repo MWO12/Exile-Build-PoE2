@@ -19,6 +19,14 @@ import {
   getActivePobTreeSpec,
 } from "@/services/pob-selectors";
 import { describeSkills, gearAreaOf, getChosenOption, weaponSetName } from "@/services/pob2-view";
+import {
+  buildPassivePlan,
+  nextSteps,
+  type PassivePlan,
+  type PlanProgress,
+  type PlanStep,
+  trackLength,
+} from "@/services/passive-plan";
 import { t } from "@/i18n";
 
 export interface PlannerPassive {
@@ -311,5 +319,121 @@ export function createPlannerExport(build: Build, specId?: string): PlannerExpor
       inventory_slots: slots,
     },
     skipped: { passives: unknown, skills: skippedSkills, slots: skippedSlots },
+  };
+}
+
+// ── "Next" file (P8) ──
+
+/**
+ * Marks the "Next" files this app writes. The main process only replaces or removes a file in
+ * the Build Planner folder that carries both; mirrored in `electron/build-planner.ts`.
+ */
+export const NEXT_FILE_AUTHOR = "Exile Build PoE2 (Next)";
+export const NEXT_FILE_SUFFIX = " - Next";
+
+/** Most passives the file may hold per track; the setting stays between 1 and this. */
+export const MAX_NEXT_COUNT = 5;
+
+/** Ember red of the app (`--ember` in poe2.css), the colour of "the active thing". */
+const NEXT_COLOR = "240, 87, 58";
+
+/**
+ * The game's markup (GGG developer docs, "Markup"), limited to the forms real files use:
+ * `<b>{…}` and `<rgb(R, G, B)>{…}`. Kept in one place so it can change once tested in the game.
+ */
+export function highlightNext(text: string, isFirst: boolean) {
+  const clean = text.replace(/[{}]/g, "");
+  return isFirst ? `<rgb(${NEXT_COLOR})>{<b>{${clean}}}` : clean;
+}
+
+/** Like a `.build` export, but without skills, gear and `level_interval`, and with a marker. */
+export interface PlannerNextBuild {
+  name: string;
+  author: string;
+  description: string;
+  ascendancy?: string;
+  passives: PlannerPassive[];
+}
+
+export interface PlannerNextFile {
+  build: PlannerNextBuild;
+  /** The steps in the file, in its order. */
+  steps: PlanStep[];
+}
+
+interface NextFileOptions {
+  /** The plan of the build, when the caller has it already. */
+  plan?: PassivePlan;
+  /** Translates with the app's current locale; the player reads the text in the game. */
+  translate?: typeof t;
+}
+
+/** `<Build> - Next`, the name in the file and, made safe, the file name. */
+export function nextFileName(build: Pick<Build, "name">) {
+  return `${sanitizePobInlineText(build.name)}${NEXT_FILE_SUFFIX}`;
+}
+
+function stepText(step: PlanStep, index: number, plan: PassivePlan, pob: PobData, translate: typeof t) {
+  const spec = pob.treeSpecs.find((entry) => entry.id === step.specId);
+  const attribute = (["str", "dex", "int"] as const).find((key) =>
+    spec?.attributeNodes?.[key]?.includes(step.nodeId),
+  );
+  const values = { step: step.step, total: trackLength(plan, step.track) };
+
+  return joinLines([
+    highlightNext(translate(index === 0 ? "nextFile.next" : "nextFile.then", values), index === 0),
+    step.track === "asc" ? translate("passives.ascendancy") : undefined,
+    step.weaponSet ? translate("weaponSet.only", { set: weaponSetName(step.weaponSet) }) : undefined,
+    attribute && translate(`attribute.${attribute}`),
+    spec && plain(getChosenOption(step.nodeId, spec)?.n ?? ""),
+  ]);
+}
+
+/**
+ * The next `count` passives of every track of the plan (main tree, each weapon set, ascendancy),
+ * after the steps the player has taken, as a `.build` file for the in-game Build Planner.
+ */
+export function createNextPlannerFile(
+  build: Build,
+  progress: PlanProgress | undefined,
+  count: number,
+  { plan: givenPlan, translate = t }: NextFileOptions = {},
+): PlannerNextFile {
+  if (!build.pob) throw new Error("Only imported builds can be exported");
+
+  const pob = build.pob;
+  const plan = givenPlan ?? buildPassivePlan(pob);
+  const limit = Math.max(1, Math.min(MAX_NEXT_COUNT, Math.round(count) || 1));
+  const steps = nextSteps(plan, progress ?? {}, limit);
+  const spec = getActivePobTreeSpec(pob);
+  const passives: PlannerPassive[] = [];
+
+  for (const { id: track } of plan.tracks) {
+    steps
+      .filter((step) => step.track === track)
+      .forEach((step, index) => {
+        const node = TREE_NODES[step.nodeId];
+        if (!node) return;
+        passives.push({
+          id: node.sid,
+          weapon_set: step.weaponSet || undefined,
+          additional_text: stepText(step, index, plan, pob, translate),
+        });
+      });
+  }
+
+  const name = nextFileName(build);
+
+  return {
+    build: {
+      name,
+      author: NEXT_FILE_AUTHOR,
+      description: translate(passives.length ? "nextFile.description" : "nextFile.done", {
+        name: plain(sanitizePobInlineText(build.name)),
+      }),
+      ascendancy: ascendancyId(spec?.ascendancy ?? build.ascendancy),
+      passives,
+    },
+    steps,
   };
 }
