@@ -304,6 +304,11 @@ Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; aft
 - Build Planner: `[DEBUG Client N] [BuildPlanner] Successfully loaded build 'file:C:/Users/<USER>/Documents/My Games/Path of Exile 2/BuildPlanner/<name>.build'`. The game watches the folder: adding, renaming or deleting a file reloads every `.build` file, also while the game has no focus. An in-place edit is not yet proven to do the same.
 - Act 1 area ids (level, name): G1_1 (1) The Riverbank, G1_2 (2) Clearfell, G1_3 (3) Mud Burrow, G1_4 (4) The Grelwood, G1_5 (5) The Red Vale, G1_6 (6) The Grim Tangle, G1_7 (7) Cemetery of the Eternals, G1_8 (9) Mausoleum of the Praetor, G1_9 (8-9) Tomb of the Consort, G1_11 (10) Hunting Grounds (no G1_10), G1_12 (11) Freythorn, G1_13_1 (12) Ogham Farmlands, G1_13_2 (13) Ogham Village, G1_14 (14) The Manor Ramparts, G1_15 (15) Ogham Manor; town G1_town Clearfell Encampment. Side areas `Conquerors_*` (ForestCamp, Village_Offense, NobleCemetery, Village_Defence, Prison, Caravan, FaridunGates). Act 2: G2_town The Ardura Caravan, G2_1 Vastiri Outskirts, G2_10_1 Mawdun Quarry, G2_10_2 Mawdun Mine, G2_2 Traitor's Passage, G2_3/G2_3a The Halani Gates, G2_4_1 Keth, G2_4_2 The Lost City, G2_4_3 Buried Shrines.
 
+### Markup and in-game search (research 2026-12-17)
+
+- `additional_text` markup: `<tag>{text}`. GGG's docs list font tags `<r> <b> <i> <u> <s> <m> <l>`, named colours (`red orange yellow green blue indigo violet black white grey bronze silver gold unique`) and `<rgb(R, G, B)>`. Real files (12, all from one planner) only use `<b> <i> <s> <m>` and `<rgb(R, G, B)>` with comma and space, nested up to three levels. There is no escape for `{` `}`; PoB2 strips braces from item text. Export only the proven forms.
+- Search boxes (stash, vendor, passive tree): 250 characters since patch 0.5.0 (50 before; guides from May 2026 predate the patch). Case-insensitive; quotes group a phrase, a space between groups is AND, `|` is OR inside a group, `!` at the start negates, a regex subset works (`.`, `\d`, `[a-z]`, `( | )`, `?`, `\(`). Tree search matches stat text; whether it matches node names is unverified (test in game).
+
 ## Do not
 
 - Call Maxroll APIs or scrape the site.

@@ -28,7 +28,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
-| P8 | Nächster Passivpunkt | 1 / 10 | in Arbeit |
+| P8 | Nächster Passivpunkt | 2 / 10 | in Arbeit |
 | P9 | Item-Check per Strg+C | 0 / 10 | offen |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
@@ -135,7 +135,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Klären: protokolliert die Client.txt das Setzen von Passivpunkten? | erledigt | Ja: jede Zuweisung und Rücknahme mit Knoten-ID, dazu Quest-Belohnungen. Der Zähler kann mitlaufen; Waffenset-Punkte sind im Log nicht unterscheidbar |
 | Schrittzähler pro Build | offen | Weiter und zurück per Klick und Hotkey; Vorschlag aus dem Level überschreibt Handeingaben nicht stillschweigend |
 | Weg A: Next-Datei für den Build Planner | offen | Nur die nächsten N Passives (Standard 1, höchstens 5), ohne level_interval; eigene Datei ohne Rückfrage überschreiben, fremde nie |
-| Klären: Farb-Markup in additional_text | in Arbeit | Offener Punkt 10 |
+| Klären: Farb-Markup in additional_text | erledigt | `<tag>{Text}`; belegt durch GGG-Doku und echte Dateien: `<b>`, `<i>`, `<s>`, `<m>` und `<rgb(R, G, B)>`, verschachtelbar. Geschweifte Klammern lassen sich nicht maskieren |
 | Weg B: Hinweiskarte und Suchbegriff kopieren | offen | Hotkey Ctrl+Shift+N; Suchtext möglichst eindeutig, sonst sagen, wie viele Knoten er trifft |
 | Weg C: nächsten Knoten im Baum markieren | offen | Ember-Rot pulsierend, folgende Knoten und neue des Loadouts dezent; abschaltbar, prefers-reduced-motion; Mini-Ausschnitt im Overlay |
 | Tests | offen | Reihenfolge für alle fünf Fixtures und die .build-Testbuilds; Schrittzähler: weiter, zurück, Level-up, Neustart, Loadout-Wechsel |
@@ -161,7 +161,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Längengrenze und Syntax der Spielsuche klären | in Arbeit | Offener Punkt 13; Grenze als Einstellung, Standard 50 |
+| Längengrenze und Syntax der Spielsuche klären | in Arbeit | Laut Patchnotes 0.5.0 jetzt 250 Zeichen (vorher 50). Syntax: Anführungszeichen, `|` als Oder, `!` als Nicht, Teile von Regex. Test im Spiel durch Maurice offen |
 | Generator für Suchtexte | offen | Aus Prioritäten, Basistypen, Leveling-Mustern; zu lange Suchen aufteilen und nummerieren |
 | Liste im Gear-Tab und im Overlay | offen | Kopieren-Button und Beschreibung; Hotkey Ctrl+Shift+F kopiert reihum |
 | Eigene Suchtexte speichern | offen | Pro Build und global |
@@ -216,10 +216,10 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | beantwortet | Ja. Vergleich im Spiel: mit Flask1 erscheint der Charm, mit Trinket1 (so machen es andere Planner) nicht |
 | 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | beantwortet | Ja: „Successfully allocated/unallocated passive skill id: <id>, name: <Name>“ (88 bzw. 5 Mal), nur für den eigenen Charakter, nur Änderungen, kein Stand beim Einloggen |
 | 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | in Arbeit | Laut Log beobachtet das Spiel den Ordner und lädt bei jeder Änderung alle Dateien neu (auch ohne Fokus). Bearbeiten einer vorhandenen Datei noch nicht belegt |
-| 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | in Arbeit | Für P8: GGG-Doku, echte Dateien |
+| 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | beantwortet | `<b>{…}`, `<i>`, `<s>`, `<m>`, `<rgb(R, G, B)>{…}`; benannte Farben nur dokumentiert, in echten Dateien nicht gesehen |
 | 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | offen | Für P9: Rare, Unique, Magic, Gem, Charm, Flask, Jewel, verschiedene Slots |
 | 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
-| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Für P8 und P10 |
+| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Offen: Trifft die Baumsuche auch Knotennamen? Test im Spiel |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
 | 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
 | 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | offen | Für P12 |
@@ -267,3 +267,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
 | 38 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
 | 39 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |
+| 40 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
