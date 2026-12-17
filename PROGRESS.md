@@ -28,7 +28,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
-| P8 | Nächster Passivpunkt | 8 / 10 | in Arbeit |
+| P8 | Nächster Passivpunkt | 9 / 10 | in Arbeit |
 | P9 | Item-Check per Strg+C | 0 / 10 | offen |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
@@ -139,7 +139,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Weg B: Hinweiskarte und Suchbegriff kopieren | erledigt | Karte im Passives-Tab und im Overlay (Strg+Umschalt+N, holt das Overlay hervor). Suchtext aus Stat-Zeilen in Anführungszeichen, sagt wie viele Knoten er trifft und nennt das nächste Notable. Strg+Umschalt+K kopiert, die App schreibt nur in die Zwischenablage |
 | Weg C: nächsten Knoten im Baum markieren | erledigt | Nächster Punkt pulsiert in Ember-Rot, die folgenden gestrichelt, neue des Loadouts dezent (schließt den Rest aus P6). „Pulsieren“ abschaltbar, bei reduzierter Bewegung ein ruhiger Doppelring. „Zum nächsten Punkt“, Mini-Ausschnitt im Overlay |
 | Tests | erledigt | 120 neue Tests, insgesamt 652 grün: Reihenfolge aller fünf Fixtures und erfundener .build-Builds, Zähler (weiter, zurück, Level-up, Neustart, Loadout-Wechsel, Log, erneuter Import), Next-Datei, Suchtext, Markierungen |
-| Prüfung in der laufenden App | in Arbeit | Im Browser geprüft: Karte, Zähler, Markierung, Sprung zum Punkt, Overlay-Breite. Electron-App (Hotkeys, Log, Next-Datei, Zwischenablage) läuft |
+| Prüfung in der laufenden App | erledigt | Gebaute App mit eigenem Profil und nachgebautem Log: Karte, Kopieren, Zähler, Vorschlag, Markierung mit und ohne reduzierte Bewegung, alle vier Hotkeys, Log (setzen, zurücknehmen, Waffenset, Ascendancy, Neustart), Next-Datei (schreiben, fremde Datei, löschen), Overlay. Zwei Kleinigkeiten behoben; offen: im kleinen Overlay passt die Karte neben den Mini-Ausschnitt kaum |
 | Prüfung im Spiel | offen | Maurice: lädt das Spiel die Next-Datei, auch geändert im laufenden Spiel? (Offener Punkt 9) |
 
 ### P9 Item-Check per Strg+C
@@ -269,3 +269,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 39 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |
 | 40 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
 | 41 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |
+| 42 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |

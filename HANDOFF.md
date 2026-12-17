@@ -39,7 +39,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
-| P8 Next passive point | built, 652 tests green; checked in the browser; Electron check and in-game test open |
+| P8 Next passive point | built, 652 tests green; checked in the running app; in-game test open |
 | P9 Item check via Ctrl+C | open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
@@ -323,7 +323,9 @@ Decisions:
 - Next file: off by default; N 1 to 5; the first passive of each track in `<rgb(240, 87, 58)>{<b>{...}}`. Recognised as ours by `author: "Exile Build PoE2 (Next)"` plus the ` - Next` name; anything else is never overwritten. Written via temp file and rename, only when the content changes. A new file name per step was not built.
 - Search text: quoted runs of words from the stat lines, cut at search-syntax characters, so nothing needs escaping; pairs of lines when one is not unique. Names only when no stat text is unique, because name matching is unverified. Default limit 250.
 
-Open for P8: check in the built Electron app (hotkeys, log, Next file, clipboard); in-game test by the owner (does the game reload a rewritten Next file and show the markup; do the search texts light up the right passives; are node names searched).
+Checked on 2026-12-17 in the built app (own profile, fake log, offscreen windows): card, copy, counter, suggestion, marks with and without reduced motion, all four hotkeys, log events incl. weapon set, ascendancy and restart, Next file (write, foreign file, delete), overlay. Known: with the card open, the default overlay (450×540) leaves little room for the mini map; holding a step hotkey down (key repeat, 20 ms) lost steps before the hydrate fix, unverified after it.
+
+Open for P8: in-game test by the owner (does the game reload a rewritten Next file and show the markup; do the search texts light up the right passives; are node names searched).
 
 ### Markup and in-game search (research 2026-12-17)
 
