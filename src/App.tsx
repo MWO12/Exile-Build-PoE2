@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
 import { I18nProvider } from "@/i18n";
 import { useClientLog } from "@/services/client-log";
+import { PassiveSearchHotkey } from "@/components/poe2/NextPassiveCard";
 import { MainShell } from "@/views/MainShell";
 import { OverlayWindow } from "@/views/OverlayWindow";
 
@@ -67,6 +68,7 @@ function RoutedApp() {
   ) : (
     <>
       <LevelTracker />
+      <PassiveSearchHotkey />
       <MainShell />
     </>
   );

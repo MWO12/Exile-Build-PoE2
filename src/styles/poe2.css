@@ -1554,3 +1554,140 @@ body[data-view="main"] {
     transition: none !important;
   }
 }
+
+/* ── P8: card of the next passive point ── */
+
+/* The next passive is the active thing of the passives tab, so its card carries the ember edge. */
+.eb-next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 72ch;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ember);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.eb-next h3 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.eb-next p {
+  margin: 0;
+}
+
+.eb-next-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.eb-next-close {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--bone-2);
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-next-close:hover {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+.eb-next-name .eb-name {
+  font-size: 1.05rem;
+}
+
+.eb-next-name .eb-tag {
+  margin-left: 6px;
+}
+
+.eb-next-stat {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.eb-next-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-next-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* The text exactly as it goes into the game's search box. */
+.eb-next-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--ground);
+  color: var(--bone-0);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.eb-next-copy.is-fallback .eb-button {
+  min-height: 28px;
+  padding: 3px 10px;
+}
+
+.eb-next.is-copied {
+  animation: eb-next-copied 0.7s ease-out;
+}
+
+@keyframes eb-next-copied {
+  from {
+    box-shadow: 0 0 0 2px var(--ember);
+  }
+
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+.eb-next-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The overlay shows its own card on the hotkey, above the tabs, so the passives tab leaves it out. */
+.overlay-expanded-content .eb-next {
+  display: none;
+}
+
+.overlay-panel .eb-next {
+  margin-bottom: 4px;
+  padding: 8px 10px;
+}
+
+.overlay-panel .eb-next .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}

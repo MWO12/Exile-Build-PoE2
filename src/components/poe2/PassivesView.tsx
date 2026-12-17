@@ -2,6 +2,7 @@ import type { PobTreeSpec } from "@/domain/models";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, describeOrder, weaponSetName } from "@/services/pob2-view";
 import { JewelList } from "@/components/poe2/GearView";
+import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
 import { PassiveTree } from "@/components/poe2/PassiveTree";
 import { useI18n } from "@/i18n";
 
@@ -75,6 +76,7 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
 
   return (
     <section className="eb-section">
+      <NextPassiveCard />
       <dl className="eb-facts">
         {facts.map(([label, value]) => (
           <div key={label}>

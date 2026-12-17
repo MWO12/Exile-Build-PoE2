@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld("desktop", {
     return () => { ipcRenderer.removeListener("clientlog:changed", listener); };
   },
   setLocale: (locale: string) => ipcRenderer.invoke("app:set-locale", locale),
+  writeClipboardText: (text: string) => ipcRenderer.invoke("clipboard:write-text", text) as Promise<void>,
   onShortcut: (handler: (name: ShortcutName) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName) => {
       handler(name);

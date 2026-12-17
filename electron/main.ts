@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
 import { buildPlannerDir, parsePlannerFiles, toFileStem, writeFileWhole, writePlannerFiles } from "./build-planner";
@@ -1306,6 +1306,11 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("clientlog:get", async () => clientLog.status());
+
+  // P8: search texts for the game. Writing only; the text is neither kept nor logged.
+  ipcMain.handle("clipboard:write-text", async (_event, text: unknown) => {
+    if (typeof text === "string" && text.length <= 1000) clipboard.writeText(text);
+  });
 
   ipcMain.handle("clientlog:choose", async (event) => {
     const window = BrowserWindow.fromWebContents(event.sender);
