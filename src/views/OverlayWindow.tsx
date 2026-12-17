@@ -27,6 +27,9 @@ export function OverlayWindow() {
   const [showNextPassive, setShowNextPassive] = useState(false);
   const [copySignal, setCopySignal] = useState(0);
   const minibarRef = useRef<HTMLDivElement>(null);
+  // Read by the hotkey listener, which is registered once.
+  const minimizedRef = useRef(minimized);
+  minimizedRef.current = minimized;
   const hasBuild = Boolean(build && progress && currentStage);
   // The minibar only exists with a build: losing it while collapsed must give the
   // empty state a full-size window again.
@@ -63,9 +66,10 @@ export function OverlayWindow() {
     () =>
       window.desktop?.onShortcut((name, opened) => {
         if (name !== "next-passive" && name !== "copy-passive-search") return;
+        // A card the player could not see (hidden or minimized overlay) is shown, not toggled away.
+        const unseen = opened || minimizedRef.current;
         setMinimized(false);
-        // When the hotkey has just brought the overlay up, the card shows whatever it was before.
-        setShowNextPassive((shown) => opened || name === "copy-passive-search" || !shown);
+        setShowNextPassive((shown) => unseen || name === "copy-passive-search" || !shown);
         setCopySignal((count) => (name === "copy-passive-search" ? count + 1 : 0));
       }),
     [],

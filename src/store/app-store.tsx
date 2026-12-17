@@ -60,7 +60,8 @@ interface AppStoreValue {
 }
 
 type Action =
-  | { type: "hydrate"; payload: AppState }
+  /** `normalized`: the payload is already normalized, so it is taken as it is. */
+  | { type: "hydrate"; payload: AppState; normalized?: boolean }
   | { type: "import-build"; build: Build }
   | { type: "select-build"; buildId: string }
   | { type: "delete-build"; buildId: string }
@@ -234,7 +235,7 @@ function updateProgress(
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "hydrate":
-      return normalizeState(action.payload);
+      return action.normalized ? action.payload : normalizeState(action.payload);
     case "import-build": {
       const { build } = action;
       const progress = createInitialProgress(build);
@@ -506,7 +507,9 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       try {
         const payload = normalizeState(JSON.parse(event.newValue) as Partial<AppState>);
         lastSyncedRef.current = JSON.stringify(payload);
-        dispatch({ type: "hydrate", payload });
+        // Taken as it is: normalizing again could serialize differently and make this window
+        // write an older state back, which lost steps when the step hotkey was pressed quickly.
+        dispatch({ type: "hydrate", payload, normalized: true });
       } catch (err) {
         console.error("[Store] Ignored malformed state from another window:", err);
       }
