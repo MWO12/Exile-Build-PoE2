@@ -272,8 +272,14 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     case "replace-build": {
       const { oldBuildId, build } = action;
-      const progress = createInitialProgress(build);
-      const character = state.progressByBuildId[oldBuildId]?.character;
+      const previous = state.progressByBuildId[oldBuildId];
+      // The passives the player has taken in the game stay taken when the build is fetched again.
+      const progress = {
+        ...createInitialProgress(build),
+        ...(previous?.passiveSteps && { passiveSteps: previous.passiveSteps }),
+        ...(previous?.passiveQuestPoints !== undefined && { passiveQuestPoints: previous.passiveQuestPoints }),
+      };
+      const character = previous?.character;
 
       const replaced: AppState = {
         ...state,

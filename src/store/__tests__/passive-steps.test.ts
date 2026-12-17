@@ -238,3 +238,15 @@ describe("PassiveStepControls", () => {
     expect(text).toContain("From the game: Some Passive allocated, step 4.");
   });
 });
+
+describe("step counter on reimport", () => {
+  it("keeps the passives taken and the quest points", async () => {
+    let state = setSteps(await importWarrior(), "main", 7);
+    state = reducer(state, { type: "set-passive-quest-points", buildId: buildId(state), points: 4 });
+    const fresh = await createImportedBuild("code", XML);
+    const replaced = reducer(state, { type: "replace-build", oldBuildId: buildId(state), build: fresh });
+
+    expect(replaced.progressByBuildId[fresh.id].passiveSteps).toEqual({ main: 7 });
+    expect(replaced.progressByBuildId[fresh.id].passiveQuestPoints).toBe(4);
+  });
+});
