@@ -1,6 +1,6 @@
 # Handoff: Exile Build PoE2
 
-State as of 2026-12-15. Written so a fresh Claude Code session (local or cloud) can continue without the original conversation. The repository owner prefers German, informal ("Du"), in chat. Code, comments and commits stay in English, like upstream.
+State as of 2026-12-17. Written so a fresh Claude Code session (local or cloud) can continue without the original conversation. The repository owner prefers German, informal ("Du"), in chat. Code, comments and commits stay in English, like upstream.
 
 ## Goal
 
@@ -20,7 +20,7 @@ Working name: `exile-build-poe2` / "Exile Build PoE2". Do not use "Maxroll" in t
 3. GGG third-party rules: the app only displays. No input automation, no simulated keys or mouse, no reading process memory. Reading `Client.txt` is fine.
 4. Do not commit GGG assets (icons, tree graphics) where avoidable. Extract or fetch at runtime or by script, and gitignore them. (Generated JSON data under `src/data/poe2/` is data, not graphics, and is committed, like upstream's `tree-default.json`.)
 5. Target platform: Windows (tested by the owner locally with PoE2). Linux is nice to have.
-6. Standalone Electron app, no Overwolf in this step.
+6. Standalone Electron app, no Overwolf, permanently (owner's decision of 2026-12-16: the app stays free and open source, without ads or subscriptions). Overwolf's game events are replaced by `Client.txt`, hotkeys and a clipboard the user fills.
 7. Do not reformat upstream code broadly; later upstream merges must stay possible. Put PoE1-specific things behind flags or in separate modules.
 8. No heavy new runtime dependencies without a reason. (`luaparse` is a devDependency for the data scripts only.)
 9. Verify every assumption about the PoB2 XML format against real exports. Do not guess.
@@ -39,6 +39,13 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
+| P8 Next passive point | in progress |
+| P9 Item check via Ctrl+C | open |
+| P10 Search texts for stash and vendors | open |
+| P11 Zone cards (campaign pathing) | open |
+| P12 Release and licences | open |
+
+P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
 Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532.
 
@@ -280,12 +287,24 @@ Decisions:
 - Ids missing in the bundled tree are counted and reported in the passives tab, not dropped silently.
 - All files of a build have to be imported together; importing a later stage alone makes a second build.
 
+### P8 to P12 (added 2026-12-17)
+
+Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; after each: typecheck and tests green, PROGRESS.md in the same commit.
+
+- **P8 Next passive point**: derive the allocation order (`.build`: `Allocation Step #N`; PoB2: BFS from the already allocated part between loadouts, weapon sets apart), a step counter per build in `UserProgress` (manual values win until a new event), and three ways to show the next node: A) an own `<Build> - Next.build` with the next N passives, B) a hint card on `Ctrl+Shift+N` plus a search text copied to the clipboard, C) a pulsing ember-red node in `PassiveTree.tsx` and a mini view in the overlay (respect `prefers-reduced-motion`).
+- **P9 Item check via Ctrl+C**: the user presses Ctrl+C in game; the main process polls `clipboard.readText()` only for PoE2 item texts, `src/services/item-text.ts` parses them, mods are matched against per-slot stat priorities, a popup window shows the result.
+- **P10 Search texts**: generate in-game search strings (stash, vendor) from the priorities, split by the length limit (setting, default 50), copy by click or `Ctrl+Shift+F`.
+- **P11 Zone cards**: own layout data per zone (JSON per act, keyed by the `areaId` from `Generating level N area`), an SVG `ZoneCard` in the overlay on zone change and `Ctrl+Shift+Z`. No Mobalytics or Campaign Codex content without written permission; links only.
+- **P12 Release**: free code signing for open source (e.g. SignPath Foundation), `data/community/` with its own licence and `SOURCES.md`, README, configurable hotkeys that never take Ctrl+F, Ctrl+C or Ctrl+V.
+
 ## Do not
 
 - Call Maxroll APIs or scrape the site.
 - Automate input, or build overlays that show information the game does not show.
 - Commit GGG graphics.
 - Reformat upstream code widely.
+- Send keys or clicks to the game, not even Ctrl+C, Ctrl+F or Ctrl+V; read the screen (OCR, image recognition); store, log or send clipboard contents; build in Overwolf.
+- Use content from Mobalytics, Maxroll or the Campaign Codex without written permission. Linking is fine.
 
 ## Windows test routine (owner)
 

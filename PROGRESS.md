@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Damit sind alle Pakete umgesetzt. Maurice testet noch das Overlay über dem laufenden Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist in Arbeit.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -28,6 +28,11 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
+| P8 | Nächster Passivpunkt | 0 / 10 | in Arbeit |
+| P9 | Item-Check per Strg+C | 0 / 10 | offen |
+| P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
+| P11 | Zonen-Karten (Kampagnen-Pathing) | 0 / 9 | offen |
+| P12 | Release und Lizenzen | 0 / 4 | offen |
 
 ## Aufgaben
 
@@ -122,6 +127,71 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Tests | erledigt | 22 neue Tests, insgesamt 532 grün. Mit erfundenen Builds, weil die echten Dateien fremde Guide-Texte enthalten |
 | Prüfung in der laufenden App | erledigt | Mit eigenem Profil: alle 12 echten Dateien ergeben 6 Builds, der Infernalist 11 Stufen. Dazu Overlay, kaputte Datei, erneuter Import und PoB-XML |
 
+### P8 Nächster Passivpunkt
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Reihenfolge der Passivpunkte ableiten | offen | .build: Allocation Step. PoB2: neue Knoten zwischen zwei Loadouts per kürzestem Weg (BFS) ordnen, Waffensets getrennt; nicht Eindeutiges sagen statt raten |
+| Klären: protokolliert die Client.txt das Setzen von Passivpunkten? | in Arbeit | Offener Punkt 8, Auswertung von Maurices Log |
+| Schrittzähler pro Build | offen | Weiter und zurück per Klick und Hotkey; Vorschlag aus dem Level überschreibt Handeingaben nicht stillschweigend |
+| Weg A: Next-Datei für den Build Planner | offen | Nur die nächsten N Passives (Standard 1, höchstens 5), ohne level_interval; eigene Datei ohne Rückfrage überschreiben, fremde nie |
+| Klären: Farb-Markup in additional_text | in Arbeit | Offener Punkt 10 |
+| Weg B: Hinweiskarte und Suchbegriff kopieren | offen | Hotkey Ctrl+Shift+N; Suchtext möglichst eindeutig, sonst sagen, wie viele Knoten er trifft |
+| Weg C: nächsten Knoten im Baum markieren | offen | Ember-Rot pulsierend, folgende Knoten und neue des Loadouts dezent; abschaltbar, prefers-reduced-motion; Mini-Ausschnitt im Overlay |
+| Tests | offen | Reihenfolge für alle fünf Fixtures und die .build-Testbuilds; Schrittzähler: weiter, zurück, Level-up, Neustart, Loadout-Wechsel |
+| Prüfung in der laufenden App | offen | App und Overlay, mit und ohne reduzierte Bewegung |
+| Prüfung im Spiel | offen | Maurice: lädt das Spiel die Next-Datei, auch geändert im laufenden Spiel? (Offener Punkt 9) |
+
+### P9 Item-Check per Strg+C
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Zwischenablage beobachten | offen | Main-Prozess, alle 250 ms, nur Item-Texte, abschaltbar; nichts speichern oder loggen. Die App drückt nie selbst Strg+C |
+| Echte Strg+C-Texte als Fixtures | offen | Offener Punkt 11, liefert Maurice (ohne Charakter- und Account-Namen) |
+| Lizenz des Parsers von Exiled Exchange 2 prüfen | offen | Offener Punkt 12, nur falls Code übernommen wird |
+| Parser item-text.ts | offen | Klasse, Seltenheit, Basistyp, Itemlevel, Anforderungen, Implicits, Runes, Explicits, Markierungen |
+| Stat-Prioritäten pro Slot und Stufe | offen | Pflicht, Wunsch, egal, Mindestwert; Vorschläge aus dem PoB2-Item; Notizen aus .build |
+| Mod-Abgleich | offen | Zahlen als Platzhalter, hybride Mods, nur englischer Client (andere Sprachen erkennen) |
+| Popup-Fenster | offen | Grün blinkend, gelb, rot; Kopf mit Passt-Wert und Anforderungen; Position einstellbar, Blinken abschaltbar |
+| Tests | offen | Parser mit echten Texten, Abgleich: Pflicht, Wunsch, fehlend, Mindestwert, hybrid |
+| Prüfung in der laufenden App | offen | Item-Text ergibt Popup, anderer Text nichts |
+| Prüfung im Spiel | offen | Maurice: Strg+C auf echte Items |
+
+### P10 Suchbegriffe für Stash und Händler
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Längengrenze und Syntax der Spielsuche klären | in Arbeit | Offener Punkt 13; Grenze als Einstellung, Standard 50 |
+| Generator für Suchtexte | offen | Aus Prioritäten, Basistypen, Leveling-Mustern; zu lange Suchen aufteilen und nummerieren |
+| Liste im Gear-Tab und im Overlay | offen | Kopieren-Button und Beschreibung; Hotkey Ctrl+Shift+F kopiert reihum |
+| Eigene Suchtexte speichern | offen | Pro Build und global |
+| Tests | offen | Länge, Aufteilung, Escaping, Determinismus |
+| Prüfung in der laufenden App | offen | Kopieren und Hotkey reihum |
+| Prüfung im Spiel | offen | Maurice: mindestens 5 Suchtexte in Stash und bei Händlern |
+
+### P11 Zonen-Karten (Kampagnen-Pathing)
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Echte areaIds der Akt-1-Zonen aus dem Log | in Arbeit | Offener Punkt 15 |
+| Erlaubnis vom Campaign Codex | offen | Offener Punkt 14, fragt Maurice. Bis dahin nichts davon verwenden |
+| Datenformat und Schema-Test | offen | Eine JSON-Datei pro Akt; Pflichtfelder, gültige Richtungen, areaId eindeutig |
+| ZoneCard mit SVG | offen | Kompass, Mini-Schema pro Variante, Regeln, Erkennungsmerkmale, Verlässlichkeit, Quelle, Build-Bezug |
+| Auslöser | offen | Zonenwechsel (Standard 8 s), Hotkey Ctrl+Shift+Z, keine Karte in Stadt und Hideout |
+| 2–3 Beispielzonen aus Akt 1 | offen | In eigenen Worten, verified.inGame false; keine Inhalte von Mobalytics |
+| Button „Layout-Guide öffnen“ | offen | Öffnet die Seite im externen Browser, nicht eingebettet |
+| Prüfung in der laufenden App | offen | Nachgebautes Log: richtige Karte, unbekannte Zone „noch keine Daten“, Hotkey |
+| Prüfung im Spiel | offen | Maurice: Karte beim Betreten der Beispielzonen |
+
+### P12 Release und Lizenzen
+
+| Aufgabe | Status | Notiz |
+|---|---|---|
+| Kostenloses Code-Signing prüfen | offen | Offener Punkt 16, z. B. SignPath Foundation; sonst README-Abschnitt zu SmartScreen |
+| Ordner data/community mit LICENSE und SOURCES.md | offen | CC BY-NC-SA für Community-Daten, Code bleibt GPL-3.0-only |
+| README | offen | Neue Funktionen, Hotkeys, Datenschutz zur Zwischenablage, nur Anzeige, keine Automation |
+| Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen |
+
 ## Erzeugte Dateien
 
 | Datei | Script | Einträge | KB | Reproduzierbar |
@@ -144,6 +214,15 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Slot der Charms: siehe Punkt 7 |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
 | 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | beantwortet | Ja. Vergleich im Spiel: mit Flask1 erscheint der Charm, mit Trinket1 (so machen es andere Planner) nicht |
+| 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | in Arbeit | Für P8, Auswertung von Maurices Log |
+| 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | offen | Für P8 |
+| 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | in Arbeit | Für P8: GGG-Doku, echte Dateien |
+| 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | offen | Für P9: Rare, Unique, Magic, Gem, Charm, Flask, Jewel, verschiedene Slots |
+| 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
+| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Für P8 und P10 |
+| 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
+| 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | in Arbeit | Für P11 |
+| 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | offen | Für P12 |
 
 ## Verlauf
 
@@ -186,3 +265,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 35 | P6 | Lücken im Weg bei Builds aus 0.4 und 0.5 geklärt: GGG hat Verbindungen geändert, im eigenen Baum hängen die Builds zusammen. Die Ansicht sagt das dazu |
 | 36 | P7 | Maurice möchte Builds von Maxroll in der App sehen. Maxroll bietet nur .build-Dateien an, also lernt die App, sie zu importieren |
 | 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
+| 38 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
