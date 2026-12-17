@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OverlayPanel } from "@/components/OverlayPanel";
+import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
 import { useAppStore } from "@/store/app-store";
 import {
   getBuildProgress,
@@ -23,6 +24,8 @@ export function OverlayWindow() {
   const currentStage = build && progress ? getCurrentStage(build, progress) : undefined;
   const pinnedItems = build && progress ? getPinnedItems(build, progress) : [];
   const [minimized, setMinimized] = useState(false);
+  const [showNextPassive, setShowNextPassive] = useState(false);
+  const [copySignal, setCopySignal] = useState(0);
   const minibarRef = useRef<HTMLDivElement>(null);
   const hasBuild = Boolean(build && progress && currentStage);
   // The minibar only exists with a build: losing it while collapsed must give the
@@ -53,6 +56,19 @@ export function OverlayWindow() {
   useEffect(() => {
     document.body.dataset.view = "overlay";
   }, []);
+
+  // P8: the card of the next passive comes and goes with its hotkey; copying its search text
+  // (done by the main window) brings it up to show what was copied.
+  useEffect(
+    () =>
+      window.desktop?.onShortcut((name) => {
+        if (name !== "next-passive" && name !== "copy-passive-search") return;
+        setMinimized(false);
+        setShowNextPassive((shown) => name === "copy-passive-search" || !shown);
+        setCopySignal((count) => (name === "copy-passive-search" ? count + 1 : 0));
+      }),
+    [],
+  );
 
   // Apply overlay opacity as CSS variable
   useEffect(() => {
@@ -99,6 +115,9 @@ export function OverlayWindow() {
     <div className="overlay-route">
       <OverlayPanel
         activeTab={state.activeTab}
+        aside={
+          showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />
+        }
         build={build}
         currentStage={currentStage}
         onMinimize={() => setMinimized(true)}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Build, BuildStage, BuildTab, UserProgress } from "@/domain/models";
 import { BuildTabContent } from "@/components/BuildTabContent";
 import { LevelStepper, LoadoutSwitch } from "@/components/poe2/BuildControls";
@@ -29,6 +30,8 @@ interface OverlayPanelProps {
   onTogglePin?: (itemId: string) => void;
   onToggleChecklist?: (itemId: string) => void;
   variant?: "preview" | "live";
+  /** Shown above the tabs, such as the card of the next passive (P8). */
+  aside?: ReactNode;
 }
 
 export function OverlayPanel({
@@ -45,6 +48,7 @@ export function OverlayPanel({
   onTogglePin,
   onToggleChecklist,
   variant = "preview",
+  aside,
 }: OverlayPanelProps) {
   const { t } = useI18n();
   const activeTab = resolveBuildTab(build, storedTab);
@@ -79,6 +83,7 @@ export function OverlayPanel({
 
       <div className="overlay-body">
         {build.pob && <LoadoutSwitch onSelect={(specId) => onSetPobTreeSpec?.(specId)} pob={build.pob} />}
+        {aside}
         <nav className="eb-tabs" aria-label={t("tabs.label")}>
           {getBuildTabs(build).map((tab) => (
             <button

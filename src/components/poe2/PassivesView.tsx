@@ -6,6 +6,7 @@ import { type NextPassiveInput, PassiveTree } from "@/components/poe2/PassiveTre
 import { PassiveStepControls } from "@/components/poe2/PassiveStepControls";
 import type { PassivePlan, PlanProgress } from "@/services/passive-plan";
 import { useAppStore } from "@/store/app-store";
+import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
 import { useI18n } from "@/i18n";
 
 export function PassiveList({ title, entries }: { title: string; entries: PassiveEntry[] }) {
@@ -89,6 +90,7 @@ export function PassivesView({ spec, overview, previous, plan, condensed = false
 
   return (
     <section className="eb-section">
+      <NextPassiveCard />
       {condensed && next && next.plan.tracks.length > 0 && (
         <section className="eb-area eb-next-map">
           <h3>{t("tree.markNext")}</h3>

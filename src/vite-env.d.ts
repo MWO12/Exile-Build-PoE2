@@ -88,6 +88,8 @@ declare global {
       findClientLog: () => Promise<ClientLogStatus>;
       onClientLog: (handler: (status: ClientLogStatus) => void) => () => void;
       setLocale: (locale: string) => Promise<void>;
+      /** Puts text on the clipboard; works while the game has the focus. Never reads it. */
+      writeClipboardText: (text: string) => Promise<void>;
       onShortcut: (handler: (name: ShortcutEventName) => void) => () => void;
       updaterCheck: () => Promise<unknown>;
       updaterDownload: () => Promise<unknown>;
