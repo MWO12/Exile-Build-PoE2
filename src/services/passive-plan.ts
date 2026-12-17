@@ -273,8 +273,9 @@ function startNodes(spec: PobTreeSpec): number[] {
 }
 
 /**
- * The loadouts the plan follows: the selected one and those before it of the same class,
- * in the order of the export, which is how authors order their progression.
+ * The loadouts the plan follows: every loadout of the selected one's class, in the order of the
+ * export, which is how authors order their progression. The plan spans the whole build, so the
+ * step counter does not depend on which loadout is shown.
  */
 export function planLoadouts(pob: PobData): PobTreeSpec[] {
   const selected = pob.treeSpecs.find((spec) => spec.id === pob.activeTreeSpecId) ?? pob.treeSpecs.at(-1);
