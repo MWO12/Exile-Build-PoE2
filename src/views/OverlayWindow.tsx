@@ -61,10 +61,11 @@ export function OverlayWindow() {
   // (done by the main window) brings it up to show what was copied.
   useEffect(
     () =>
-      window.desktop?.onShortcut((name) => {
+      window.desktop?.onShortcut((name, opened) => {
         if (name !== "next-passive" && name !== "copy-passive-search") return;
         setMinimized(false);
-        setShowNextPassive((shown) => name === "copy-passive-search" || !shown);
+        // When the hotkey has just brought the overlay up, the card shows whatever it was before.
+        setShowNextPassive((shown) => opened || name === "copy-passive-search" || !shown);
         setCopySignal((count) => (name === "copy-passive-search" ? count + 1 : 0));
       }),
     [],

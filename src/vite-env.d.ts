@@ -90,7 +90,8 @@ declare global {
       setLocale: (locale: string) => Promise<void>;
       /** Puts text on the clipboard; works while the game has the focus. Never reads it. */
       writeClipboardText: (text: string) => Promise<void>;
-      onShortcut: (handler: (name: ShortcutEventName) => void) => () => void;
+      /** `opened`: the shortcut has just shown the hidden overlay. */
+      onShortcut: (handler: (name: ShortcutEventName, opened: boolean) => void) => () => void;
       updaterCheck: () => Promise<unknown>;
       updaterDownload: () => Promise<unknown>;
       updaterInstall: () => Promise<void>;

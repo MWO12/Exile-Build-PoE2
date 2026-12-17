@@ -1043,10 +1043,11 @@ function createOverlayWindow() {
   overlayWindow.on("resize", scheduleOverlaySettle);
 }
 
-function emitShortcut(shortcut: ShortcutName) {
+/** `opened`: the shortcut has just shown the hidden overlay. */
+function emitShortcut(shortcut: ShortcutName, opened = false) {
   for (const target of [mainWindow, overlayWindow]) {
     if (target && !target.isDestroyed()) {
-      target.webContents.send("shortcut", shortcut);
+      target.webContents.send("shortcut", shortcut, opened);
     }
   }
 }
@@ -1158,7 +1159,13 @@ function registerShortcuts(): HotkeyState {
           toggleOverlayVisibility();
           return;
         }
-        emitShortcut(action);
+        // P8: the card of the next passive lives in the overlay, so its hotkeys bring a hidden overlay up.
+        const opened =
+          (action === "next-passive" || action === "copy-passive-search") &&
+          !!overlayWindow &&
+          !overlayWindow.isVisible();
+        if (opened) showOverlayWindow();
+        emitShortcut(action, opened);
       });
     } catch (err) {
       console.warn(`[Hotkeys] Invalid accelerator for ${action} → ${accelerator}:`, err);
