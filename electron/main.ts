@@ -4,7 +4,16 @@ import { execFile } from "node:child_process";
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
-import { buildPlannerDir, parsePlannerFiles, toFileStem, writeFileWhole, writePlannerFiles } from "./build-planner";
+import {
+  buildPlannerDir,
+  parseNextFile,
+  parsePlannerFiles,
+  removeNextFile,
+  toFileStem,
+  writeFileWhole,
+  writeNextFile,
+  writePlannerFiles,
+} from "./build-planner";
 import { ClientLogWatcher, findClientLog } from "./client-log";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
@@ -1303,6 +1312,16 @@ app.whenReady().then(() => {
   ipcMain.handle("buildplanner:export", async (event, target: unknown, files: unknown) => {
     const window = BrowserWindow.fromWebContents(event.sender);
     return window ? exportBuildPlannerFiles(window, target, files) : null;
+  });
+
+  // P8: the "Next" file is rewritten without a dialog, but never over a file that is not ours.
+  ipcMain.handle("buildplanner:write-next", async (_event, content: unknown) => {
+    return writeNextFile(buildPlannerDir(app.getPath("documents")), parseNextFile(content));
+  });
+
+  ipcMain.handle("buildplanner:remove-next", async (_event, name: unknown) => {
+    if (typeof name !== "string" || name.length > 1000) throw new Error("Invalid build name");
+    return removeNextFile(buildPlannerDir(app.getPath("documents")), name);
   });
 
   ipcMain.handle("clientlog:get", async () => clientLog.status());

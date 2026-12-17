@@ -5,6 +5,7 @@ import { remoteErrorMessage } from "@/services/desktop-error";
 import { getActivePobTreeSpec } from "@/services/pob-selectors";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { slotLabel } from "@/components/poe2/GearView";
+import { NextFileSettings } from "@/components/poe2/NextFileSettings";
 import { useI18n } from "@/i18n";
 
 interface Result {
@@ -138,6 +139,8 @@ export function ExportMenu({ build }: { build: Build }) {
             </p>
           )}
         </div>
+        {/* Mounted while the menu is closed too: it keeps the "Next" file up to date. */}
+        <NextFileSettings build={build} />
       </div>
     </>
   );
