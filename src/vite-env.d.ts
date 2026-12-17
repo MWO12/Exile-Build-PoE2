@@ -30,6 +30,19 @@ declare global {
     /** Last level-up first. */
     characters: LogCharacter[];
     area?: { id: string; level: number; name?: string };
+    /** P8: allocations since the app started reading, oldest first. */
+    passiveEvents: LogPassiveEvent[];
+    /** P8: quest reward points per character name. */
+    questPoints: Record<string, { passive: number; weaponSet: number }>;
+  }
+  interface LogPassiveEvent {
+    /** Grows with every event, also across app starts. */
+    seq: number;
+    allocated: boolean;
+    /** The node's `sid` in tree.json. */
+    id: string;
+    name: string;
+    character?: string;
   }
   type HotkeyAction = ShortcutEventName | "toggle-overlay";
   type HotkeyConfig = Record<HotkeyAction, string>;

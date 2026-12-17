@@ -5,6 +5,8 @@ import { useClientLog } from "@/services/client-log";
 import { MainShell } from "@/views/MainShell";
 import { OverlayWindow } from "@/views/OverlayWindow";
 
+const isOverlayWindow = () => window.location.hash.includes("/overlay");
+
 function ShortcutBridge() {
   const { state, actions } = useAppStore();
 
@@ -40,6 +42,13 @@ function ShortcutBridge() {
             actions.setPlayerLevel(selectedBuildId, nextLevel);
           }
           break;
+        // Both windows get every shortcut; the main window alone counts, so a step counts once.
+        case "passive-step-forward":
+        case "passive-step-back":
+          if (selectedBuildId && !isOverlayWindow()) {
+            actions.stepPassive(selectedBuildId, "main", shortcut === "passive-step-forward" ? 1 : -1);
+          }
+          break;
       }
     });
   }, [actions, state.progressByBuildId, state.selectedBuildId]);
@@ -53,16 +62,16 @@ function LevelTracker() {
   const { status } = useClientLog();
 
   useEffect(() => {
-    if (status) actions.syncCharacters(status.characters);
+    if (!status) return;
+    actions.syncCharacters(status.characters);
+    actions.applyPassiveEvents(status.passiveEvents);
   }, [actions, status]);
 
   return null;
 }
 
 function RoutedApp() {
-  const isOverlay = window.location.hash.includes("/overlay");
-
-  return isOverlay ? (
+  return isOverlayWindow() ? (
     <OverlayWindow />
   ) : (
     <>

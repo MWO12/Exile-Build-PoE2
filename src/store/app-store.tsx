@@ -8,7 +8,8 @@ import {
   useRef,
 } from "react";
 import { AppState, Build, BuildSourceType, BuildTab, NextPassiveSettings, UserProgress } from "@/domain/models";
-import { buildPassivePlan, type PlanTrackId, trackLength } from "@/services/passive-plan";
+import { type PlanTrackId, trackLength } from "@/services/passive-plan";
+import { nodeIdForSid, type PassiveLogEvent, passiveEventMove, planOf } from "@/services/passive-progress";
 import type { ChallengeDifficulty } from "@/domain/challenge";
 
 import { getBuildTabs, resolveBuildTab } from "@/services/build-tabs";
@@ -47,6 +48,10 @@ interface AppActions {
   /** P8: set the passive step counter of a track (clamped to the plan). */
   setPassiveSteps: (buildId: string, track: PlanTrackId, steps: number) => void;
   setNextPassiveSettings: (settings: Partial<NextPassiveSettings>) => void;
+  /** P8: move the step counters of the builds linked to the character of each new log event. */
+  applyPassiveEvents: (events: PassiveLogEvent[]) => void;
+  /** P8: passive points from quests for the level suggestion; undefined to take them from the log. */
+  setPassiveQuestPoints: (buildId: string, points: number | undefined) => void;
 }
 
 interface AppStoreValue {
@@ -73,7 +78,9 @@ type Action =
   | { type: "set-overlay-opacity"; opacity: number }
   | { type: "step-passive"; buildId: string; track: PlanTrackId; delta: number }
   | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
-  | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> };
+  | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> }
+  | { type: "apply-passive-events"; events: PassiveLogEvent[] }
+  | { type: "set-passive-quest-points"; buildId: string; points: number | undefined };
 
 export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFile: false, pulse: true };
 
@@ -87,13 +94,34 @@ function setPassiveSteps(state: AppState, buildId: string, track: PlanTrackId, s
   const build = state.builds.find((entry) => entry.id === buildId);
   if (!build?.pob) return state;
 
-  const length = trackLength(buildPassivePlan(build.pob), track);
+  const progress = state.progressByBuildId[buildId];
+  const length = trackLength(planOf(build.pob), track);
+  const current = progress?.passiveSteps?.[track] ?? 0;
+  const next = Math.max(0, Math.min(length, steps(current)));
 
-  return updateProgress(state, buildId, (progress) => {
-    const current = progress.passiveSteps?.[track] ?? 0;
-    const next = Math.max(0, Math.min(length, steps(current)));
-    return next === current ? progress : { ...progress, passiveSteps: { ...progress.passiveSteps, [track]: next } };
-  });
+  if (next === current) return state;
+
+  return updateProgress(state, buildId, (entry) => ({ ...entry, passiveSteps: { ...entry.passiveSteps, [track]: next } }));
+}
+
+/** One passive from the log, for every build linked to its character whose plan has the passive. */
+function applyPassiveEvent(state: AppState, event: PassiveLogEvent): AppState {
+  const nodeId = nodeIdForSid(event.id);
+  if (nodeId === undefined || !event.character) return state;
+
+  return state.builds.reduce((next, { id: buildId, pob }) => {
+    const progress = next.progressByBuildId[buildId];
+    if (!pob || !progress || progress.character?.name !== event.character) return next;
+
+    const move = passiveEventMove(planOf(pob), progress.passiveSteps ?? {}, nodeId, event.allocated);
+    if (!move) return next;
+
+    return updateProgress(next, buildId, (current) => ({
+      ...current,
+      passiveSteps: { ...current.passiveSteps, [move.track]: move.steps },
+      passiveLog: { name: event.name, allocated: event.allocated, ...move },
+    }));
+  }, state);
 }
 
 const defaultState: AppState = {
@@ -123,6 +151,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     activeTab: candidate.activeTab ?? "overview",
     overlayOpacity: candidate.overlayOpacity ?? 85,
     nextPassive: normalizeNextPassive(candidate.nextPassive),
+    passiveLogSeq: candidate.passiveLogSeq,
   };
 }
 
@@ -409,6 +438,22 @@ export function reducer(state: AppState, action: Action): AppState {
       return setPassiveSteps(state, action.buildId, action.track, () => action.steps);
     case "set-next-passive-settings":
       return { ...state, nextPassive: normalizeNextPassive({ ...state.nextPassive, ...action.settings }) };
+    case "apply-passive-events": {
+      // Both windows get the same events, and the main window gets them again after a reload.
+      const fresh = action.events
+        .filter((event) => event.seq > (state.passiveLogSeq ?? 0))
+        .sort((left, right) => left.seq - right.seq);
+
+      if (fresh.length === 0) return state;
+
+      return { ...fresh.reduce(applyPassiveEvent, state), passiveLogSeq: fresh[fresh.length - 1].seq };
+    }
+    case "set-passive-quest-points":
+      return updateProgress(state, action.buildId, (progress) => ({
+        ...progress,
+        passiveQuestPoints:
+          action.points === undefined ? undefined : Math.max(0, Math.min(99, Math.round(action.points) || 0)),
+      }));
     default:
       return state;
   }
@@ -509,6 +554,8 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     stepPassive: (buildId, track, delta) => dispatch({ type: "step-passive", buildId, track, delta }),
     setPassiveSteps: (buildId, track, steps) => dispatch({ type: "set-passive-steps", buildId, track, steps }),
     setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
+    applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
+    setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),
   }), []);
 
   const value = useMemo<AppStoreValue>(() => ({ state, actions }), [state, actions]);

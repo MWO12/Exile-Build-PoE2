@@ -1167,6 +1167,63 @@ body[data-view="main"] {
   line-height: 1.2;
 }
 
+/* Passive points taken along the plan (P8). */
+.eb-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.eb-steps-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.eb-steps-name {
+  min-width: 110px;
+  color: var(--bone-2);
+  font-size: 0.82rem;
+}
+
+.eb-steps-count {
+  min-width: 120px;
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-steps .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+
+.eb-steps-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.eb-steps-suggestion p {
+  margin-right: auto;
+}
+
+.eb-steps-quest {
+  width: 52px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--bone-0);
+  text-align: center;
+}
+
 .eb-passives {
   margin: 0;
   padding: 0;
