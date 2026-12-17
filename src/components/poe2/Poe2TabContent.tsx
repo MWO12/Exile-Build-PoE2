@@ -5,6 +5,7 @@ import { GearView, slotLabel } from "@/components/poe2/GearView";
 import { OverviewView } from "@/components/poe2/OverviewView";
 import { PassivesView } from "@/components/poe2/PassivesView";
 import { SkillsView } from "@/components/poe2/SkillsView";
+import { buildPassivePlan } from "@/services/passive-plan";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { getActivePobItemSet, getActivePobSkillGroups, getActivePobTreeSpec } from "@/services/pob-selectors";
 import { describeGear, describePassives, describeSkills, getPreviousTreeSpec } from "@/services/pob2-view";
@@ -52,6 +53,7 @@ export function Poe2TabContent({
       gear: describeGear(pob, itemSet),
     };
   }, [pob]);
+  const plan = useMemo(() => buildPassivePlan(pob), [pob]);
 
   /** Sets are matched by title and authors mistype them, so say when a set has another name. */
   const deviatingTitle = (title?: string) =>
@@ -60,7 +62,13 @@ export function Poe2TabContent({
   switch (activeTab) {
     case "tree":
       return view.spec && view.passives ? (
-        <PassivesView overview={view.passives} previous={view.previous} spec={view.spec} />
+        <PassivesView
+          condensed={condensed}
+          overview={view.passives}
+          plan={{ pob, plan, progress: progress.passiveSteps }}
+          previous={view.previous}
+          spec={view.spec}
+        />
       ) : (
         <p className="eb-empty">{t("passives.empty")}</p>
       );

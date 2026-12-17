@@ -1,8 +1,10 @@
-import type { PobTreeSpec } from "@/domain/models";
+import type { PobData, PobTreeSpec } from "@/domain/models";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, describeOrder, weaponSetName } from "@/services/pob2-view";
 import { JewelList } from "@/components/poe2/GearView";
-import { PassiveTree } from "@/components/poe2/PassiveTree";
+import { type NextPassiveInput, PassiveTree } from "@/components/poe2/PassiveTree";
+import type { PassivePlan, PlanProgress } from "@/services/passive-plan";
+import { useAppStore } from "@/store/app-store";
 import { useI18n } from "@/i18n";
 
 export function PassiveList({ title, entries }: { title: string; entries: PassiveEntry[] }) {
@@ -59,10 +61,21 @@ interface PassivesViewProps {
   overview: PassiveOverview;
   /** The loadout before this one. */
   previous?: PobTreeSpec;
+  /** The build's passive plan and the player's steps in it (P8), for marking the next passive. */
+  plan?: { pob: PobData; plan: PassivePlan; progress?: PlanProgress };
+  /** Overlay: adds a small map section around the next passive. */
+  condensed?: boolean;
 }
 
-export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
+export function PassivesView({ spec, overview, previous, plan, condensed = false }: PassivesViewProps) {
   const { t } = useI18n();
+  const { state, actions } = useAppStore();
+  const next: NextPassiveInput | undefined = plan && {
+    ...plan,
+    count: state.nextPassive.count,
+    pulse: state.nextPassive.pulse,
+    onPulseChange: (pulse) => actions.setNextPassiveSettings({ pulse }),
+  };
   const { attributes } = overview;
   const facts: Array<[string, string | number]> = [[t("passives.points"), overview.points]];
 
@@ -75,6 +88,13 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
 
   return (
     <section className="eb-section">
+      {condensed && next && next.plan.tracks.length > 0 && (
+        <section className="eb-area eb-next-map">
+          <h3>{t("tree.markNext")}</h3>
+          <PassiveTree compact next={next} previous={previous} spec={spec} />
+        </section>
+      )}
+
       <dl className="eb-facts">
         {facts.map(([label, value]) => (
           <div key={label}>
@@ -105,7 +125,7 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
         </p>
       )}
 
-      <PassiveTree previous={previous} spec={spec} />
+      <PassiveTree next={next} previous={previous} spec={spec} />
 
       <OrderList spec={spec} />
 
