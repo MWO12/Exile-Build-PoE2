@@ -97,6 +97,7 @@ export function PassivesView({ spec, overview, previous, plan, condensed = false
           <PassiveTree compact next={next} previous={previous} spec={spec} />
         </section>
       )}
+      <PassiveStepControls />
 
       <dl className="eb-facts">
         {facts.map(([label, value]) => (
@@ -106,8 +107,6 @@ export function PassivesView({ spec, overview, previous, plan, condensed = false
           </div>
         ))}
       </dl>
-
-      <PassiveStepControls />
 
       {spec.treeVersion && spec.treeVersion !== BUNDLED_TREE_VERSION && (
         <p className="eb-hint">

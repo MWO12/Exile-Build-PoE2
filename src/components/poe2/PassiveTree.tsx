@@ -638,7 +638,7 @@ export function PassiveTree({ spec, previous, next, compact = false }: PassiveTr
         </button>
         {target && (
           <button
-            className="eb-button is-primary"
+            className="eb-button"
             onClick={() => setMoved(focus(target, Math.max(view.scale, FOCUS_SCALE)))}
             type="button"
           >

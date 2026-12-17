@@ -1215,22 +1215,20 @@ body[data-view="main"] {
   background: var(--panel);
 }
 
+/* One row per track; the columns line up and still fit the narrow overlay. */
 .eb-steps-track {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto auto;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 8px;
 }
 
 .eb-steps-name {
-  min-width: 110px;
   color: var(--bone-2);
   font-size: 0.82rem;
 }
 
 .eb-steps-count {
-  min-width: 120px;
-  margin-right: auto;
   font-variant-numeric: tabular-nums;
 }
 
