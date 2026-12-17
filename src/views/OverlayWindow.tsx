@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OverlayPanel } from "@/components/OverlayPanel";
+import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
 import { useAppStore } from "@/store/app-store";
 import {
   getBuildProgress,
   getCurrentStage,
-  getNextObjectives,
   getPinnedItems,
   getSelectedBuild,
 } from "@/store/selectors";
 import { getActivePobTreeSpec } from "@/services/pob-selectors";
+import { formatZone, useClientLog } from "@/services/client-log";
 import { useI18n } from "@/i18n";
 
 /** `.overlay-route` padding around the minibar, kept inside the collapsed window. */
@@ -17,18 +18,25 @@ const MINIBAR_GUTTER_PX = 6;
 export function OverlayWindow() {
   const { state, actions } = useAppStore();
   const { t } = useI18n();
+  const { status: clientLog } = useClientLog();
   const build = getSelectedBuild(state);
   const progress = build ? getBuildProgress(state, build.id) : undefined;
   const currentStage = build && progress ? getCurrentStage(build, progress) : undefined;
-  const nextObjectives = build && progress ? getNextObjectives(build, progress, 3) : [];
   const pinnedItems = build && progress ? getPinnedItems(build, progress) : [];
   const [minimized, setMinimized] = useState(false);
+  const [showNextPassive, setShowNextPassive] = useState(false);
+  const [copySignal, setCopySignal] = useState(0);
   const minibarRef = useRef<HTMLDivElement>(null);
+  // Read by the hotkey listener, which is registered once.
+  const minimizedRef = useRef(minimized);
+  minimizedRef.current = minimized;
   const hasBuild = Boolean(build && progress && currentStage);
   // The minibar only exists with a build: losing it while collapsed must give the
   // empty state a full-size window again.
   const collapsed = minimized && hasBuild;
-  const treeLabel = build ? (getActivePobTreeSpec(build.pob)?.title ?? currentStage?.title) : undefined;
+  // The loadout is only worth a word when there is more than one.
+  const loadoutTitle = build?.pob && build.pob.treeSpecs.length > 1 ? getActivePobTreeSpec(build.pob)?.title : undefined;
+  const treeLabel = [progress && `${t("level.short")} ${progress.playerLevel}`, loadoutTitle].filter(Boolean).join(" · ");
 
   // The window itself follows the minibar: a transparent leftover would still be
   // part of the window and keep catching clicks meant for the game. Measured in a
@@ -51,6 +59,21 @@ export function OverlayWindow() {
   useEffect(() => {
     document.body.dataset.view = "overlay";
   }, []);
+
+  // P8: the card of the next passive comes and goes with its hotkey; copying its search text
+  // (done by the main window) brings it up to show what was copied.
+  useEffect(
+    () =>
+      window.desktop?.onShortcut((name, opened) => {
+        if (name !== "next-passive" && name !== "copy-passive-search") return;
+        // A card the player could not see (hidden or minimized overlay) is shown, not toggled away.
+        const unseen = opened || minimizedRef.current;
+        setMinimized(false);
+        setShowNextPassive((shown) => unseen || name === "copy-passive-search" || !shown);
+        setCopySignal((count) => (name === "copy-passive-search" ? count + 1 : 0));
+      }),
+    [],
+  );
 
   // Apply overlay opacity as CSS variable
   useEffect(() => {
@@ -97,10 +120,11 @@ export function OverlayWindow() {
     <div className="overlay-route">
       <OverlayPanel
         activeTab={state.activeTab}
+        aside={
+          showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />
+        }
         build={build}
         currentStage={currentStage}
-        nextObjectives={nextObjectives}
-        onMarkObjective={() => actions.markNextObjective(build.id)}
         onMinimize={() => setMinimized(true)}
         onSetPobTreeSpec={(specId) => actions.setPobTreeSpec(build.id, specId)}
         onSetPlayerLevel={(level) => actions.setPlayerLevel(build.id, level)}
@@ -110,6 +134,7 @@ export function OverlayWindow() {
         pinnedItems={pinnedItems}
         progress={progress}
         variant="live"
+        zone={formatZone(clientLog?.area)}
       />
     </div>
   );

@@ -1,21 +1,23 @@
 {
-  "name": "exile-build-poe",
-  "productName": "Exile Build PoE",
-  "version": "1.3.0",
+  "name": "exile-build-poe2",
+  "productName": "Exile Build PoE2",
+  "version": "0.1.0",
   "private": true,
-  "author": "IrugaDesu",
-  "description": "Open-source Windows desktop overlay for Path of Exile build progression.",
+  "author": "MWO12",
+  "description": "Open-source Windows desktop overlay for Path of Exile 2 build progression (fork of Exile Build PoE).",
   "license": "GPL-3.0-only",
-  "homepage": "https://github.com/IrugaDesu/Exile-Build-PoE",
-  "bugs": "https://github.com/IrugaDesu/Exile-Build-PoE/issues",
+  "homepage": "https://github.com/MWO12/Exile-Build-PoE2",
+  "bugs": "https://github.com/MWO12/Exile-Build-PoE2/issues",
   "keywords": [
     "path-of-exile",
-    "poe",
     "pob",
     "overlay",
     "build-guide",
     "electron",
-    "desktop"
+    "desktop",
+    "path-of-exile-2",
+    "poe2",
+    "pob2"
   ],
   "engines": {
     "node": ">=18.0.0"
@@ -23,19 +25,22 @@
   "main": "dist-electron/main.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/IrugaDesu/Exile-Build-PoE.git"
+    "url": "https://github.com/MWO12/Exile-Build-PoE2.git"
   },
   "scripts": {
     "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron\" \"npm:dev:app\"",
     "dev:renderer": "vite",
     "dev:electron": "tsc -p tsconfig.electron.json --watch --preserveWatchOutput",
-    "dev:app": "wait-on tcp:5173 file:dist-electron/main.js && electron .",
+    "dev:app": "wait-on tcp:127.0.0.1:5173 file:dist-electron/main.js && electron .",
     "build": "tsc -p tsconfig.electron.json && vite build",
-    "build:icon": "python3 scripts/generate_icon.py",
     "data:tree": "node scripts/convert-ggg-tree.mjs --fetch",
     "data:bases": "node scripts/fetch-pob-bases.mjs",
     "data:gems": "node scripts/fetch-pob-gems.mjs",
     "data:icons": "node scripts/fetch-poe-icons.mjs",
+    "data:gems2": "node scripts/fetch-pob2-gems.mjs",
+    "data:bases2": "node scripts/fetch-pob2-bases.mjs",
+    "data:tree2": "node scripts/convert-pob2-tree.mjs",
+    "data:poe2": "npm run data:gems2 && npm run data:bases2 && npm run data:tree2",
     "mine:poe-assets": "python3 scripts/mine_poe_assets.py",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -58,6 +63,8 @@
     "concurrently": "^10.1.0",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "jsdom": "^31.3.0",
+    "luaparse": "^0.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
@@ -69,8 +76,8 @@
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   },
   "build": {
-    "appId": "com.exilebuildpoe.desktop",
-    "productName": "Exile Build PoE",
+    "appId": "com.exilebuildpoe2.desktop",
+    "productName": "Exile Build PoE2",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -89,14 +96,14 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "IrugaDesu",
-        "repo": "Exile-Build-PoE",
+        "owner": "MWO12",
+        "repo": "Exile-Build-PoE2",
         "releaseType": "draft"
       }
     ],
     "win": {
       "icon": "build/icon.ico",
-      "executableName": "Exile Build PoE",
+      "executableName": "Exile Build PoE2",
       "target": [
         {
           "target": "nsis",
@@ -112,18 +119,24 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Exile Build PoE",
-      "uninstallDisplayName": "Exile Build PoE"
+      "shortcutName": "Exile Build PoE2",
+      "uninstallDisplayName": "Exile Build PoE2"
     },
     "nsisWeb": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Exile Build PoE",
-      "uninstallDisplayName": "Exile Build PoE",
-      "artifactName": "Exile-Build-PoE-Web-Installer.${ext}",
-      "appPackageUrl": "https://github.com/IrugaDesu/Exile-Build-PoE/releases/download/windows-installer-latest"
+      "shortcutName": "Exile Build PoE2",
+      "uninstallDisplayName": "Exile Build PoE2",
+      "artifactName": "Exile-Build-PoE2-Web-Installer.${ext}",
+      "appPackageUrl": "https://github.com/MWO12/Exile-Build-PoE2/releases/download/windows-installer-latest"
     }
-  }
+  },
+  "contributors": [
+    {
+      "name": "IrugaDesu",
+      "url": "https://github.com/IrugaDesu/Exile-Build-PoE"
+    }
+  ]
 }

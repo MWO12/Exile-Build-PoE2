@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ptBR: Record<TranslationKey, string> = {
+const ptBR: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Colar URL ou code",
   "import.pobFile": "PoB file",
@@ -86,7 +86,7 @@ const ptBR: Record<TranslationKey, string> = {
   "update.currentVersion": "Versão atual: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Overlay operacional para Path of Building",
   "header.importPrompt":
     "Importe um PoB e acompanhe a build com uma janela sempre visível e menos ruído.",
@@ -227,7 +227,7 @@ const ptBR: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Escolher bandit: {{name}}",
   "importer.pantheonMajor": "Pantheon major: {{name}}",
   "importer.pantheonMinor": "Pantheon minor: {{name}}",
-  "importer.doLab": "Fazer {{name}}",
+  "importer.doTrial": "Fazer {{name}}",
   "importer.followSetup": "Seguir setup {{name}}",
   "importer.followTree": "Seguir a tree {{name}}",
   "importer.checkImportedTree": "Conferir a tree importada do PoB",
@@ -281,11 +281,11 @@ const ptBR: Record<TranslationKey, string> = {
     "Falha ao baixar o Path of Building ({{status}}). O link pode ter expirado — tente gerar um novo link pobb.in.",
   "electron.networkTimeout": "O download expirou. Verifique sua conexão e tente novamente, ou cole o código do PoB diretamente.",
   "electron.networkError": "Não foi possível conectar ao servidor. Verifique sua conexão, ou cole o código exportado do PoB diretamente.",
-  "electron.trayOpen": "Abrir Exile Build PoE",
+  "electron.trayOpen": "Abrir Exile Build PoE2",
   "electron.trayShowOverlay": "Mostrar overlay",
   "electron.trayQuit": "Sair",
-  "electron.dialogTitle": "Sair do Exile Build PoE",
-  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE?",
+  "electron.dialogTitle": "Sair do Exile Build PoE2",
+  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE2?",
   "electron.dialogDetail":
     "Fechar encerra o app e desativa os atalhos globais. Minimizar oculta a janela na bandeja do sistema e mantem o overlay ativo.",
   "electron.dialogClose": "Fechar app",

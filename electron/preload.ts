@@ -1,11 +1,19 @@
 import { contextBridge, ipcRenderer } from "electron";
+import type { NextFileResult, RemoveNextResult } from "./build-planner";
+import type { ClientLogStatus } from "./client-log";
 
 type ShortcutName =
   | "next-tab"
   | "prev-tab"
   | "mark-objective"
   | "toggle-pin"
-  | "adjust-level";
+  | "adjust-level"
+  /** P8: show or hide the card of the next passive. */
+  | "next-passive"
+  | "passive-step-forward"
+  | "passive-step-back"
+  /** P8: copy a search text for the next passive; the player pastes it into the game. */
+  | "copy-passive-search";
 
 type HotkeyAction = ShortcutName | "toggle-overlay";
 type HotkeyConfig = Record<HotkeyAction, string>;
@@ -25,10 +33,25 @@ contextBridge.exposeInMainWorld("desktop", {
     ipcRenderer.invoke("overlay:set-minimized", size),
   resolvePobSource: (sourceType: ImportSourceType, sourceValue: string) =>
     ipcRenderer.invoke("pob:resolve-source", sourceType, sourceValue),
+  exportBuildPlanner: (target: "planner" | "file", files: Array<{ name: string; content: string }>) =>
+    ipcRenderer.invoke("buildplanner:export", target, files) as Promise<string[] | null>,
+  writeNextPlannerFile: (content: string) =>
+    ipcRenderer.invoke("buildplanner:write-next", content) as Promise<NextFileResult>,
+  removeNextPlannerFile: (buildName: string) =>
+    ipcRenderer.invoke("buildplanner:remove-next", buildName) as Promise<RemoveNextResult>,
+  getClientLog: () => ipcRenderer.invoke("clientlog:get") as Promise<ClientLogStatus>,
+  chooseClientLog: () => ipcRenderer.invoke("clientlog:choose") as Promise<ClientLogStatus>,
+  findClientLog: () => ipcRenderer.invoke("clientlog:find") as Promise<ClientLogStatus>,
+  onClientLog: (handler: (status: ClientLogStatus) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: ClientLogStatus) => handler(status);
+    ipcRenderer.on("clientlog:changed", listener);
+    return () => { ipcRenderer.removeListener("clientlog:changed", listener); };
+  },
   setLocale: (locale: string) => ipcRenderer.invoke("app:set-locale", locale),
-  onShortcut: (handler: (name: ShortcutName) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName) => {
-      handler(name);
+  writeClipboardText: (text: string) => ipcRenderer.invoke("clipboard:write-text", text) as Promise<void>,
+  onShortcut: (handler: (name: ShortcutName, opened: boolean) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName, opened?: boolean) => {
+      handler(name, opened === true);
     };
 
     ipcRenderer.on("shortcut", listener);

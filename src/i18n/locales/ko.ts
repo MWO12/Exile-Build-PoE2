@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ko: Record<TranslationKey, string> = {
+const ko: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URL 또는 코드 붙여넣기",
   "import.pobFile": "PoB 파일",
@@ -84,7 +84,7 @@ const ko: Record<TranslationKey, string> = {
   "update.currentVersion": "현재 버전: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building 운영 오버레이",
   "header.importPrompt":
     "PoB를 가져와서 항상 표시되는 창으로 빌드를 따라가세요. 더 깔끔하게.",
@@ -225,7 +225,7 @@ const ko: Record<TranslationKey, string> = {
   "importer.chooseBandit": "밴딧 선택: {{name}}",
   "importer.pantheonMajor": "판테온 메이저: {{name}}",
   "importer.pantheonMinor": "판테온 마이너: {{name}}",
-  "importer.doLab": "{{name}} 래비린스 완료",
+  "importer.doTrial": "{{name}} 래비린스 완료",
   "importer.followSetup": "{{name}} 세팅 따라가기",
   "importer.followTree": "{{name}} 트리 따라가기",
   "importer.checkImportedTree": "가져온 PoB 트리 확인",
@@ -275,12 +275,12 @@ const ko: Record<TranslationKey, string> = {
     "Path of Building 다운로드에 실패했어요 ({{status}}).",
   "electron.networkTimeout": "다운로드 시간이 초과되었습니다. 인터넷 연결을 확인하고 다시 시도하거나, PoB 코드를 직접 붙여넣으세요.",
   "electron.networkError": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하거나, 내보낸 PoB 코드를 직접 붙여넣으세요.",
-  "electron.trayOpen": "Exile Build PoE 열기",
+  "electron.trayOpen": "Exile Build PoE2 열기",
   "electron.trayShowOverlay": "오버레이 표시",
   "electron.trayQuit": "종료",
-  "electron.dialogTitle": "Exile Build PoE 종료",
+  "electron.dialogTitle": "Exile Build PoE2 종료",
   "electron.dialogMessage":
-    "Exile Build PoE를 어떻게 할까요?",
+    "Exile Build PoE2를 어떻게 할까요?",
   "electron.dialogDetail":
     "닫기는 앱을 종료하고 글로벌 단축키를 비활성화해요. 최소화는 시스템 트레이로 숨기고 오버레이를 활성 상태로 유지해요.",
   "electron.dialogClose": "앱 닫기",

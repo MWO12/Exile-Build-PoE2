@@ -5,6 +5,111 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- New interface for PoE2 builds in the desktop window and the overlay. The overview shows what
+  the character should have at this point; skills list their supports by name; gear is grouped by
+  weapon set, armour and jewellery, with runes; passives are a list of keystones, ascendancy
+  passives and notables that marks what is new since the previous loadout. Builds with several
+  loadouts get a track to switch between them.
+- Link, code and file import share one field, which also takes dropped `.xml` and `.build` files. Deleting a
+  build asks for confirmation.
+- Challenge Mode still runs on PoE1 data and is hidden. Build with `VITE_CHALLENGE_MODE=true` to
+  show it.
+- The app no longer looks for `Content.ggpk` or extracts PoE1 graphics from it
+  (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`).
+- The Trials tab is hidden for PoE2 builds; trials appear in the checklist.
+- Forked from Exile Build PoE 1.3.0 (upstream: IrugaDesu/Exile-Build-PoE, GPL-3.0-only)
+  to build a Path of Exile 2 version. Package name, product name, appId, updater and
+  CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
+- The importer reads Path of Building 2 exports: classes and ascendancies of PoE2, supports
+  inside the skill gem, weapon-set passives, attribute choices, rune sockets and runes, rune /
+  desecrated / fractured mods, several selected variants, and the active tree, item set and
+  skill set. PoE1 exports are rejected with a message.
+- Ascendancy notes become `trial` checklist entries; the Labs tab is called Trials.
+- Builds without named loadouts no longer show "Default" in objectives and stage names.
+- Tab names are translated (English and German; other languages fall back to English).
+- New app icon.
+- README, CONTRIBUTING and SECURITY describe the PoE2 fork (supported versions 0.1.x), and the
+  release workflow titles its releases "Exile Build PoE2 v<version>".
+- Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
+
+### Fixed
+
+- Removing the game's markup from `.build` texts now repeats until nothing changes, also for
+  tags that were cut off. Removing one open tag could leave another one behind. CodeQL reported
+  this as "incomplete multi-character sanitization"; the text is only ever shown as plain text.
+- Passives that Abyssal Lich has in place of Lich are listed with their own names and stats.
+- The checklist follows the selected loadout: switching it updates the tree, main skill and gear
+  entries at once, and each loadout keeps its own ticks.
+- The copy button in the build list shows its check mark again.
+- Import errors show only the message, without Electron's "Error invoking remote method" prefix.
+- `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
+  It could end up on `::1` only, which left the app window empty.
+
+### Added
+
+- Next passive point: the app orders the passives of a build (the author's steps from `.build`
+  files, otherwise the shortest way to the next notable), counts the points taken per tree, weapon
+  set and ascendancy, and follows the allocations in `Client.txt`. The next passive pulses on the
+  map and in the overlay (still with reduced motion), a card names it with a search text to paste
+  into the game's passive tree search (`Ctrl+Shift+N` shows the card, `Ctrl+Shift+K` copies the
+  text, `Ctrl+Shift+.` and `Ctrl+Shift+,` move the counter), and an optional `<Build> - Next.build`
+  file shows the next passives in the in-game Build Planner. The app only writes to the
+  clipboard and never sends keys to the game.
+- Import of `.build` files, the format of the in-game Build Planner, which sites such as Maxroll
+  offer for download. Several files can be picked or dropped at once; the files of one build
+  become one entry, with a loadout for each level at which passives, skills or gear change.
+- Order of the passives for imported `.build` files: a list below the tree, step numbers on the
+  tree when zoomed in, and the step in the tooltip.
+- Interactive passive tree for PoE2 builds, in the desktop window and the overlay: zoom, move,
+  hover for names and stats. It shows the passives of the selected loadout, what attribute
+  passives are set to, socketed jewels, and the passives of each weapon set in their own colour
+  and line style. Nodes are plain shapes, no game graphics. The list of keystones and notables
+  stays below the tree.
+- Level from the game: link a build to a character, and its level-ups in the game's `Client.txt`
+  set the level of the build and switch to the loadout meant for it. The overlay shows the current
+  zone. The log is found in any Steam library, or chosen by hand, and is only read.
+- Export to the in-game Build Planner: writes the selected loadout, or all of them, as `.build`
+  files into the game's folder, or saves one as a file. Existing files are only replaced after
+  asking, and anything the planner cannot show is listed. Files are named "Build · Loadout", and
+  attribute passives carry the game's names (Strength, Dexterity, Intelligence) in every app
+  language, so that importing the files again gives back the build with all of its loadouts.
+- Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next
+  to pobb.in and Pastebin. Maxroll links are refused with a hint to paste the code instead.
+- Five real PoB2 exports as test fixtures, and `jsdom` as a dev dependency for the importer tests.
+- PoE2 data pipeline, reading Path of Building 2 at the pinned commit `3d6df1a`
+  (`scripts/lib/pob2.mjs`). `npm run data:poe2` runs all three steps and writes to
+  `src/data/poe2/`; the PoE1 `data:*` scripts and files are untouched.
+  - `data:gems2` (`fetch-pob2-gems.mjs`): 314 active skill gems and 628 support gems
+    with attribute, skill types, support requirements/exclusions, Spirit reservation,
+    lineage and meta flags, and the names for the 1243 gem ids used in `.build` files.
+  - `data:bases2` (`fetch-pob2-bases.mjs`): 1594 base items keyed by game metadata path,
+    including the PoE2-only types (crossbow, spear, flail, focus, talisman, trap tool,
+    quiver, charm).
+  - `data:tree2` (`convert-pob2-tree.mjs`): the 1_0 passive tree (5422 nodes) and
+    `classes-poe2.json` (10 classes, 27 ascendancies, start nodes). Format documented in
+    the script header.
+- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from that data, same
+  exports as the PoE1 module.
+- Tests for the Lua evaluator and for spot checks on the generated data.
+- `luaparse` as a dev dependency (MIT, scripts only; nothing is executed from the Lua files).
+
+### Notes
+
+- poe.ninja serves PoE2 icon URLs only for tradable stackables (currency, uncut gems,
+  lineage supports, runes, soul cores, essences). Cut skill and support gems, uniques
+  and base types return nothing, so no icon script was added yet.
+- The game data mixes letter case in item metadata paths (`Metadata/items/...`); any
+  comparison with GGG ids has to ignore case.
+
+### Baseline (before any PoE2 change)
+
+- `npm run typecheck`: passes.
+- `npm test`: 15 test files, 343 tests, all passing.
+
 ## [1.3.0] - 2026-12-09
 
 ### Fixed

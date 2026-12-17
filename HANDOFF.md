@@ -1,0 +1,359 @@
+# Handoff: Exile Build PoE2
+
+State as of 2026-12-17. Written so a fresh Claude Code session (local or cloud) can continue without the original conversation. The repository owner prefers German, informal ("Du"), in chat. Code, comments and commits stay in English, like upstream.
+
+## Goal
+
+Turn this fork of [Exile Build PoE](https://github.com/ElyelxD/Exile-Build-PoE) (PoE1 overlay, GPL-3.0-only; `package.json` of upstream names `IrugaDesu/Exile-Build-PoE`) into a Path of Exile 2 tool. The app should:
+
+1. Import a build from Path of Building 2 (PoB code, pobb.in / poe2.ninja link, `.xml` file).
+2. Show it in the desktop window and in the always-on-top overlay (overview, gems, gear, notes, level checklist).
+3. Optionally export it as a `.build` file for the in-game Build Planner.
+4. Later: read level and zone from `Client.txt`.
+
+Working name: `exile-build-poe2` / "Exile Build PoE2". Do not use "Maxroll" in the name or logo.
+
+## Binding constraints
+
+1. Stay GPL-3.0-only. Keep `LICENSE` and copyright notices, credit upstream in README, document changes in CHANGELOG.
+2. No Maxroll scraping: no internal Maxroll endpoints, no copied guide text. Builds come only from a PoB code, a public PoB hosting link, or a file the user supplies.
+3. GGG third-party rules: the app only displays. No input automation, no simulated keys or mouse, no reading process memory. Reading `Client.txt` is fine.
+4. Do not commit GGG assets (icons, tree graphics) where avoidable. Extract or fetch at runtime or by script, and gitignore them. (Generated JSON data under `src/data/poe2/` is data, not graphics, and is committed, like upstream's `tree-default.json`.)
+5. Target platform: Windows (tested by the owner locally with PoE2). Linux is nice to have.
+6. Standalone Electron app, no Overwolf, permanently (owner's decision of 2026-12-16: the app stays free and open source, without ads or subscriptions). Overwolf's game events are replaced by `Client.txt`, hotkeys and a clipboard the user fills.
+7. Do not reformat upstream code broadly; later upstream merges must stay possible. Put PoE1-specific things behind flags or in separate modules.
+8. No heavy new runtime dependencies without a reason. (`luaparse` is a devDependency for the data scripts only.)
+9. Verify every assumption about the PoB2 XML format against real exports. Do not guess.
+
+After each work package: `npm run typecheck` and `npm test` green, then commit.
+
+## Status
+
+| Package | State |
+|---|---|
+| P0 Setup (fork metadata, README, CHANGELOG, CI names) | done, commit `3dd8a02` |
+| P1 Data pipeline PoE2 | done, commit `1f6f761` |
+| P2 Importer PoB2 | done, accepted |
+| P3 UI minimum | done, accepted; the owner still tests the overlay over the running game |
+| P4 `.build` export | done; checked in the running app and in the game |
+| P5 `Client.txt` tracking | done; checked in the running app and in the game |
+| P6 Passive tree canvas | done; checked in the running app |
+| P7 Import `.build` | done; checked in the running app |
+| P8 Next passive point | built, 657 tests green; checked in the running app; in-game test open |
+| P9 Item check via Ctrl+C | open |
+| P10 Search texts for stash and vendors | open |
+| P11 Zone cards (campaign pathing) | open |
+| P12 Release and licences | open |
+
+P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
+
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16.
+
+## What exists (P1)
+
+Source of all PoE2 data: Path of Building Community PoE2, repo `PathOfBuildingCommunity/PathOfBuilding-PoE2`, **pinned commit `3d6df1a`** (master of 2026-12-14), constant in `scripts/lib/pob2.mjs`. Bump the constant and re-run to update; read the diff of `src/data/poe2/` first.
+
+| npm script | Script | Output |
+|---|---|---|
+| `data:gems2` | `scripts/fetch-pob2-gems.mjs` | `src/data/poe2/gems.json` (314 active, 628 supports, 1243 names by game id) |
+| `data:bases2` | `scripts/fetch-pob2-bases.mjs` | `src/data/poe2/base-items.json` (1594 bases) |
+| `data:tree2` | `scripts/convert-pob2-tree.mjs [treeVersion]` | `src/data/poe2/tree.json` (5422 nodes), `src/data/poe2/classes-poe2.json` (10 classes, 27 ascendancies) |
+| `data:poe2` | all three | |
+
+The PoE1 scripts (`data:tree`, `data:bases`, `data:gems`, `data:icons`, `mine:poe-assets`) and their files are untouched; Challenge Mode still depends on them. Output is deterministic (verified by hashing two runs). Set `POB2_LOCAL_DIR` to a directory mirroring PoB2's `src/` to run offline.
+
+Other additions:
+- `scripts/lib/pob2.mjs`: data-only Lua evaluator on `luaparse` (nothing is executed; function calls evaluate to `undefined`), pinned-commit fetch, shared validators.
+- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from `classes-poe2.json`, same export names as `poe-classes.ts`, plus `resolveSpecClass()`, which the importer uses.
+- Tests: `src/services/__tests__/pob2-lua.test.ts` (evaluator), `src/services/__tests__/poe2-data.test.ts` (spot checks, values pinned to commit `3d6df1a`).
+
+### Data format notes
+
+- `gems.json`: `actives[name] = { id, attr: str|dex|int|none, types[], spirit?, meta? }`; `supports[name] = { id, attr, requires[], excludes[], family?, lineage?, spirit? }`. `id` is PoB's skill id (e.g. `HeraldOfIcePlayer`). Meta gems are active skills with the `Meta` skill type and carry `meta: true`; the Build Planner rejects them. `spirit` is the highest Spirit reservation over all gem levels.
+- `base-items.json`: `bases[] = { id (game metadata path), name, type, subType?, level, str?, dex?, int?, sockets?, armour?, weapon? }`. Hidden bases are skipped; free text (implicits) is not carried.
+- `tree.json`: format is documented in the header of `scripts/convert-pob2-tree.mjs`. Short keys per node: `n` name, `sid` stringId, `g/o/oi` group/orbit/index, `c` connections, `co` how each connection is drawn (arc radius or straight), `s` stats, `k` kind, `a` ascendancy, plus `sw`, `v`, `op`, `mc`, `vr`, `free`, `unlock`. Not carried on purpose: icons, overlays and sprite coordinates (they only serve GGG's graphics) and flavour text.
+
+## Decisions and deviations from the original brief
+
+- New `*2` scripts and a separate `src/data/poe2/` instead of editing the PoE1 scripts, to keep upstream merges possible and Challenge Mode working.
+- `poe-classes.ts` was **not** converted: Challenge Mode and the PoE1 importer use it, with tests. The importer uses `poe2-classes.ts` since P2; Challenge Mode goes behind a feature flag in P3.
+- Cloud sessions are told to develop on branch `claude/beautiful-feynman-hn9msj`; locally it was called `poe2`. Use whatever branch the current environment prescribes.
+- `.github/FUNDING.yml` (upstream sponsor config) was removed; README links upstream.
+- Progress tracking: `PROGRESS.md` (German) is the source of truth; update it in the same commit that finishes a task or package. A private dashboard artifact on claude.ai (https://claude.ai/artifact/42PEjjncxysLQ8gsjDQZ4u, slug `187cdd1a-da29-480d-9daa-b576d74cf2fa`, type "Data", five CSV datasets: tasks, metrics, outputs, questions, log) shows the same data. It is not part of the repo and can only be updated by a session that has the artifact tools. If it is missing or you cannot reach it, rebuild it from `PROGRESS.md` or skip it.
+
+## Gotchas found so far
+
+- Lua tables keyed `[1]..[n]` become **0-based JS arrays** in the evaluator. Tables looked up by id (the tree's `groups`, keyed 1..2046 and referenced by `node.group`) must be re-keyed as `index + 1`. `convert-pob2-tree.mjs` does this and cross-checks every group's node list. Orbit tables (`orbitRadii`, `skillsPerOrbit`) are indexed by orbit number, 0-based, which fits.
+- `luaparse` leaves `StringLiteral.value` null; strings are decoded by `unquote()` in `scripts/lib/pob2.mjs` (tree stat lines contain `\n`).
+- Game metadata paths mix letter case (`Metadata/items/Weapons/...` for the Demigods bases). Any comparison with GGG ids must ignore case.
+- Tree: a start-region node can be shared by two classes (e.g. Duelist and Mercenary) and then carries per-class variants with different ids in `v` (e.g. node 97: Duelist 15734, Mercenary 13874). Switchable ascendancy nodes (Lich / Abyssal Lich) carry `sw`. Attribute nodes (+5 Str/Dex/Int) share one option list in `attributeOptions`. Master at Arms has multiple-choice nodes (`mc`, `op`).
+- poe.ninja (open item 6, answered): `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<name>&type=<Type>` returns icon URLs (`assets.poe.ninja`) only for tradable stackables: Currency, UncutGems, LineageSupportGems, Runes, SoulCores, Essences, and similar. Cut skill/support gems, uniques and base types return empty results. The league must be a current one from `https://poe.ninja/poe2/api/data/index-state` (the PoE1 `/api/data/...` paths return 404). `poe.ninja/poe2/builds` sits behind a Cloudflare challenge; do not try to bypass it.
+- The Build Planner needs GGG internal ids; see "Ids for `.build` files".
+- `gems.json` only holds gems a player can socket. Skills granted by items, ascendancies and default attacks, and some hidden or retired supports, appear in real exports but not there (97 ids in 95 builds). The importer keeps them, without colour.
+- `tree.json` is tree 1_0. About 3 % of the nodes in 0_5 and 4 % in 0_4 exports no longer exist there; never assume a node id resolves.
+- Connections change between tree versions too. On tree 1_0 the path of a 0_4 or 0_5 build falls into several parts, although it is unbroken on its own tree (checked for all loadouts of the fixtures). This is not a drawing bug; the view says so.
+- `npm run dev` uses a fixed port (5173). Two checkouts cannot run it at the same time; the second one stops with "Port 5173 is already in use".
+- Electron allows one running copy per user data folder. For a second instance next to a running one, start only the renderer (`npx vite --port 5174`) or pass `--user-data-dir=<folder>` to the built app.
+- In a plain browser the importer accepts raw XML only; codes and links need the desktop app.
+- pobb.in answers HTTP 429 after roughly 40 downloads in a row.
+- In Windows sessions, clone with `git -c core.longpaths=true`; some paths are too long otherwise.
+
+## PoB2 XML format (verified)
+
+Checked against 95 public exports (trees 0_4, 0_5, 1_0) and PoB2's own Lua source. Answers to the assumptions this file used to list:
+
+1. **`classId` equals the class id: only from tree 0_5 on.** In 0_4 the numbering differs (Monk 8, Ranger 0, Sorceress 6). `classInternalId` is stable and equals the ids in `classes-poe2.json`. Exports without it (0_1 to 0_3) need the table in `poe2-classes.ts`, copied from PoB2's `PassiveSpec.lua`; no sample that old was available.
+2. **`ascendClassId` is the 1-based index: confirmed**, but `ascendancyInternalId` (`Witch3`, `Monk1`, empty for none) is the safer field. Abyssal Lich did not occur in any sample.
+3. **Tree `stringId` equals the GGG passive id: confirmed**, see below.
+4. **Base keys equal the BaseItemTypes id: confirmed for gems.** `.build` files carry no base items, so it does not matter for them.
+5. **`gemId` is the game id, `skillId` is the `id` in `gems.json`: confirmed.** Compare `gemId` without regard to case (`Metadata/items/...` occurs).
+6. **Weapon sets and attribute choices: settled.** `<Spec>` has children `<WeaponSet1 nodes="..."/>`, `<WeaponSet2/>` (a third is possible); those nodes are also in `Spec@nodes`. Attribute choices are `<Overrides><AttributeOverride strNodes dexNodes intNodes/>`, multiple-choice nodes `<VariantOverride nodeId effectId/>`, node notes `<Notes><Note nodeId>`.
+
+Other facts the importer relies on:
+
+- The root element is `<PathOfBuilding2>`. `<PathOfBuilding>` is PoE1 and is rejected.
+- `<Spec>` has no id; `Tree@activeSpec` is a 1-based position. `Build@ascendClassName` is `None` before the first ascendancy.
+- `Build@mainSocketGroup` counts the groups of the active skill set without those marked `removed="true"`; `Skill@mainActiveSkill` counts the active skills inside the group.
+- `Gem@nameSpec` is the display name. An active skill and a support can share it (Unleash), so read the kind from the ids. Attributes can be the string `nil`.
+- `Skill@set1..set3` limit a group to weapon sets. Older exports lack `set3` or all three; a missing attribute means no limit. `Skill@source="Item:<id>:<name>"` marks a skill granted by an item.
+- Item text: `Implicits: N` also counts the `{enchant}{rune}` lines. Up to six variants can be selected at once (`Selected Alt Variant Two: 5`).
+- Loadouts are matched by title. Untitled sets are "Default". Authors mistype titles (the Monk fixture has a tree "INTERDULIO" and an item set "INTERLUDIO"), so matching can fail.
+
+## Ids for `.build` files
+
+Research for P4, compared with 12 `.build` files in the owner's `BuildPlanner` folder (all from one third-party planner, not committed):
+
+- **Passives**: all 1331 entries equal a `sid` in `tree.json`. No mapping table is needed.
+- **Per-class variants**: the files use the id of the base node, never a variant. PoB2 exports also save only the base node (95 builds), so variants matter for display only.
+- **Skills and supports**: all 168 ids equal a `gameId` in PoB2's `Data/Gems.lua`, which is the `gemId` in the XML (`PobGem.gemId`). `gems.json` carries them since P7 as `items`, keyed by the last path segment, which is unique. None of the files contains a meta gem.
+- **Ascendancy**: the internal id (`Mercenary2`, `Witch1`), as in `classes-poe2.json`.
+- **Weapon sets**: `weapon_set` is 1 or 2 and absent for normal passives.
+- **Levels**: `level_interval` is always a pair such as `[1, 100]`.
+- **Slots**: `BodyArmour1`, `Helm1`, `Gloves1`, `Boots1`, `Belt1`, `Amulet1`, `Ring1`, `Ring2`, `Weapon1`, `Offhand1`, `Weapon2` and `Offhand2` (swap), flasks `Flask1` with `slot_x` 0 and 1. Charms are `Flask1` with `slot_x` 2 to 4, as in PoB2's `Data/InventorySlots.lua`; the files use `Trinket1`, which the game does not show (tested).
+- PoB2 has its own exporter, `Modules/BuildExportPoE2.lua`; use it as the reference for P4.
+
+## Open items
+
+| # | Question | Who | State |
+|---|---|---|---|
+| 1 | Name, repo URL, icon of the fork | owner | answered: repo is `MWO12/Exile-Build-PoE2`, icon in `build/icon.png` (owner artwork without GGG logos) |
+| 2 | 3-5 PoB2 codes (different classes, weapon-set passives, several tree specs / item sets) | owner | answered: five public builds approved, see `src/services/__tests__/fixtures/pob2/README.md` |
+| 3 | Sample lines from PoE2 `Client.txt` (level up, zone change) | owner | answered, see P5 |
+| 4 | Path of a standalone PoE2 install | owner | answered: the owner only has the Steam install, so the standalone path stays unverified |
+| 5 | Origin of GGG ids for `.build` (PoB2 data vs poe2-build-forge mapping vs datamining) | Claude | answered: PoB2 data is enough, see "Ids for `.build` files" |
+| 6 | Does poe.ninja serve PoE2 icons | Claude | answered, see gotchas |
+
+Cloud sessions could not read the owner's PC (`BuildPlanner` folder not offered to cloud sessions). A local session can read `Documents\My Games\Path of Exile 2\BuildPlanner\` directly; the owner has put many builds there. Those `.build` files are the best reference for P4 (real GGG ids).
+
+## Next steps
+
+### P2 Importer PoB2 (done)
+
+Files: `src/services/importer.ts`, `src/services/pob2-lookup.ts`, `src/services/pob-display.ts`, `src/domain/poe2-classes.ts`, `electron/pob-source.ts` (link resolver and code decoder, moved out of `main.ts`). Tests: `importer-pob2.test.ts` (needs the `jsdom` devDependency), `electron/__tests__/pob-source.test.ts`.
+
+- PoE1-only model fields stay as optional and are commented as such, because Challenge Mode and the UI still read them. The importer no longer sets them.
+- Checklist type `trial` is new; `lab` remains for Challenge Mode.
+- Links: pobb.in, poe.ninja and poe2.ninja PoB links, pob.codes, poe2db.tw, pastebin, rentry. Addresses come from PoB2's `BuildSiteTools.lua`; only pobb.in and pob.codes were tried against the live site. Maxroll links are refused with a hint to paste the code.
+- `TREE_VERSION_TO_LEAGUE` holds patch names, because one tree version can span several leagues.
+
+### P3 UI minimum (done)
+
+PoE2 views live beside the upstream ones, so upstream merges stay possible: `MainShell` and `OverlayPanel` pick `Poe2TabContent` or upstream's `BuildTabContent` through `isPoe2Build()`.
+
+| File | Purpose |
+|---|---|
+| `src/services/pob2-view.ts` | what the views show, without React: skills, gear areas, passives and the difference to the previous loadout. Tests: `pob2-view.test.ts` |
+| `src/services/build-tabs.ts` | which tabs a build has |
+| `src/components/poe2/` | views, level stepper, loadout track and switch, import form |
+| `src/styles/poe2.css` | colour and font tokens, all `eb-*` classes; loaded after upstream's `styles.css`, which is unchanged |
+| `src/config/features.ts` | `CHALLENGE_MODE_ENABLED`, set with `VITE_CHALLENGE_MODE=true` at build time |
+
+Stages, checklist, summary and character cards are data of the build, generated for the selected loadout. `selectPobTreeSpec()` in `app-store.tsx` regenerates them on every switch. With several loadouts the tree, skill and gear entries have ids with the spec id, so ticks count per loadout.
+
+Design rules:
+- Every view answers one question: what should my character have at this point?
+- Ember red marks the active thing and the main action, nothing else. Rarity and gem attribute colours keep their game meaning.
+- Two system fonts: Bahnschrift for the app's own words, Constantia for names from the game. No font downloads.
+- The overlay uses the same components in one column (`condensed`); layout changes go through container queries, not window width.
+- Skill and support icons are coloured shapes, because icon data is not available (open item 6).
+
+Not done on purpose: `Content.ggpk` extraction is switched off (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`), not removed. Passive names and stats always come from tree 1_0; for older builds the view says so and counts the passives that no longer exist. New strings are only in `en.ts` and `de.ts`.
+
+### P4 Export `.build` (done)
+
+Built: `src/services/build-planner-export.ts` (content), `electron/build-planner.ts` (files, conflicts), IPC `buildplanner:export`, `src/components/poe2/ExportMenu.tsx`.
+
+Checked in the game on 2026-12-15 by the owner, with two files that differed only in the charm slot: `Flask1` with `slot_x` 2 shows the charm, `Trinket1` does not. `slot_x` 3 and 4 are untested, because the character had one charm slot. `Client.txt` logs `[BuildPlanner] Successfully loaded build '<file>'` for both files, so that line does not prove that the content is right.
+
+Decisions:
+- One file per loadout and no `level_interval`. PoB2's developers tried intervals across loadouts and dropped them (PR 2432): entries vanish once the character outlevels them.
+- `weapon_set` 3, `Weapon3` and `Offhand3` follow PoB2's tests; the spec below still says 0-2. Unverified in game.
+- Charm slots 4 to 6 (new in 1.0) are reported as skipped until PoB2 settles their ids (PR 2661).
+- Meta gems are left out and reported, the skills inside them are exported. The game tags more skills `Meta` than the obvious ones (Pounce, Hand of Chayula, Ferocious Roar).
+- To test the running app without touching the owner's data, start Electron with a wrapper script that calls `app.setPath("documents" / "userData")` and then requires `dist-electron/main.js`. While the screen is locked, add `--disable-features=CalculateNativeWinOcclusion`, otherwise Chromium drops simulated clicks.
+- pathofexile.com answers scripts with HTTP 403; do not work around it.
+
+Original plan:
+
+Spec (GGG developer docs, "File Formats", Build Planner, PoE2 only, version 1, experimental):
+- Folder (Windows): `C:\Users\<Name>\Documents\My Games\Path of Exile 2\BuildPlanner\`, extension `.build`, content JSON. The game watches the folder.
+- `Build`: `name` (required), `author?`, `description?`, `ascendancy?`, `passives?` (string or `BuildPassive`)[], `skills?` (string or `BuildSkill`)[], `inventory_slots?` (`BuildInventorySlot`)[].
+- `BuildPassive`: `id` (PassiveSkills id), `level_interval?` (uint or [uint, uint]), `weapon_set?` (0-2), `additional_text?`.
+- `BuildSkill`: `id` (BaseItemTypes id, no meta gems), `level_interval?`, `additional_text?`, `support_skills?` (string or `BuildSupport`)[].
+- `BuildSupport`: `id`, `level_interval?`, `additional_text?`.
+- `BuildInventorySlot`: `inventory_id` (Inventories id), `slot_x?`, `slot_y?`, `level_interval?`, `unique_name?`, `additional_text?`.
+- `additional_text` allows markup (fonts, colour names, `rgb(r, g, b)`).
+
+Work: `src/services/build-planner-export.ts`; ID mapping PoB to GGG (log and skip what cannot be mapped, never guess); level intervals from multiple tree specs / item sets / skill sets; IPC handler `buildplanner:export` writing to `app.getPath("documents")/My Games/Path of Exile 2/BuildPlanner` (create the folder if missing, never overwrite existing files without asking); buttons "send to in-game planner" and "save as file"; schema validation test (Zod or JSON Schema). Reference implementation (MIT): `chesler410/poe2-build-forge` (PoB code to `.build`, PoB tree node ids to GGG passive ids). Check licence compatibility before taking code (MIT into GPL is fine, keep the notice).
+
+### P5 `Client.txt` tracking (done)
+
+Checked in the game on 2026-12-15 by the owner: level and zone arrive correctly.
+
+| File | Purpose |
+|---|---|
+| `electron/client-log.ts` | finds the log, reads what is added, recognises the lines. Free of Electron. Tests: `electron/__tests__/client-log.test.ts` |
+| `electron/main.ts`, `preload.ts` | `clientlog:get`, `clientlog:choose`, `clientlog:find`, event `clientlog:changed`; a chosen path is kept in `client-log.json` (user data) |
+| `src/services/client-log.ts` | hook and zone text |
+| `src/components/poe2/GameLogMenu.tsx` | menu next to the level: pick the character, pick the file |
+| `src/store/app-store.tsx` | `link-character`, `sync-characters`. Tests: `character-link.test.ts` |
+
+Real lines from the owner's Steam install (2026-12-15, character name replaced):
+
+```
+2026/12/15 10:55:30 8426734 3ef23181 [INFO Client 26012] : <CHAR> (Witch) is now level 18
+2026/12/15 11:14:29 9565500 2caa05ff [DEBUG Client 26012] Generating level 32 area "G2_town" with seed 1
+2026/12/15 11:14:29 9565578 775ae813 [INFO Client 26012] [SCENE] Set Source [The Ardura Caravan]
+```
+
+
+Facts from that log (7.7 MB, 2024 to 2026):
+- Level-ups of party members use the same line. "`<CHAR>` has joined the area." is only logged for others (35 times for a party member, never for the owner's characters), so it marks party members. They are listed last, not hidden.
+- The class was always the base class so far, up to level 27. The app shows it as logged and does not match it.
+- The zone name follows in `[SCENE] Set Source [...]`. `(null)`, `(unknown)` and `Act N` (loading, world map) are not zones. Towns have a level in the log that says nothing (`G2_town` is 32), so it is not shown.
+- The install was in a second Steam library, hence `libraryfolders.vdf`.
+- The size in the folder entry can lag like the modification time, so the file is opened and measured through the handle.
+
+Decisions:
+- The character is linked per build (`UserProgress.character`) and picked by the user, never guessed.
+- `character.level` is the last level taken over. Only a different one counts, so a level set by hand survives zone changes and restarts until the next level-up. A loadout chosen by hand stays until the level suggests another one than before.
+- Only the main window applies levels (`LevelTracker` in `App.tsx`); it stays loaded in the tray. The overlay follows through `localStorage`.
+- In the overlay the zone takes the place of the class.
+
+Open: clients in other languages (their level-up line is unknown and will not match); the path of a standalone install. The loadout only follows the level when its title contains "level N" or "lvl N" (`extractLevelHint` in `pob-selectors.ts`, upstream).
+
+### P6 Passive tree canvas (done)
+
+Checked on 2026-12-15 with all five fixtures in the built app (own profile): import, wheel, drag, keyboard, tooltips, overlay.
+
+| File | Purpose |
+|---|---|
+| `src/services/pob2-tree.ts` | positions, arcs, what a loadout allocates, which nodes are visible, hit testing. No drawing. Tests: `pob2-tree.test.ts` |
+| `src/components/poe2/PassiveTree.tsx` | canvas, zoom and pan, legend, tooltip; sits above the lists in `PassivesView.tsx` |
+| `scripts/convert-pob2-tree.mjs` | new fields `co` and `vr`, and `v` for Abyssal Lich |
+
+Decisions:
+- Upstream's `PassiveTreeCanvas.tsx` and `tree-*.ts` are untouched and only serve PoE1. There is no PoE2 decoder or encoder, because PoB2 exports list the node ids, and no sprites.
+- No icons: no allowed source is known (open item 6), so kinds are shapes. Circle = small passive, hexagon = notable, diamond = keystone, square = jewel socket.
+- Weapon sets differ in colour and in line style (`--set-1` to `--set-3` in `poe2.css`). Attribute passives are filled in the attribute colour, with its initial when zoomed in; the rim keeps the weapon set.
+- The rules follow PoB2's `PassiveTree.lua` and `PassiveTreeView.lua`: the sign of a connection's orbit says on which side the centre of the arc lies; passives behind an `unlock` (Oracle) or an option (`vr`, warbands) are hidden until they are available. Unlike PoB2, the lines at a class start are drawn, because there is no artwork to cover the gap.
+- Wheel zooms; fully zoomed out, it scrolls the page on to the lists. The map follows the loadout until the user moves it.
+
+To check the app while the owner plays, replace `BrowserWindow` (hidden, `offscreen: true`) and `globalShortcut` in a wrapper script before requiring `dist-electron/main.js`. Nothing then appears over the game.
+
+Not done: highlighting passives that are new since the previous loadout on the map (the tooltip and the lists mark them), jewel radii, a search.
+
+### P7 Import `.build` (done)
+
+Wanted by the owner, to see Maxroll builds in the app. Maxroll's planner only offers `.build` downloads; the user downloads the files, the app never contacts Maxroll. Checked on 2026-12-15 in the built app (own profile) with the owner's 12 files, which hold 6 builds. They are third-party guide content and not committed; the tests use invented builds and the app's own export.
+
+| File | Purpose |
+|---|---|
+| `src/services/build-planner-import.ts` | groups the files by build and turns them into `PobData`. Tests: `build-planner-import.test.ts` |
+| `src/services/importer.ts` | branches on `isPlannerSource()`; `pob.origin` is `planner` for these builds |
+| `src/components/poe2/ImportForm.tsx` | several files at once, picked or dropped |
+| `src/services/pob2-view.ts` (`describeOrder`), `PassivesView.tsx`, `PassiveTree.tsx` | order of the passives |
+
+What the files look like, beyond "Ids for `.build` files" (seen in Maxroll's files, not documented anywhere):
+- Files of one build share `link`; the stage is the part of `name` after the last ` - `. Names are cut off at 40 characters.
+- Every passive has its step in `additional_text` (`Allocation Step #12`). Weapon sets count separately.
+- The attribute an attribute passive is set to is given only by the colour of the word "Attribute". Other choices name the stat.
+- Passives, skills and gear of one stage can start at different levels, and the intervals of skills differ inside a file. So there is one loadout per level at which anything changes, and each section keeps the previous stage until the new one starts.
+
+Decisions:
+- Loadouts are titled `Level 45 · Campaign`, because tree, skill set and item set are matched by title and the level is read from it. The track strips the level.
+- Files with the same start level, such as the app's own export, are alternatives and become one loadout each.
+- The files name no main skill, gem levels or item mods, so the app shows none. Item texts become notes in the gear tab.
+- Ids missing in the bundled tree are counted and reported in the passives tab, not dropped silently.
+- All files of a build have to be imported together; importing a later stage alone makes a second build.
+
+### P8 to P12 (added 2026-12-17)
+
+Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; after each: typecheck and tests green, PROGRESS.md in the same commit.
+
+- **P8 Next passive point**: derive the allocation order (`.build`: `Allocation Step #N`; PoB2: BFS from the already allocated part between loadouts, weapon sets apart), a step counter per build in `UserProgress` (manual values win until a new event), and three ways to show the next node: A) an own `<Build> - Next.build` with the next N passives, B) a hint card on `Ctrl+Shift+N` plus a search text copied to the clipboard, C) a pulsing ember-red node in `PassiveTree.tsx` and a mini view in the overlay (respect `prefers-reduced-motion`).
+- **P9 Item check via Ctrl+C**: the user presses Ctrl+C in game; the main process polls `clipboard.readText()` only for PoE2 item texts, `src/services/item-text.ts` parses them, mods are matched against per-slot stat priorities, a popup window shows the result.
+- **P10 Search texts**: generate in-game search strings (stash, vendor) from the priorities, split by the length limit (setting, default 50), copy by click or `Ctrl+Shift+F`.
+- **P11 Zone cards**: own layout data per zone (JSON per act, keyed by the `areaId` from `Generating level N area`), an SVG `ZoneCard` in the overlay on zone change and `Ctrl+Shift+Z`. No Mobalytics or Campaign Codex content without written permission; links only.
+- **P12 Release**: free code signing for open source (e.g. SignPath Foundation), `data/community/` with its own licence and `SOURCES.md`, README, configurable hotkeys that never take Ctrl+F, Ctrl+C or Ctrl+V.
+
+### `Client.txt` facts for P8 and P11 (owner's log, 2026-12-17)
+
+- Passive points are logged: `[INFO Client N] Successfully allocated passive skill id: <sid>, name: <Name>` and `... Successfully unallocated passive skill id: ...`. `<sid>` is the node's `sid` in `tree.json` (e.g. `spells18`, `energy_shield_recovery30__`; trailing underscores belong to it). Only the own character, only changes (nothing at login). Attribute passives can log the same id 2-3 times within seconds; de-duplicate. Weapon-set allocations look like normal ones. No ascendancy allocation was in the log.
+- Quest rewards: `: You have received 2 Passive Skill Points.` and `: You have received 2 Weapon Set Passive Skill Points.`
+- Build Planner: `[DEBUG Client N] [BuildPlanner] Successfully loaded build 'file:C:/Users/<USER>/Documents/My Games/Path of Exile 2/BuildPlanner/<name>.build'`. The game watches the folder: adding, renaming or deleting a file reloads every `.build` file, also while the game has no focus. An in-place edit is not yet proven to do the same.
+- Act 1 area ids (level, name): G1_1 (1) The Riverbank, G1_2 (2) Clearfell, G1_3 (3) Mud Burrow, G1_4 (4) The Grelwood, G1_5 (5) The Red Vale, G1_6 (6) The Grim Tangle, G1_7 (7) Cemetery of the Eternals, G1_8 (9) Mausoleum of the Praetor, G1_9 (8-9) Tomb of the Consort, G1_11 (10) Hunting Grounds (no G1_10), G1_12 (11) Freythorn, G1_13_1 (12) Ogham Farmlands, G1_13_2 (13) Ogham Village, G1_14 (14) The Manor Ramparts, G1_15 (15) Ogham Manor; town G1_town Clearfell Encampment. Side areas `Conquerors_*` (ForestCamp, Village_Offense, NobleCemetery, Village_Defence, Prison, Caravan, FaridunGates). Act 2: G2_town The Ardura Caravan, G2_1 Vastiri Outskirts, G2_10_1 Mawdun Quarry, G2_10_2 Mawdun Mine, G2_2 Traitor's Passage, G2_3/G2_3a The Halani Gates, G2_4_1 Keth, G2_4_2 The Lost City, G2_4_3 Buried Shrines.
+
+### P8 Next passive point (built 2026-12-17)
+
+| File | Purpose |
+|---|---|
+| `src/services/passive-plan.ts` | the order of all passives of a build, one track per point pool (`main`, `set1`..`set3`, `asc`); algorithm in the module header. Tests: `passive-plan.test.ts` |
+| `src/services/passive-progress.ts`, `src/store/app-store.tsx` | step counter (`UserProgress.passiveSteps`), log events, level suggestion. Tests: `src/store/__tests__/passive-steps.test.ts` |
+| `electron/client-log.ts` | passive allocation and quest-point lines; `passiveEvents` and `questPoints` in the status |
+| `src/components/poe2/PassiveStepControls.tsx` | counter per track, suggestion, quest points |
+| `src/services/build-planner-export.ts` (`createNextPlannerFile`), `electron/build-planner.ts`, `src/components/poe2/NextFileSettings.tsx` | way A, the `<Build> - Next.build` file; IPC `buildplanner:write-next`, `buildplanner:remove-next` |
+| `src/services/passive-search.ts`, `src/components/poe2/NextPassiveCard.tsx`, `src/services/clipboard.ts` | way B, hint card and search text; IPC `clipboard:write-text` (write only) |
+| `src/services/passive-marks.ts`, `src/components/poe2/PassiveTree.tsx` | way C, marks on the map, pulse, mini map in the overlay |
+
+Decisions:
+- The plan spans every loadout of the class, so the counter does not depend on the loadout shown. PoB2 exports have no order: the plan walks to the nearest notable, keystone or jewel socket on a shortest path; ties are broken by node id and marked `guess` (about 30 % of the steps). Weapon-set tracks may pass through the loadout's main-tree passives. Oracle's `unlock` rule is not modelled.
+- The log moves the counter of the build whose linked character levelled last: allocating step k sets the track to at least k, unallocating to at most k-1. Only events after app start count (`seq` persisted in `AppState.passiveLogSeq`, so both windows apply each event once). The log cannot tell weapon-set points apart; a node in a set track counts there. The level only suggests a step (level - 1 + quest points).
+- Hotkeys: `Ctrl+Shift+N` card (brings up a hidden overlay), `Ctrl+Shift+.` / `Ctrl+Shift+,` step, `Ctrl+Shift+K` copy the search text. Step and copy run in the main window only.
+- Next file: off by default; N 1 to 5; the first passive of each track in `<rgb(240, 87, 58)>{<b>{...}}`. Recognised as ours by `author: "Exile Build PoE2 (Next)"` plus the ` - Next` name; anything else is never overwritten. Written via temp file and rename, only when the content changes. A new file name per step was not built.
+- Search text: quoted runs of words from the stat lines, cut at search-syntax characters, so nothing needs escaping; pairs of lines when one is not unique. Names only when no stat text is unique, because name matching is unverified. Default limit 250.
+
+Checked on 2026-12-17 in the built app (own profile, fake log, offscreen windows): card, copy, counter, suggestion, marks with and without reduced motion, all four hotkeys, log events incl. weapon set, ascendancy and restart, Next file (write, foreign file, delete), overlay. Known: with the card open, the default overlay (450×540) leaves little room for the mini map; holding a step hotkey down (key repeat, 20 ms) lost steps before the hydrate fix, unverified after it.
+
+Open for P8: in-game test by the owner (does the game reload a rewritten Next file and show the markup; do the search texts light up the right passives; are node names searched).
+
+### Markup and in-game search (research 2026-12-17)
+
+- `additional_text` markup: `<tag>{text}`. GGG's docs list font tags `<r> <b> <i> <u> <s> <m> <l>`, named colours (`red orange yellow green blue indigo violet black white grey bronze silver gold unique`) and `<rgb(R, G, B)>`. Real files (12, all from one planner) only use `<b> <i> <s> <m>` and `<rgb(R, G, B)>` with comma and space, nested up to three levels. There is no escape for `{` `}`; PoB2 strips braces from item text. Export only the proven forms.
+- Search boxes (stash, vendor, passive tree): 250 characters since patch 0.5.0 (50 before; guides from May 2026 predate the patch). Case-insensitive; quotes group a phrase, a space between groups is AND, `|` is OR inside a group, `!` at the start negates, a regex subset works (`.`, `\d`, `[a-z]`, `( | )`, `?`, `\(`). Tree search matches stat text; whether it matches node names is unverified (test in game).
+
+## Do not
+
+- Call Maxroll APIs or scrape the site.
+- Automate input, or build overlays that show information the game does not show.
+- Commit GGG graphics.
+- Reformat upstream code widely.
+- Send keys or clicks to the game, not even Ctrl+C, Ctrl+F or Ctrl+V; read the screen (OCR, image recognition); store, log or send clipboard contents; build in Overwolf.
+- Use content from Mobalytics, Maxroll or the Campaign Codex without written permission. Linking is fine.
+
+## Windows test routine (owner)
+
+1. `git pull`, `npm install`, `npm run dev`.
+2. Paste a PoB2 code, check overview, gems, gear.
+3. Overlay via hotkey (default `Ctrl+Shift+O`) over PoE2 in windowed or borderless mode.
+4. `.build` export: in game open the passive tree (`P`), Build Planner icon at the top left, pick the build.
+5. Report bugs with screenshot and PoB code.
+
+## References
+
+- Upstream: https://github.com/ElyelxD/Exile-Build-PoE
+- PoB2: https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+- GGG developer docs (build format): https://www.pathofexile.com/developer/docs/game
+- PoB to `.build` converter (MIT): https://github.com/chesler410/poe2-build-forge
+- poe.ninja `.build` export prototype: https://poe.ninja/posts/poe2-build-planner-prototype
+- Path of Levelling 2 (`Client.txt` tracking): https://kami-guru.github.io/path-of-levelling-2

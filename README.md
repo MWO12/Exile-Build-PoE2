@@ -1,51 +1,59 @@
-# Exile Build PoE
+# Exile Build PoE2
 
-Open-source Windows desktop overlay for Path of Exile build progression, powered by Path of Building imports.
+Open-source Windows desktop overlay for Path of Exile 2 build progression, powered by Path of Building 2 imports.
+
+This is a fork of [Exile Build PoE](https://github.com/IrugaDesu/Exile-Build-PoE) by IrugaDesu (GPL-3.0-only), converted from Path of Exile 1 to Path of Exile 2. It reads PoE2 builds only: PoE1 exports are rejected with a message. If you play Path of Exile 1, use the upstream project. See [CHANGELOG.md](./CHANGELOG.md) for what changed in this fork.
+
+The app only displays information. It does not automate input, simulate keys or mouse, or read process memory.
 
 ## Quick Start
 
-1. **Download** the latest installer from [GitHub Releases](https://github.com/IrugaDesu/Exile-Build-PoE/releases/latest)
-2. **Grab a build** from any of these sources:
-   - [Path of Building](https://pathofbuilding.community/) — Copy → Share → Generate
-   - [pobb.in](https://pobb.in) — Paste the share link directly
-   - [Mobalytics](https://mobalytics.gg/poe) — Copy the PoB code from any build guide
-   - [PoE Ninja](https://poe.ninja/builds) — Copy the PoB code from any character
-   - [Maxroll](https://maxroll.gg/poe) — Copy the PoB code from any guide
-   - [Pastebin](https://pastebin.com) — Paste the pastebin link
-3. **Paste the code or link** into the import field and click Import
-4. **Press `Ctrl+Shift+O`** to toggle the in-game overlay
+1. **Download** the latest installer from [GitHub Releases](https://github.com/MWO12/Exile-Build-PoE2/releases/latest)
+2. **Get a build** in one of these forms:
+   - a Path of Building 2 code (Import/Export Build → Generate, then Copy)
+   - a link to a PoB2 build on pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co
+   - an exported `.xml` file
+   - one or more `.build` files of the in-game Build Planner
+3. **Paste the code or link** into the import field, or drop the file on it, and click Import
+4. **Press `Ctrl+Shift+O`** to toggle the in-game overlay (run PoE2 in windowed or borderless mode)
 
-The overlay shows your next objectives, current level, and gem/gear targets while you play. Any source that gives you a PoB code or link works.
+Maxroll links are not opened by the app. On the guide's page, copy the Path of Building code and paste it here, or download the `.build` files and choose them.
 
-> **Windows SmartScreen:** On first launch, Windows may show a "Windows protected your computer" warning because the installer is not code-signed. Click **"More info"** → **"Run anyway"**. This is normal for free open-source projects — the app is safe and the source code is fully available for inspection.
+> **Windows SmartScreen:** On first launch, Windows may show a "Windows protected your computer" warning because the installer is not code-signed. Click **"More info"** → **"Run anyway"**. This is normal for free open-source projects — the source code is fully available for inspection.
 
 ## What It Does
 
-Exile Build PoE bridges the gap between planning a build in Path of Building and actually playing it. Instead of alt-tabbing to PoB every few minutes, the overlay keeps your roadmap visible while you play.
+Instead of alt-tabbing to Path of Building every few minutes, the overlay keeps the roadmap of your build visible while you play.
 
 - **In-Game Overlay** — Always-on-top overlay with tabs, level tracking, progress checklist, and configurable opacity. Toggle with a hotkey.
-- **Challenge Mode** — Roll a random challenge in Easy, Medium, Hard or Extreme: a class, an ascendancy, a mandated main skill and, as difficulty climbs, a mandated weapon, unique, keystone, banned supports and brutal extra rules. Every rule is a checklist objective in the overlay. Each challenge also comes with a **suggested passive tree** (real pathfinding, inside the level's point budget) and **suggested gear** (real base types you can actually equip). Challenges are identified by a shareable seed (`hard:8F3K22`) — paste a friend's seed to play the exact same challenge.
-- **Full PoB Import** — Paste a pobb.in link, pastebin URL, raw export code, or load a `.xml` file. Extracts passive tree, gems, gear, labs, masteries, jewels, and notes.
-- **Passive Tree Canvas** — Interactive tree with zoom/pan, GGG sprite rendering, cluster jewel expansion, mastery selections, node tooltips, and jewel socket details.
-- **Gear Display** — Item cards with mod tiers (T1/T2/T3), socket colors and links, rarity badges, influence badges, iLvl/quality/corrupted indicators.
-- **Gem Board** — Skill groups with linked supports, levels, quality, gem icons, Vaal/Awakened/quality type badges.
-- **Lab Progression** — Ascendancy path with lab order and choices.
-- **Leveling Progress** — Stage-based checklist with hotkeys to mark objectives and adjust level.
-- **Tree Spec Selector** — Switch between tree specs in Tree, Gems, and Gear tabs with automatic skill/item set matching.
-- **Customizable Hotkeys** — Click-to-record keybindings for all 6 overlay actions.
-- **Overlay Settings** — Hotkeys, language, and opacity configurable directly from the overlay without leaving the game.
-- **Build Management** — Search, filter by league, re-import, copy source, and delete builds.
-- **10 Languages** — English, Portuguese (BR), Spanish, French, German, Russian, Korean, Chinese, Japanese, Thai.
+- **PoB2 Import** — Classes and ascendancies of PoE2, skill gems with their supports, weapon-set passives, attribute choices, rune sockets and runes, and the active tree, item set and skill set of the export.
+- **Loadouts** — A build can have several loadouts (tree specs, item sets, skill sets, or one per level for `.build` files). Switch between them; passives, skills, gear and the checklist follow.
+- **Passive Tree** — Interactive tree with zoom, move and tooltips. It shows the passives of the selected loadout, attribute choices, socketed jewels and the passives of each weapon set in its own colour. Nodes are plain shapes, not game graphics. A list of keystones, ascendancy passives and notables sits below the tree.
+- **Gear and Skills** — Items by weapon set, armour and jewellery with their mods and runes; each skill gem with its supports.
+- **Leveling Checklist** — Stage-based objectives, ascendancy trials, hotkeys to mark objectives and adjust the level.
+- **Level from the game** — Link a build to a character and the app reads your level-ups and the current zone from the game's `Client.txt`. The file is only read, never changed. It is found in your Steam libraries or can be chosen by hand. This works with the English client.
+- **Build Planner export** — Writes the selected loadout, or all of them, as `.build` files into the game's Build Planner folder (`Documents\My Games\Path of Exile 2\BuildPlanner`) or saves one as a file. Existing files are only replaced after asking, and anything the planner cannot show is listed.
+- **Build Management** — Search, re-import, copy the source, and delete builds (after confirmation).
+- **Customizable Hotkeys** — Click-to-record keybindings for all 6 overlay actions, plus language and opacity, from the overlay.
+- **Languages** — English and German are complete for the PoE2 interface. The other languages of upstream (Portuguese (BR), Spanish, French, Russian, Korean, Chinese, Japanese, Thai) are partly translated; missing texts show in English.
 - **Auto-Update** — Checks GitHub Releases for new versions automatically.
+- **Challenge Mode** — Inherited from upstream, still on PoE1 data and hidden in this fork. Build with `VITE_CHALLENGE_MODE=true` to show it.
 
 ## Supported Import Formats
 
 | Format | Example |
 |--------|---------|
 | pobb.in link | `https://pobb.in/abc123` |
+| poe.ninja / poe2.ninja PoB link | `https://poe.ninja/poe2/pob/abc123` |
+| pob.codes link | `https://pob.codes/b/abc123` |
+| poe2db.tw PoB link | `https://poe2db.tw/pob/abc123` |
 | Pastebin link | `https://pastebin.com/abc123` |
-| Raw PoB code | Base64 export string from PoB |
-| XML file | Exported `.xml` from Path of Building |
+| rentry.co link | `https://rentry.co/abc123` |
+| Raw PoB code | Base64 export string from Path of Building 2 |
+| XML file | Exported `.xml` from Path of Building 2 |
+| `.build` files | Files of the in-game Build Planner; the files of one build become one entry |
+
+Links to other sites are fetched as they are and have to return the Path of Building code as plain text.
 
 ## Default Hotkeys
 
@@ -66,8 +74,15 @@ All hotkeys can be remapped in the settings panel (keyboard icon, top-right).
 # Install dependencies
 npm install
 
+# Refresh the generated PoE2 data from Path of Building 2 (pinned commit, see scripts/lib/pob2.mjs)
+npm run data:poe2
+
 # Run in development mode (Vite + Electron)
 npm run dev
+
+# Type check and tests
+npm run typecheck
+npm test
 
 # Build for production
 npm run build
@@ -76,21 +91,19 @@ npm run build
 npm run dist:win
 ```
 
+`HANDOFF.md` describes the decisions and gotchas of the conversion, `PROGRESS.md` the current status.
+
 ### Tech Stack
 
-- **Electron 41** — Desktop shell, global shortcuts, tray, auto-update
+- **Electron 45** — Desktop shell, global shortcuts, tray, auto-update
 - **React 19** — UI components
 - **Vite 8** — Build tool
 - **TypeScript** — Strict mode throughout
-- **Canvas API** — Passive tree rendering with GGG sprites
+- **Canvas API** — Passive tree rendering
 
-## Support the Project
+## Upstream
 
-If Exile Build PoE helps your mapping sessions, consider supporting development:
-
-- [**GitHub Sponsors**](https://github.com/sponsors/IrugaDesu) — 100% goes to the developer
-
-Every contribution helps keep the project alive and motivates new features.
+This fork builds on the work of [IrugaDesu/Exile-Build-PoE](https://github.com/IrugaDesu/Exile-Build-PoE). If you play Path of Exile 1, use the upstream project. Its sponsor page is [here](https://github.com/sponsors/IrugaDesu).
 
 ## Contributing
 
@@ -106,6 +119,6 @@ This means you can freely use, modify, and distribute this software, but any der
 
 This is a community-made tool and is not affiliated with or endorsed by Grinding Gear Games.
 
-Path of Exile is a trademark of Grinding Gear Games.
+Path of Exile and Path of Exile 2 are trademarks of Grinding Gear Games.
 
 Game images and item icons are © Grinding Gear Games and used in compliance with the [Path of Exile Fan Creation Policy](https://www.pathofexile.com/legal/fan-content-policy).

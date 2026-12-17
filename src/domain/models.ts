@@ -3,7 +3,8 @@ export const BUILD_TABS = ["overview", "tree", "gems", "gear", "labs", "notes"] 
 export type BuildTab = (typeof BUILD_TABS)[number];
 /** `random` builds are not imported — they are regenerated from a seed (see domain/challenge.ts). */
 export type BuildSourceType = "link" | "code" | "file" | "random";
-export type ChecklistType = "quest" | "gear" | "gem" | "lab" | "note";
+/** `trial` is PoE2 (Ascendancy Trials), `lab` is only written by the PoE1 challenge generator. */
+export type ChecklistType = "quest" | "gear" | "gem" | "lab" | "trial" | "note";
 export type GemCategory = "main" | "utility" | "movement" | "aura";
 export type PoeAssetStatus =
   | "idle"
@@ -71,14 +72,34 @@ export interface PobTreeSocket {
   jewelMods?: string[];
 }
 
+export interface PobAttributeNodes {
+  str: number[];
+  dex: number[];
+  int: number[];
+}
+
 export interface PobTreeSpec {
+  /** 1-based position in the export; PoB2 specs carry no id and `activeSpec` is this position. */
   id: string;
   title: string;
   levelHint?: number;
   treeVersion?: string;
   url?: string;
   sockets?: PobTreeSocket[];
-  /** Mastery selections: nodeId → effectId (plain object for JSON persistence) */
+  className?: string;
+  /** Empty string when the spec has no ascendancy. */
+  ascendancy?: string;
+  /** Every allocated passive, weapon-set passives included. */
+  nodes?: number[];
+  /** Passives that only count while a weapon set is active: set number → node ids. */
+  weaponSetNodes?: Record<string, number[]>;
+  /** What the "+5 to any attribute" passives were set to. */
+  attributeNodes?: PobAttributeNodes;
+  /** Choices on multiple-choice passives: nodeId → effectId. */
+  variantNodes?: Record<string, number>;
+  /** Order in which to take the passives: nodeId → step. Each weapon set counts on its own. */
+  allocationSteps?: Record<string, number>;
+  /** PoE1 only. Mastery selections: nodeId → effectId (plain object for JSON persistence) */
   masteryEffects?: Record<string, number>;
   isActive: boolean;
 }
@@ -95,9 +116,20 @@ export interface PobGem {
   enabled: boolean;
   iconUrl?: string;
   isSupport?: boolean;
+  /** PoE2 meta gem (holds other skills); the in-game Build Planner rejects these. */
+  isMeta?: boolean;
+  /** Game id of the gem item (`Metadata/Items/Gems/...`); absent for skills without a gem. */
+  gemId?: string;
+  corrupted?: boolean;
+  /** Author's note on this gem in PoB2. */
+  note?: string;
+  /** PoE1 only. */
   isVaal?: boolean;
+  /** PoE1 only. */
   isAwakened?: boolean;
+  /** PoE1 only. */
   qualityType?: GemQualityType;
+  /** Attribute colour; PoE2 gems derive it from their attribute requirement. */
   gemColor?: GemColor;
 }
 
@@ -107,6 +139,10 @@ export interface PobSkillGroup {
   setTitle: string;
   label: string;
   slot?: string;
+  /** Item that grants this skill, as PoB2 names it. */
+  grantedBy?: string;
+  /** Weapon sets this group is limited to; absent when it works in all of them. */
+  weaponSets?: number[];
   enabled: boolean;
   isSelected: boolean;
   gems: PobGem[];
@@ -115,6 +151,8 @@ export interface PobSkillGroup {
 export interface PobItemSlot {
   name: string;
   itemId?: string;
+  /** Author's note on this slot in PoB2. */
+  note?: string;
 }
 
 export interface PobItemSet {
@@ -124,6 +162,7 @@ export interface PobItemSet {
   slots: PobItemSlot[];
 }
 
+/** PoE1 only. */
 export type ItemInfluence = "shaper" | "elder" | "crusader" | "hunter" | "redeemer" | "warlord";
 
 export interface PobItem {
@@ -139,7 +178,12 @@ export interface PobItem {
   itemLevel?: number;
   quality?: number;
   corrupted?: boolean;
+  /** PoE1 only. */
   influences?: ItemInfluence[];
+  /** Number of rune sockets (PoE2). */
+  runeSockets?: number;
+  /** Names of the socketed runes, soul cores and the like (PoE2). */
+  runes?: string[];
   /**
    * Stats worth rolling on this slot. Only challenge items carry them: their
    * bases come without mods, so the card says what to look for instead.
@@ -148,8 +192,11 @@ export interface PobItem {
 }
 
 export interface PobData {
+  /** Set when the data comes from `.build` files, which know no gem levels and no main skill. */
+  origin?: "planner";
   version?: string;
   level: number;
+  /** PoE1 only, like both pantheon fields. */
   bandit?: string;
   pantheonMajor?: string;
   pantheonMinor?: string;
@@ -201,10 +248,32 @@ export interface UserProgress {
   id: string;
   buildId: string;
   playerLevel: number;
+  /** Character in the game whose level-ups set `playerLevel`, with the last level taken over. */
+  character?: { name: string; level: number };
   currentStageId: string;
   completedChecklistIds: string[];
   pinnedItemIds: string[];
+  /**
+   * P8: passive steps taken per track of the build's plan (`services/passive-plan.ts`).
+   * Set by the player or by allocations in the game's log; a value set by hand stays
+   * until the next such event.
+   */
+  passiveSteps?: Partial<Record<"main" | "set1" | "set2" | "set3" | "asc", number>>;
+  /** P8: the last move of `passiveSteps` that came from the game's log, for a note in the view. */
+  passiveLog?: { name: string; allocated: boolean; track: "main" | "set1" | "set2" | "set3" | "asc"; steps: number };
+  /** P8: passive points from quests, typed by the player; absent, the count from the log is used. */
+  passiveQuestPoints?: number;
   updatedAt: string;
+}
+
+/** P8: how the next passive point is shown. */
+export interface NextPassiveSettings {
+  /** How many upcoming passives the "Next" file and the map name, 1 to 5. */
+  count: number;
+  /** Write `<Build> - Next.build` into the game's Build Planner folder whenever the next step changes. */
+  writeNextFile: boolean;
+  /** Pulse the next passive on the map; off, or with reduced motion, a still ring marks it. */
+  pulse: boolean;
 }
 
 export interface AppState {
@@ -214,6 +283,9 @@ export interface AppState {
   activeTab: BuildTab;
   /** Overlay background opacity 0–100 (default 85). */
   overlayOpacity: number;
+  nextPassive: NextPassiveSettings;
+  /** P8: `seq` of the last passive event from the game's log that was applied, so none counts twice. */
+  passiveLogSeq?: number;
 }
 
 export interface PoeAssetsState {

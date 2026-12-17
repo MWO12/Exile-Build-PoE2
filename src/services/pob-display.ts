@@ -17,6 +17,11 @@ export function sanitizePobInlineText(value: string) {
   return sanitizePobNotes(value).replace(/\s+/g, " ").trim();
 }
 
+/** "Witch · Lich", or just "Monk" before the first ascendancy. */
+export function formatBuildClass(build: { className: string; ascendancy: string }) {
+  return [build.className, build.ascendancy].filter(Boolean).join(" · ");
+}
+
 export function splitPobParagraphs(value: string) {
   return sanitizePobNotes(value)
     .split(/\n{2,}/)
@@ -37,7 +42,17 @@ export interface ParsedPobItemDisplay {
 
 export interface PobItemMod {
   text: string;
-  source: "prefix" | "suffix" | "implicit" | "crafted" | "corrupted" | "unknown";
+  source:
+    | "prefix"
+    | "suffix"
+    | "implicit"
+    | "enchant"
+    | "rune"
+    | "desecrated"
+    | "fractured"
+    | "crafted"
+    | "corrupted"
+    | "unknown";
   tier?: number;
 }
 
@@ -91,10 +106,10 @@ export function isMetaLine(line: string) {
     /^crafted:\s*true$/i.test(line) ||
     /^Prefix:\s*/i.test(line) ||
     /^Suffix:\s*/i.test(line) ||
-    /^Selected Variant:/i.test(line) ||
-    /^Selected Alt Variant:/i.test(line) ||
-    /^Has Alt Variant:/i.test(line) ||
-    /^Variant:/i.test(line) ||
+    /^(Selected |Has )?(Alt |Base )?Variant( \w+)?:/i.test(line) ||
+    /^Allow Duplicate Variants:/i.test(line) ||
+    /^League:/i.test(line) ||
+    /^Rune:/i.test(line) ||
     /^Item Level:/i.test(line) ||
     /^Quality:\s*\d+/i.test(line) ||
     /^Sockets:/i.test(line) ||
@@ -103,12 +118,6 @@ export function isMetaLine(line: string) {
     /^(Searing Exarch|Eater of Worlds|Shaper|Elder|Crusader|Hunter|Redeemer|Warlord) Item$/i.test(line) ||
     line === "--------"
   );
-}
-
-function extractTierFromModId(modIdRaw: string) {
-  const clean = modIdRaw.replace(/\{[^}]+\}/g, "").trim();
-  const tierMatch = clean.match(/(\d+)$/);
-  return tierMatch ? Number(tierMatch[1]) : undefined;
 }
 
 export function parsePobItemDisplay(rawText: string): ParsedPobItemDisplay {
@@ -125,27 +134,14 @@ export function parsePobItemDetailed(rawText: string): ParsedPobItemDetailed {
     .split("\n")
     .map((l) => l.trim());
 
-  // --- Step 1: extract affix declarations, implicit count, selected variant ---
-  const affixDeclarations: Array<{ type: "prefix" | "suffix"; tier?: number }> = [];
+  // --- Step 1: extract implicit count and selected variants ---
   let implicitCount = 0;
   let implicitsLineIndex = -1;
-  let selectedVariant: number | null = null;
-  const hasCrafted = rawLines.some((l) => /^crafted:\s*true$/i.test(l));
+  // PoB2 uniques can have up to six variants active at once ("Selected Alt Variant Two: 5").
+  const selectedVariants = new Set<number>();
 
   for (let i = 0; i < rawLines.length; i++) {
     const line = rawLines[i];
-
-    const prefixMatch = line.match(/^Prefix:\s*(.*)$/i);
-    if (prefixMatch) {
-      affixDeclarations.push({ type: "prefix", tier: extractTierFromModId(prefixMatch[1]) });
-      continue;
-    }
-
-    const suffixMatch = line.match(/^Suffix:\s*(.*)$/i);
-    if (suffixMatch) {
-      affixDeclarations.push({ type: "suffix", tier: extractTierFromModId(suffixMatch[1]) });
-      continue;
-    }
 
     const implMatch = line.match(/^Implicits:\s*(\d+)/i);
     if (implMatch) {
@@ -153,9 +149,9 @@ export function parsePobItemDetailed(rawText: string): ParsedPobItemDetailed {
       implicitsLineIndex = i;
     }
 
-    const variantMatch = line.match(/^Selected Variant:\s*(\d+)/i);
+    const variantMatch = line.match(/^Selected (?:Alt )?Variant(?: \w+)?:\s*(\d+)/i);
     if (variantMatch) {
-      selectedVariant = Number(variantMatch[1]);
+      selectedVariants.add(Number(variantMatch[1]));
     }
   }
 
@@ -198,59 +194,34 @@ export function parsePobItemDetailed(rawText: string): ParsedPobItemDetailed {
     cleanedProperties.push(clean);
   }
 
-  // --- Step 4: clean mod lines (after Implicits, strip tags) ---
-  // Filter by variant tag BEFORE stripping {tags}.
-  // Lines with {variant:N} only show if N matches selectedVariant.
-  // Lines with {variant:N,M} show if selectedVariant is in the set.
-  const cleanedAfter = afterImplicits
-    .filter((rawLine) => {
-      const variantTag = rawLine.match(/\{variant:([^}]+)\}/i);
-      if (!variantTag) return true; // no variant tag = always show
-      if (selectedVariant == null) return true; // no selected variant = show all
-      const allowed = variantTag[1].split(",").map((v) => Number(v.trim()));
-      return allowed.includes(selectedVariant);
-    })
-    .map((l) => l.replace(POB_META_TAG_PATTERN, "").replace(POB_COLOR_CODE_PATTERN, "").trim())
-    .filter(Boolean)
-    .filter((l) => !isMetaLine(l));
+  // --- Step 4: turn the lines after "Implicits: N" into mods ---
+  // The first N lines are implicits, enchants and rune mods. Tags must be read, and
+  // unselected variants dropped, before the tags are stripped. The "Prefix:"/"Suffix:"
+  // declarations are not used: empty affixes are declared too and one affix can give
+  // several lines, so declarations and lines do not match up one to one.
+  const mods: PobItemMod[] = afterImplicits.flatMap((rawLine, index): PobItemMod[] => {
+    const variantTag = rawLine.match(/\{variant:([^}]+)\}/i);
+    const allowed = variantTag?.[1].split(",").map((v) => Number(v.trim()));
 
-  // Base property patterns that can appear mixed with mods
-  const BASE_PROP_PATTERN =
-    /^(Wand|Dagger|Sceptre|Staff|Bow|Claw|Axe|Sword|Mace|Shield|Quiver|Physical Damage:|Elemental Damage:|Chaos Damage:|Critical Strike Chance:|Attacks per Second:|Weapon Range:|Adds \d+ to \d+ \w+ Damage$|Requires Level|Requirements:)/i;
-
-  const cleanedModLines: string[] = [];
-  for (const line of cleanedAfter) {
-    if (BASE_PROP_PATTERN.test(line)) {
-      cleanedProperties.push(line);
-    } else {
-      cleanedModLines.push(line);
-    }
-  }
-
-  // --- Step 5: assign source and tier to each mod ---
-  const mods: PobItemMod[] = cleanedModLines.map((text, index) => {
-    // "Corrupted" is a special state line
-    if (/^Corrupted$/i.test(text)) {
-      return { text, source: "corrupted" as const };
+    if (allowed && selectedVariants.size > 0 && !allowed.some((v) => selectedVariants.has(v))) {
+      return [];
     }
 
-    if (index < implicitCount) {
-      return { text, source: "implicit" as const };
+    const text = rawLine.replace(POB_META_TAG_PATTERN, "").replace(POB_COLOR_CODE_PATTERN, "").trim();
+
+    if (!text || isMetaLine(text)) {
+      return [];
     }
 
-    const explicitIndex = index - implicitCount;
-
-    if (explicitIndex < affixDeclarations.length) {
-      const decl = affixDeclarations[explicitIndex];
-      return { text, source: decl.type, tier: decl.tier };
+    if (/^(?:Twice )?Corrupted$/i.test(text)) {
+      return [{ text, source: "corrupted" }];
     }
 
-    // Crafted mod is typically the last mod when crafted:true is set
-    if (hasCrafted && explicitIndex >= affixDeclarations.length) {
-      return { text, source: "crafted" as const };
-    }
+    const tagged = (["rune", "enchant", "desecrated", "fractured", "crafted"] as const).find((tag) =>
+      rawLine.includes(`{${tag}}`),
+    );
 
-    return { text, source: "unknown" as const };
+    return [{ text, source: tagged ?? (index < implicitCount ? "implicit" : "unknown") }];
   });
 
   return { propertyLines: cleanedProperties, mods };

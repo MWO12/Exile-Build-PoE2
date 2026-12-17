@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const th: Record<TranslationKey, string> = {
+const th: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "วาง URL หรือโค้ด",
   "import.pobFile": "ไฟล์ PoB",
@@ -84,7 +84,7 @@ const th: Record<TranslationKey, string> = {
   "update.currentVersion": "เวอร์ชันปัจจุบัน: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "โอเวอร์เลย์สำหรับ Path of Building",
   "header.importPrompt":
     "นำเข้า PoB แล้วติดตามบิลด์ด้วยหน้าต่างที่แสดงตลอดเวลาโดยไม่รกตา",
@@ -225,7 +225,7 @@ const th: Record<TranslationKey, string> = {
   "importer.chooseBandit": "เลือกแบนดิท: {{name}}",
   "importer.pantheonMajor": "Pantheon หลัก: {{name}}",
   "importer.pantheonMinor": "Pantheon รอง: {{name}}",
-  "importer.doLab": "ทำ {{name}}",
+  "importer.doTrial": "ทำ {{name}}",
   "importer.followSetup": "ทำตามเซ็ตอัป {{name}}",
   "importer.followTree": "ทำตามทรี {{name}}",
   "importer.checkImportedTree": "ตรวจสอบทรี PoB ที่นำเข้า",
@@ -275,12 +275,12 @@ const th: Record<TranslationKey, string> = {
     "ดาวน์โหลด Path of Building ไม่สำเร็จ ({{status}})",
   "electron.networkTimeout": "การดาวน์โหลดหมดเวลา ตรวจสอบการเชื่อมต่อแล้วลองใหม่ หรือวางโค้ด PoB โดยตรง",
   "electron.networkError": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ ตรวจสอบการเชื่อมต่อ หรือวางโค้ด PoB ที่ส่งออกมาโดยตรง",
-  "electron.trayOpen": "เปิด Exile Build PoE",
+  "electron.trayOpen": "เปิด Exile Build PoE2",
   "electron.trayShowOverlay": "แสดงโอเวอร์เลย์",
   "electron.trayQuit": "ออก",
-  "electron.dialogTitle": "ออกจาก Exile Build PoE",
+  "electron.dialogTitle": "ออกจาก Exile Build PoE2",
   "electron.dialogMessage":
-    "ต้องการทำอะไรกับ Exile Build PoE?",
+    "ต้องการทำอะไรกับ Exile Build PoE2?",
   "electron.dialogDetail":
     "ปิดจะหยุดแอปและปิดปุ่มลัดทั้งหมด ย่อจะซ่อนหน้าต่างไปที่ถาดระบบและโอเวอร์เลย์ยังทำงานต่อ",
   "electron.dialogClose": "ปิดแอป",

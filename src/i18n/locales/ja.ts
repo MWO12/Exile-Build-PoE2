@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ja: Record<TranslationKey, string> = {
+const ja: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URLまたはコードを貼り付け",
   "import.pobFile": "PoBファイル",
@@ -87,7 +87,7 @@ const ja: Record<TranslationKey, string> = {
   "update.currentVersion": "現在のバージョン：v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building用オペレーショナルオーバーレイ",
   "header.importPrompt":
     "PoBをインポートして、常に表示されるウィンドウでビルドを追跡しましょう。",
@@ -228,7 +228,7 @@ const ja: Record<TranslationKey, string> = {
   "importer.chooseBandit": "バンディットを選択: {{name}}",
   "importer.pantheonMajor": "パンテオン（メジャー）: {{name}}",
   "importer.pantheonMinor": "パンテオン（マイナー）: {{name}}",
-  "importer.doLab": "{{name}} ラビリンスを攻略",
+  "importer.doTrial": "{{name}} ラビリンスを攻略",
   "importer.followSetup": "セットアップ {{name}} に従う",
   "importer.followTree": "ツリー {{name}} に従う",
   "importer.checkImportedTree": "インポートしたPoBツリーを確認する",
@@ -283,11 +283,11 @@ const ja: Record<TranslationKey, string> = {
     "Path of Buildingのダウンロードに失敗しました（{{status}}）。",
   "electron.networkTimeout": "ダウンロードがタイムアウトしました。接続を確認して再試行するか、PoBコードを直接貼り付けてください。",
   "electron.networkError": "サーバーに接続できません。接続を確認するか、エクスポートしたPoBコードを直接貼り付けてください。",
-  "electron.trayOpen": "Exile Build PoEを開く",
+  "electron.trayOpen": "Exile Build PoE2を開く",
   "electron.trayShowOverlay": "オーバーレイを表示",
   "electron.trayQuit": "終了",
-  "electron.dialogTitle": "Exile Build PoEを終了",
-  "electron.dialogMessage": "Exile Build PoEをどうしますか？",
+  "electron.dialogTitle": "Exile Build PoE2を終了",
+  "electron.dialogMessage": "Exile Build PoE2をどうしますか？",
   "electron.dialogDetail":
     "閉じるとアプリが終了し、グローバルショートカットが無効になります。最小化するとシステムトレイに格納され、オーバーレイは引き続きアクティブです。",
   "electron.dialogClose": "アプリを閉じる",

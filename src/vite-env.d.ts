@@ -5,11 +5,50 @@ type ShortcutEventName =
   | "prev-tab"
   | "mark-objective"
   | "toggle-pin"
-  | "adjust-level";
+  | "adjust-level"
+  /** P8: show or hide the card of the next passive. */
+  | "next-passive"
+  | "passive-step-forward"
+  | "passive-step-back"
+  /** P8: copy a search text for the next passive; the player pastes it into the game. */
+  | "copy-passive-search";
 
 type ImportSourceType = "link" | "code" | "file";
 
 declare global {
+  /** Mirrors electron/client-log.ts. */
+  interface LogCharacter {
+    name: string;
+    className: string;
+    level: number;
+    isPartyMember: boolean;
+  }
+  interface ClientLogStatus {
+    path?: string;
+    isCustomPath: boolean;
+    isFound: boolean;
+    /** Last level-up first. */
+    characters: LogCharacter[];
+    area?: { id: string; level: number; name?: string };
+    /** P8: allocations since the app started reading, oldest first. */
+    passiveEvents: LogPassiveEvent[];
+    /** P8: quest reward points per character name. */
+    questPoints: Record<string, { passive: number; weaponSet: number }>;
+  }
+  interface LogPassiveEvent {
+    /** Grows with every event, also across app starts. */
+    seq: number;
+    allocated: boolean;
+    /** The node's `sid` in tree.json. */
+    id: string;
+    name: string;
+    character?: string;
+  }
+  /** Mirrors electron/build-planner.ts. */
+  interface NextPlannerFileResult {
+    fileName: string;
+    status: "written" | "unchanged" | "foreign";
+  }
   type HotkeyAction = ShortcutEventName | "toggle-overlay";
   type HotkeyConfig = Record<HotkeyAction, string>;
   /** Config plus the actions the OS refused to bind (accelerator already taken). */
@@ -24,8 +63,35 @@ declare global {
       /** Shrink the overlay window to the minibar's size, or restore it with null. */
       setOverlayMinimized: (size: { width: number; height: number } | null) => Promise<void>;
       resolvePobSource: (sourceType: ImportSourceType, sourceValue: string) => Promise<string>;
+      /**
+       * Write `.build` files to the game's Build Planner folder, or save one where the user
+       * wants it. Resolves to the file names, or null when the user cancelled.
+       */
+      exportBuildPlanner: (
+        target: "planner" | "file",
+        files: Array<{ name: string; content: string }>,
+      ) => Promise<string[] | null>;
+      /**
+       * P8: write `<Build> - Next.build` into the Build Planner folder. Replaces only a "Next"
+       * file of this app; any other file of that name is left alone and reported as "foreign".
+       */
+      writeNextPlannerFile: (content: string) => Promise<NextPlannerFileResult>;
+      /** P8: delete the "Next" file of a build, never a file this app did not write. */
+      removeNextPlannerFile: (buildName: string) => Promise<{
+        fileName: string;
+        status: "removed" | "missing" | "foreign";
+      }>;
+      getClientLog: () => Promise<ClientLogStatus>;
+      /** Asks for the file; resolves to the unchanged status when the user cancelled. */
+      chooseClientLog: () => Promise<ClientLogStatus>;
+      /** Drops the chosen file and looks in the known folders again. */
+      findClientLog: () => Promise<ClientLogStatus>;
+      onClientLog: (handler: (status: ClientLogStatus) => void) => () => void;
       setLocale: (locale: string) => Promise<void>;
-      onShortcut: (handler: (name: ShortcutEventName) => void) => () => void;
+      /** Puts text on the clipboard; works while the game has the focus. Never reads it. */
+      writeClipboardText: (text: string) => Promise<void>;
+      /** `opened`: the shortcut has just shown the hidden overlay. */
+      onShortcut: (handler: (name: ShortcutEventName, opened: boolean) => void) => () => void;
       updaterCheck: () => Promise<unknown>;
       updaterDownload: () => Promise<unknown>;
       updaterInstall: () => Promise<void>;

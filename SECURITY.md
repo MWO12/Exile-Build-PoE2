@@ -4,8 +4,8 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | Yes                |
-| < 1.0   | No                 |
+| 0.1.x   | Yes                |
+| < 0.1   | No                 |
 
 Only the latest release receives security updates. Please ensure you are running the most recent version before reporting.
 
@@ -13,7 +13,7 @@ Only the latest release receives security updates. Please ensure you are running
 
 **Do not open a public issue for security vulnerabilities.**
 
-Instead, please report vulnerabilities through [GitHub Security Advisories](https://github.com/IrugaDesu/Exile-Build-PoE/security/advisories/new).
+Instead, please report vulnerabilities through [GitHub Security Advisories](https://github.com/MWO12/Exile-Build-PoE2/security/advisories/new).
 
 ### What to include
 
@@ -32,11 +32,12 @@ We will keep you informed of progress throughout the process. Once the issue is 
 
 ## Scope
 
-This policy covers the Exile Build PoE desktop application, including:
+This policy covers the Exile Build PoE2 desktop application, including:
 
 - Electron main process and preload scripts
 - IPC communication handlers
 - Network requests (PoB import, auto-update)
+- Reading the game's `Client.txt` and writing Build Planner files into the Path of Exile 2 documents folder
 - Local data storage
 
 Third-party dependencies are managed via Dependabot. If you find a vulnerability in a dependency, please still report it here so we can assess the impact on our application.

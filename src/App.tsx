@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
 import { I18nProvider } from "@/i18n";
+import { useClientLog } from "@/services/client-log";
+import { PassiveSearchHotkey } from "@/components/poe2/NextPassiveCard";
 import { MainShell } from "@/views/MainShell";
 import { OverlayWindow } from "@/views/OverlayWindow";
+
+const isOverlayWindow = () => window.location.hash.includes("/overlay");
 
 function ShortcutBridge() {
   const { state, actions } = useAppStore();
@@ -39,6 +43,13 @@ function ShortcutBridge() {
             actions.setPlayerLevel(selectedBuildId, nextLevel);
           }
           break;
+        // Both windows get every shortcut; the main window alone counts, so a step counts once.
+        case "passive-step-forward":
+        case "passive-step-back":
+          if (selectedBuildId && !isOverlayWindow()) {
+            actions.stepPassive(selectedBuildId, "main", shortcut === "passive-step-forward" ? 1 : -1);
+          }
+          break;
       }
     });
   }, [actions, state.progressByBuildId, state.selectedBuildId]);
@@ -46,10 +57,30 @@ function ShortcutBridge() {
   return null;
 }
 
-function RoutedApp() {
-  const isOverlay = window.location.hash.includes("/overlay");
+/** Runs in the main window only, which stays loaded in the tray; the overlay follows through the store. */
+function LevelTracker() {
+  const { actions } = useAppStore();
+  const { status } = useClientLog();
 
-  return isOverlay ? <OverlayWindow /> : <MainShell />;
+  useEffect(() => {
+    if (!status) return;
+    actions.syncCharacters(status.characters);
+    actions.applyPassiveEvents(status.passiveEvents);
+  }, [actions, status]);
+
+  return null;
+}
+
+function RoutedApp() {
+  return isOverlayWindow() ? (
+    <OverlayWindow />
+  ) : (
+    <>
+      <LevelTracker />
+      <PassiveSearchHotkey />
+      <MainShell />
+    </>
+  );
 }
 
 export default function App() {

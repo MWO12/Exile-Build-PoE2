@@ -7,13 +7,16 @@ import {
   useReducer,
   useRef,
 } from "react";
-import { AppState, Build, BUILD_TABS, BuildSourceType, BuildTab, UserProgress } from "@/domain/models";
+import { AppState, Build, BuildSourceType, BuildTab, NextPassiveSettings, UserProgress } from "@/domain/models";
+import { type PlanTrackId, trackLength } from "@/services/passive-plan";
+import { nodeIdForSid, type PassiveLogEvent, passiveEventMove, planOf } from "@/services/passive-progress";
 import type { ChallengeDifficulty } from "@/domain/challenge";
 
+import { getBuildTabs, resolveBuildTab } from "@/services/build-tabs";
 import { createChallengeBuild } from "@/services/challenge/challenge-build";
 import { createImportedBuild, createInitialProgress, rehydrateImportedBuild } from "@/services/importer";
 import { getSuggestedPobTreeSpecForLevel } from "@/services/pob-selectors";
-import { findStageForLevel, getCurrentStage, getNextObjectives } from "@/store/selectors";
+import { findStageForLevel, getCurrentStage, getNextObjectives, getSelectedBuild } from "@/store/selectors";
 
 const STORAGE_KEY = "exile-build-poe.state.v1";
 
@@ -31,11 +34,24 @@ interface AppActions {
   cycleTab: (direction: Direction) => void;
 
   setPlayerLevel: (buildId: string, level: number) => void;
+  /** Let a character from the game's log set the level of this build; null to stop. */
+  linkCharacter: (buildId: string, character: { name: string; level: number } | null) => void;
+  /** Take over the levels from the game's log. */
+  syncCharacters: (characters: Array<{ name: string; level: number }>) => void;
   toggleChecklist: (buildId: string, itemId: string) => void;
   markNextObjective: (buildId: string) => void;
   togglePin: (buildId: string, itemId: string) => void;
   togglePinNextObjective: (buildId: string) => void;
   setOverlayOpacity: (opacity: number) => void;
+  /** P8: move the passive step counter of a track by `delta` steps (clamped to the plan). */
+  stepPassive: (buildId: string, track: PlanTrackId, delta: number) => void;
+  /** P8: set the passive step counter of a track (clamped to the plan). */
+  setPassiveSteps: (buildId: string, track: PlanTrackId, steps: number) => void;
+  setNextPassiveSettings: (settings: Partial<NextPassiveSettings>) => void;
+  /** P8: move the step counters of the builds linked to the character of each new log event. */
+  applyPassiveEvents: (events: PassiveLogEvent[]) => void;
+  /** P8: passive points from quests for the level suggestion; undefined to take them from the log. */
+  setPassiveQuestPoints: (buildId: string, points: number | undefined) => void;
 }
 
 interface AppStoreValue {
@@ -44,7 +60,8 @@ interface AppStoreValue {
 }
 
 type Action =
-  | { type: "hydrate"; payload: AppState }
+  /** `normalized`: the payload is already normalized, so it is taken as it is. */
+  | { type: "hydrate"; payload: AppState; normalized?: boolean }
   | { type: "import-build"; build: Build }
   | { type: "select-build"; buildId: string }
   | { type: "delete-build"; buildId: string }
@@ -53,11 +70,60 @@ type Action =
   | { type: "set-active-tab"; tab: BuildTab }
   | { type: "cycle-tab"; direction: Direction }
   | { type: "set-player-level"; buildId: string; level: number }
+  | { type: "link-character"; buildId: string; character: { name: string; level: number } | null }
+  | { type: "sync-characters"; characters: Array<{ name: string; level: number }> }
   | { type: "toggle-checklist"; buildId: string; itemId: string }
   | { type: "mark-next-objective"; buildId: string }
   | { type: "toggle-pin"; buildId: string; itemId: string }
   | { type: "toggle-pin-next-objective"; buildId: string }
-  | { type: "set-overlay-opacity"; opacity: number };
+  | { type: "set-overlay-opacity"; opacity: number }
+  | { type: "step-passive"; buildId: string; track: PlanTrackId; delta: number }
+  | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
+  | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> }
+  | { type: "apply-passive-events"; events: PassiveLogEvent[] }
+  | { type: "set-passive-quest-points"; buildId: string; points: number | undefined };
+
+export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFile: false, pulse: true };
+
+function normalizeNextPassive(candidate?: Partial<NextPassiveSettings>): NextPassiveSettings {
+  const merged = { ...DEFAULT_NEXT_PASSIVE, ...candidate };
+  return { ...merged, count: Math.max(1, Math.min(5, Math.round(merged.count) || 1)) };
+}
+
+/** Puts a track's counter at `steps`, kept between 0 and the length of the track. */
+function setPassiveSteps(state: AppState, buildId: string, track: PlanTrackId, steps: (current: number) => number) {
+  const build = state.builds.find((entry) => entry.id === buildId);
+  if (!build?.pob) return state;
+
+  const progress = state.progressByBuildId[buildId];
+  const length = trackLength(planOf(build.pob), track);
+  const current = progress?.passiveSteps?.[track] ?? 0;
+  const next = Math.max(0, Math.min(length, steps(current)));
+
+  if (next === current) return state;
+
+  return updateProgress(state, buildId, (entry) => ({ ...entry, passiveSteps: { ...entry.passiveSteps, [track]: next } }));
+}
+
+/** One passive from the log, for every build linked to its character whose plan has the passive. */
+function applyPassiveEvent(state: AppState, event: PassiveLogEvent): AppState {
+  const nodeId = nodeIdForSid(event.id);
+  if (nodeId === undefined || !event.character) return state;
+
+  return state.builds.reduce((next, { id: buildId, pob }) => {
+    const progress = next.progressByBuildId[buildId];
+    if (!pob || !progress || progress.character?.name !== event.character) return next;
+
+    const move = passiveEventMove(planOf(pob), progress.passiveSteps ?? {}, nodeId, event.allocated);
+    if (!move) return next;
+
+    return updateProgress(next, buildId, (current) => ({
+      ...current,
+      passiveSteps: { ...current.passiveSteps, [move.track]: move.steps },
+      passiveLog: { name: event.name, allocated: event.allocated, ...move },
+    }));
+  }, state);
+}
 
 const defaultState: AppState = {
   builds: [],
@@ -65,6 +131,7 @@ const defaultState: AppState = {
   progressByBuildId: {},
   activeTab: "overview",
   overlayOpacity: 85,
+  nextPassive: DEFAULT_NEXT_PASSIVE,
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -84,6 +151,8 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     progressByBuildId: candidate.progressByBuildId ?? {},
     activeTab: candidate.activeTab ?? "overview",
     overlayOpacity: candidate.overlayOpacity ?? 85,
+    nextPassive: normalizeNextPassive(candidate.nextPassive),
+    passiveLogSeq: candidate.passiveLogSeq,
   };
 }
 
@@ -130,6 +199,18 @@ function updateBuild(state: AppState, buildId: string, updater: (build: Build) =
   return didUpdate ? { ...state, builds } : state;
 }
 
+/** Everything the importer derives from a build describes the selected loadout, so it has to follow. */
+function selectPobTreeSpec(build: Build, specId: string): Build {
+  if (!build.pob) {
+    return build;
+  }
+
+  const selected = { ...build, pob: { ...build.pob, activeTreeSpecId: specId } };
+
+  // A challenge is generated from its seed and does not depend on the selected tree.
+  return build.sourceType === "random" ? selected : rehydrateImportedBuild(selected);
+}
+
 function updateProgress(
   state: AppState,
   buildId: string,
@@ -151,10 +232,10 @@ function updateProgress(
   };
 }
 
-function reducer(state: AppState, action: Action): AppState {
+export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "hydrate":
-      return normalizeState(action.payload);
+      return action.normalized ? action.payload : normalizeState(action.payload);
     case "import-build": {
       const { build } = action;
       const progress = createInitialProgress(build);
@@ -192,9 +273,16 @@ function reducer(state: AppState, action: Action): AppState {
     }
     case "replace-build": {
       const { oldBuildId, build } = action;
-      const progress = createInitialProgress(build);
+      const previous = state.progressByBuildId[oldBuildId];
+      // The passives the player has taken in the game stay taken when the build is fetched again.
+      const progress = {
+        ...createInitialProgress(build),
+        ...(previous?.passiveSteps && { passiveSteps: previous.passiveSteps }),
+        ...(previous?.passiveQuestPoints !== undefined && { passiveQuestPoints: previous.passiveQuestPoints }),
+      };
+      const character = previous?.character;
 
-      return {
+      const replaced: AppState = {
         ...state,
         builds: state.builds.map((b) => (b.id === oldBuildId ? build : b)),
         selectedBuildId: state.selectedBuildId === oldBuildId ? build.id : state.selectedBuildId,
@@ -204,6 +292,8 @@ function reducer(state: AppState, action: Action): AppState {
           [build.id]: progress,
         },
       };
+
+      return character ? reducer(replaced, { type: "link-character", buildId: build.id, character }) : replaced;
     }
     case "set-pob-tree-spec":
       return updateBuild(state, action.buildId, (build) => {
@@ -211,13 +301,7 @@ function reducer(state: AppState, action: Action): AppState {
           return build;
         }
 
-        return {
-          ...build,
-          pob: {
-            ...build.pob,
-            activeTreeSpecId: action.specId,
-          },
-        };
+        return selectPobTreeSpec(build, action.specId);
       });
     case "set-active-tab":
       return {
@@ -225,12 +309,14 @@ function reducer(state: AppState, action: Action): AppState {
         activeTab: action.tab,
       };
     case "cycle-tab": {
-      const currentIndex = BUILD_TABS.indexOf(state.activeTab);
-      const nextIndex = (currentIndex + action.direction + BUILD_TABS.length) % BUILD_TABS.length;
+      const build = getSelectedBuild(state);
+      const tabs = getBuildTabs(build);
+      const currentIndex = tabs.indexOf(resolveBuildTab(build, state.activeTab));
+      const nextIndex = (currentIndex + action.direction + tabs.length) % tabs.length;
 
       return {
         ...state,
-        activeTab: BUILD_TABS[nextIndex],
+        activeTab: tabs[nextIndex],
       };
     }
     case "set-player-level":
@@ -248,15 +334,34 @@ function reducer(state: AppState, action: Action): AppState {
             return build;
           }
 
-          return {
-            ...build,
-            pob: {
-              ...build.pob,
-              activeTreeSpecId: suggestedTreeSpec.id,
-            },
-          };
+          return selectPobTreeSpec(build, suggestedTreeSpec.id);
         });
       }
+    case "link-character": {
+      const { buildId, character } = action;
+      const linked = updateProgress(state, buildId, (progress) => ({
+        ...progress,
+        character: character ? { name: character.name, level: character.level } : undefined,
+      }));
+
+      return character ? reducer(linked, { type: "set-player-level", buildId, level: character.level }) : linked;
+    }
+    case "sync-characters":
+      return state.builds.reduce((next, { id: buildId, pob }) => {
+        const progress = next.progressByBuildId[buildId];
+        const character = action.characters.find((entry) => entry.name === progress?.character?.name);
+
+        // Only a new level counts, so a level set by hand stays until the next level-up.
+        if (!progress || !character || character.level === progress.character?.level) return next;
+
+        const levelled = reducer(next, { type: "link-character", buildId, character });
+        const isSameSuggestion =
+          getSuggestedPobTreeSpecForLevel(pob, progress.playerLevel)?.id ===
+          getSuggestedPobTreeSpecForLevel(pob, character.level)?.id;
+
+        // Nobody touched the app: leave the loadout the player chose until another one is due.
+        return isSameSuggestion ? { ...levelled, builds: next.builds } : levelled;
+      }, state);
     case "toggle-checklist":
       return updateProgress(state, action.buildId, (progress) => {
         const completed = new Set(progress.completedChecklistIds);
@@ -334,6 +439,28 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         overlayOpacity: Math.max(20, Math.min(100, action.opacity)),
       };
+    case "step-passive":
+      return setPassiveSteps(state, action.buildId, action.track, (current) => current + action.delta);
+    case "set-passive-steps":
+      return setPassiveSteps(state, action.buildId, action.track, () => action.steps);
+    case "set-next-passive-settings":
+      return { ...state, nextPassive: normalizeNextPassive({ ...state.nextPassive, ...action.settings }) };
+    case "apply-passive-events": {
+      // Both windows get the same events, and the main window gets them again after a reload.
+      const fresh = action.events
+        .filter((event) => event.seq > (state.passiveLogSeq ?? 0))
+        .sort((left, right) => left.seq - right.seq);
+
+      if (fresh.length === 0) return state;
+
+      return { ...fresh.reduce(applyPassiveEvent, state), passiveLogSeq: fresh[fresh.length - 1].seq };
+    }
+    case "set-passive-quest-points":
+      return updateProgress(state, action.buildId, (progress) => ({
+        ...progress,
+        passiveQuestPoints:
+          action.points === undefined ? undefined : Math.max(0, Math.min(99, Math.round(action.points) || 0)),
+      }));
     default:
       return state;
   }
@@ -380,7 +507,9 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       try {
         const payload = normalizeState(JSON.parse(event.newValue) as Partial<AppState>);
         lastSyncedRef.current = JSON.stringify(payload);
-        dispatch({ type: "hydrate", payload });
+        // Taken as it is: normalizing again could serialize differently and make this window
+        // write an older state back, which lost steps when the step hotkey was pressed quickly.
+        dispatch({ type: "hydrate", payload, normalized: true });
       } catch (err) {
         console.error("[Store] Ignored malformed state from another window:", err);
       }
@@ -421,6 +550,8 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     setActiveTab: (tab) => dispatch({ type: "set-active-tab", tab }),
     cycleTab: (direction) => dispatch({ type: "cycle-tab", direction }),
     setPlayerLevel: (buildId, level) => dispatch({ type: "set-player-level", buildId, level }),
+    linkCharacter: (buildId, character) => dispatch({ type: "link-character", buildId, character }),
+    syncCharacters: (characters) => dispatch({ type: "sync-characters", characters }),
     toggleChecklist: (buildId, itemId) =>
       dispatch({ type: "toggle-checklist", buildId, itemId }),
     markNextObjective: (buildId) => dispatch({ type: "mark-next-objective", buildId }),
@@ -429,6 +560,11 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       dispatch({ type: "toggle-pin-next-objective", buildId }),
     setOverlayOpacity: (opacity) =>
       dispatch({ type: "set-overlay-opacity", opacity }),
+    stepPassive: (buildId, track, delta) => dispatch({ type: "step-passive", buildId, track, delta }),
+    setPassiveSteps: (buildId, track, steps) => dispatch({ type: "set-passive-steps", buildId, track, steps }),
+    setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
+    applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
+    setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),
   }), []);
 
   const value = useMemo<AppStoreValue>(() => ({ state, actions }), [state, actions]);

@@ -1,18 +1,35 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { gunzipSync, inflateRawSync, inflateSync } from "node:zlib";
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
+import {
+  buildPlannerDir,
+  parseNextFile,
+  parsePlannerFiles,
+  removeNextFile,
+  toFileStem,
+  writeFileWhole,
+  writeNextFile,
+  writePlannerFiles,
+} from "./build-planner";
+import { ClientLogWatcher, findClientLog } from "./client-log";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
+import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
 type ShortcutName =
   | "next-tab"
   | "prev-tab"
   | "mark-objective"
   | "toggle-pin"
-  | "adjust-level";
+  | "adjust-level"
+  /** P8: show or hide the card of the next passive. */
+  | "next-passive"
+  | "passive-step-forward"
+  | "passive-step-back"
+  /** P8: copy a search text for the next passive; the player pastes it into the game. */
+  | "copy-passive-search";
 
 type HotkeyAction = ShortcutName | "toggle-overlay";
 
@@ -31,6 +48,10 @@ const DEFAULT_HOTKEYS: HotkeyConfig = {
   "mark-objective": "CommandOrControl+Shift+M",
   "toggle-pin": "CommandOrControl+Shift+P",
   "adjust-level": "CommandOrControl+Shift+L",
+  "next-passive": "CommandOrControl+Shift+N",
+  "passive-step-forward": "CommandOrControl+Shift+.",
+  "passive-step-back": "CommandOrControl+Shift+,",
+  "copy-passive-search": "CommandOrControl+Shift+K",
 };
 
 type ImportSourceType = "link" | "code" | "file";
@@ -68,6 +89,11 @@ let overlayWindow: BrowserWindow | null = null;
 let appTray: Tray | null = null;
 let isQuitting = false;
 let poeAssetsSyncPromise: Promise<PoeAssetsState> | null = null;
+/**
+ * Upstream mines icons from a PoE1 `Content.ggpk`. The fork ships no GGG graphics and the
+ * views use none, so nothing looks for a game install. Kept for upstream merges.
+ */
+const POE_ASSET_EXTRACTION_ENABLED: boolean = false;
 let cachedWindowState: PersistedWindowState | null = null;
 let pendingWindowStateFlush: NodeJS.Timeout | null = null;
 let pendingOverlaySettle: NodeJS.Timeout | null = null;
@@ -444,87 +470,6 @@ function attachExternalLinkHandlers(window: BrowserWindow) {
   });
 }
 
-function isPobXml(value: string) {
-  return /<PathOfBuilding[\s>]/i.test(value) || /<Build[\s>]/i.test(value);
-}
-
-function assertPobXml(value: string) {
-  const normalized = value.trim();
-
-  if (!isPobXml(normalized)) {
-    throw new Error(t("electron.invalidPobContent"));
-  }
-
-  return normalized;
-}
-
-function decodePobCodeToXml(code: string) {
-  const cleaned = code.replace(/\s+/g, "").trim();
-
-  if (!cleaned) {
-    throw new Error(t("electron.emptyPobCode"));
-  }
-
-  const normalizedBase64 = cleaned.replace(/-/g, "+").replace(/_/g, "/");
-  const paddedBase64 = normalizedBase64.padEnd(
-    normalizedBase64.length + ((4 - (normalizedBase64.length % 4)) % 4),
-    "=",
-  );
-  const compressed = Buffer.from(paddedBase64, "base64");
-
-  if (compressed.length === 0) {
-    throw new Error(t("electron.decodeFailed"));
-  }
-
-  const attempts = [inflateRawSync, inflateSync, gunzipSync];
-
-  for (const inflate of attempts) {
-    try {
-      const xml = inflate(compressed).toString("utf8");
-
-      if (isPobXml(xml)) {
-        return xml;
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  throw new Error(t("electron.decompressFailed"));
-}
-
-function normalizePobLink(rawLink: string) {
-  const trimmed = rawLink.trim();
-  const normalizedInput = /^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const url = new URL(normalizedInput);
-  const hostname = url.hostname.toLowerCase();
-
-  if (hostname === "pobb.in" || hostname === "www.pobb.in") {
-    const pathParts = url.pathname.split("/").filter(Boolean);
-
-    if (pathParts.at(-1) !== "raw") {
-      pathParts.push("raw");
-    }
-
-    url.pathname = `/${pathParts.join("/")}`;
-    url.search = "";
-    url.hash = "";
-    return url.toString();
-  }
-
-  if (hostname === "pastebin.com" || hostname === "www.pastebin.com") {
-    const pasteId = url.pathname.split("/").filter(Boolean).at(-1);
-
-    if (!pasteId) {
-      throw new Error(t("electron.invalidPastebinLink"));
-    }
-
-    return `https://pastebin.com/raw/${pasteId}`;
-  }
-
-  return url.toString();
-}
-
 async function resolvePobSource(sourceType: ImportSourceType, sourceValue: string) {
   const trimmed = sourceValue.trim();
 
@@ -540,12 +485,13 @@ async function resolvePobSource(sourceType: ImportSourceType, sourceValue: strin
     return isPobXml(trimmed) ? assertPobXml(trimmed) : decodePobCodeToXml(trimmed);
   }
 
+  const link = normalizePobLink(trimmed);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
 
   let response: Response;
   try {
-    response = await fetch(normalizePobLink(trimmed), {
+    response = await fetch(link, {
       redirect: "follow",
       signal: controller.signal,
     });
@@ -947,7 +893,7 @@ function createTray() {
   }
 
   appTray = new Tray(nativeImage.createFromPath(trayIconPath()));
-  appTray.setToolTip("Exile Build PoE");
+  appTray.setToolTip("Exile Build PoE2");
   appTray.setContextMenu(buildTrayMenu());
 
   appTray.on("click", () => {
@@ -1058,7 +1004,7 @@ function createOverlayWindow() {
     skipTaskbar: true,
     fullscreenable: false,
     backgroundColor: "#00000000",
-    title: "Exile Build PoE Overlay",
+    title: "Exile Build PoE2 Overlay",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -1097,10 +1043,11 @@ function createOverlayWindow() {
   overlayWindow.on("resize", scheduleOverlaySettle);
 }
 
-function emitShortcut(shortcut: ShortcutName) {
+/** `opened`: the shortcut has just shown the hidden overlay. */
+function emitShortcut(shortcut: ShortcutName, opened = false) {
   for (const target of [mainWindow, overlayWindow]) {
     if (target && !target.isDestroyed()) {
-      target.webContents.send("shortcut", shortcut);
+      target.webContents.send("shortcut", shortcut, opened);
     }
   }
 }
@@ -1212,7 +1159,13 @@ function registerShortcuts(): HotkeyState {
           toggleOverlayVisibility();
           return;
         }
-        emitShortcut(action);
+        // P8: the card of the next passive lives in the overlay, so its hotkeys bring a hidden overlay up.
+        const opened =
+          (action === "next-passive" || action === "copy-passive-search") &&
+          !!overlayWindow &&
+          !overlayWindow.isVisible();
+        if (opened) showOverlayWindow();
+        emitShortcut(action, opened);
       });
     } catch (err) {
       console.warn(`[Hotkeys] Invalid accelerator for ${action} → ${accelerator}:`, err);
@@ -1226,6 +1179,89 @@ function registerShortcuts(): HotkeyState {
 
   hotkeyState = { config, failed };
   return hotkeyState;
+}
+
+/** Returns the names of the written files, or null when the user cancelled. */
+async function exportBuildPlannerFiles(window: BrowserWindow, target: unknown, value: unknown) {
+  const files = parsePlannerFiles(value);
+  const dir = buildPlannerDir(app.getPath("documents"));
+
+  try {
+    if (target === "file") {
+      const { canceled, filePath } = await dialog.showSaveDialog(window, {
+        defaultPath: path.join(app.getPath("documents"), `${toFileStem(files[0].name)}.build`),
+        filters: [{ name: "Path of Exile 2 Build Planner", extensions: ["build"] }],
+      });
+
+      if (canceled || !filePath) return null;
+
+      writeFileWhole(filePath, files[0].content);
+      return [filePath];
+    }
+
+    return await writePlannerFiles(dir, files, async (fileNames) => {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        buttons: [t("electron.plannerKeepBoth"), t("electron.plannerReplace"), t("electron.dialogCancel")],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+        title: t("electron.plannerConflictTitle"),
+        message: t("electron.plannerConflict"),
+        detail: fileNames.join("\n"),
+      });
+
+      return (["keep-both", "replace"] as const)[response] ?? "cancel";
+    });
+  } catch (error) {
+    console.error("[BuildPlanner] Export failed:", error);
+    throw new Error(
+      t("electron.plannerWriteFailed", { reason: error instanceof Error ? error.message : String(error) }),
+      { cause: error },
+    );
+  }
+}
+
+/* ── Client.txt ── */
+
+const clientLog = new ClientLogWatcher(
+  () => findClientLog(process.env, app.getPath("home")),
+  (status) => {
+    for (const win of [mainWindow, overlayWindow]) {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send("clientlog:changed", status);
+      }
+    }
+  },
+);
+
+function clientLogConfigPath() {
+  return path.join(app.getPath("userData"), "client-log.json");
+}
+
+function readClientLogPath(): string | undefined {
+  try {
+    const { path: filePath } = JSON.parse(fs.readFileSync(clientLogConfigPath(), "utf8"));
+    return typeof filePath === "string" ? filePath : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Without a path the app looks for the log itself. */
+function setClientLogPath(filePath?: string) {
+  fs.writeFileSync(clientLogConfigPath(), JSON.stringify({ path: filePath }, null, 2));
+  return clientLog.watch(filePath);
+}
+
+async function chooseClientLog(window: BrowserWindow) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+    defaultPath: clientLog.status().path,
+    filters: [{ name: "Client.txt", extensions: ["txt"] }],
+    properties: ["openFile"],
+  });
+
+  return canceled ? clientLog.status() : setClientLogPath(filePaths[0]);
 }
 
 /**
@@ -1254,8 +1290,10 @@ app.whenReady().then(() => {
   createOverlayWindow();
   createTray();
   registerShortcuts();
-  ensurePoeAssetsState();
-  void queueAutomaticPoeAssetSync();
+  void clientLog.watch(readClientLogPath());
+  if (POE_ASSET_EXTRACTION_ENABLED) {
+    void queueAutomaticPoeAssetSync();
+  }
   setupAutoUpdater();
 
   screen.on("display-added", ensureOverlayWindowPosition);
@@ -1277,6 +1315,35 @@ app.whenReady().then(() => {
   ipcMain.handle("pob:resolve-source", async (_event, sourceType: ImportSourceType, sourceValue: string) => {
     return resolvePobSource(sourceType, sourceValue);
   });
+
+  ipcMain.handle("buildplanner:export", async (event, target: unknown, files: unknown) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? exportBuildPlannerFiles(window, target, files) : null;
+  });
+
+  // P8: the "Next" file is rewritten without a dialog, but never over a file that is not ours.
+  ipcMain.handle("buildplanner:write-next", async (_event, content: unknown) => {
+    return writeNextFile(buildPlannerDir(app.getPath("documents")), parseNextFile(content));
+  });
+
+  ipcMain.handle("buildplanner:remove-next", async (_event, name: unknown) => {
+    if (typeof name !== "string" || name.length > 1000) throw new Error("Invalid build name");
+    return removeNextFile(buildPlannerDir(app.getPath("documents")), name);
+  });
+
+  ipcMain.handle("clientlog:get", async () => clientLog.status());
+
+  // P8: search texts for the game. Writing only; the text is neither kept nor logged.
+  ipcMain.handle("clipboard:write-text", async (_event, text: unknown) => {
+    if (typeof text === "string" && text.length <= 1000) clipboard.writeText(text);
+  });
+
+  ipcMain.handle("clientlog:choose", async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? chooseClientLog(window) : clientLog.status();
+  });
+
+  ipcMain.handle("clientlog:find", async () => setClientLogPath());
 
   ipcMain.handle("app:set-locale", async (_event, locale: string) => {
     if (!isSupportedLocale(locale)) {
@@ -1338,5 +1405,6 @@ app.on("before-quit", () => {
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
+  clientLog.stop();
   flushWindowState();
 });
