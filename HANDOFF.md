@@ -297,6 +297,13 @@ Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; aft
 - **P11 Zone cards**: own layout data per zone (JSON per act, keyed by the `areaId` from `Generating level N area`), an SVG `ZoneCard` in the overlay on zone change and `Ctrl+Shift+Z`. No Mobalytics or Campaign Codex content without written permission; links only.
 - **P12 Release**: free code signing for open source (e.g. SignPath Foundation), `data/community/` with its own licence and `SOURCES.md`, README, configurable hotkeys that never take Ctrl+F, Ctrl+C or Ctrl+V.
 
+### `Client.txt` facts for P8 and P11 (owner's log, 2026-12-17)
+
+- Passive points are logged: `[INFO Client N] Successfully allocated passive skill id: <sid>, name: <Name>` and `... Successfully unallocated passive skill id: ...`. `<sid>` is the node's `sid` in `tree.json` (e.g. `spells18`, `energy_shield_recovery30__`; trailing underscores belong to it). Only the own character, only changes (nothing at login). Attribute passives can log the same id 2-3 times within seconds; de-duplicate. Weapon-set allocations look like normal ones. No ascendancy allocation was in the log.
+- Quest rewards: `: You have received 2 Passive Skill Points.` and `: You have received 2 Weapon Set Passive Skill Points.`
+- Build Planner: `[DEBUG Client N] [BuildPlanner] Successfully loaded build 'file:C:/Users/<USER>/Documents/My Games/Path of Exile 2/BuildPlanner/<name>.build'`. The game watches the folder: adding, renaming or deleting a file reloads every `.build` file, also while the game has no focus. An in-place edit is not yet proven to do the same.
+- Act 1 area ids (level, name): G1_1 (1) The Riverbank, G1_2 (2) Clearfell, G1_3 (3) Mud Burrow, G1_4 (4) The Grelwood, G1_5 (5) The Red Vale, G1_6 (6) The Grim Tangle, G1_7 (7) Cemetery of the Eternals, G1_8 (9) Mausoleum of the Praetor, G1_9 (8-9) Tomb of the Consort, G1_11 (10) Hunting Grounds (no G1_10), G1_12 (11) Freythorn, G1_13_1 (12) Ogham Farmlands, G1_13_2 (13) Ogham Village, G1_14 (14) The Manor Ramparts, G1_15 (15) Ogham Manor; town G1_town Clearfell Encampment. Side areas `Conquerors_*` (ForestCamp, Village_Offense, NobleCemetery, Village_Defence, Prison, Caravan, FaridunGates). Act 2: G2_town The Ardura Caravan, G2_1 Vastiri Outskirts, G2_10_1 Mawdun Quarry, G2_10_2 Mawdun Mine, G2_2 Traitor's Passage, G2_3/G2_3a The Halani Gates, G2_4_1 Keth, G2_4_2 The Lost City, G2_4_3 Buried Shrines.
+
 ## Do not
 
 - Call Maxroll APIs or scrape the site.

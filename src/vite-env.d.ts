@@ -5,7 +5,13 @@ type ShortcutEventName =
   | "prev-tab"
   | "mark-objective"
   | "toggle-pin"
-  | "adjust-level";
+  | "adjust-level"
+  /** P8: show or hide the card of the next passive. */
+  | "next-passive"
+  | "passive-step-forward"
+  | "passive-step-back"
+  /** P8: copy a search text for the next passive; the player pastes it into the game. */
+  | "copy-passive-search";
 
 type ImportSourceType = "link" | "code" | "file";
 

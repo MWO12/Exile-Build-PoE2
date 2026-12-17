@@ -45,6 +45,10 @@ const HOTKEY_ACTIONS: Array<{ action: HotkeyAction; labelKey: TranslationKey }> 
   { action: "next-tab", labelKey: "settings.hotkeyNextTab" },
   { action: "prev-tab", labelKey: "settings.hotkeyPrevTab" },
   { action: "toggle-pin", labelKey: "settings.hotkeyPin" },
+  { action: "next-passive", labelKey: "settings.hotkeyNextPassive" },
+  { action: "passive-step-forward", labelKey: "settings.hotkeyPassiveForward" },
+  { action: "passive-step-back", labelKey: "settings.hotkeyPassiveBack" },
+  { action: "copy-passive-search", labelKey: "settings.hotkeyPassiveSearch" },
 ];
 
 /** Convert Electron accelerator string to a human-readable display. */

@@ -253,7 +253,23 @@ export interface UserProgress {
   currentStageId: string;
   completedChecklistIds: string[];
   pinnedItemIds: string[];
+  /**
+   * P8: passive steps taken per track of the build's plan (`services/passive-plan.ts`).
+   * Set by the player or by allocations in the game's log; a value set by hand stays
+   * until the next such event.
+   */
+  passiveSteps?: Partial<Record<"main" | "set1" | "set2" | "set3" | "asc", number>>;
   updatedAt: string;
+}
+
+/** P8: how the next passive point is shown. */
+export interface NextPassiveSettings {
+  /** How many upcoming passives the "Next" file and the map name, 1 to 5. */
+  count: number;
+  /** Write `<Build> - Next.build` into the game's Build Planner folder whenever the next step changes. */
+  writeNextFile: boolean;
+  /** Pulse the next passive on the map; off, or with reduced motion, a still ring marks it. */
+  pulse: boolean;
 }
 
 export interface AppState {
@@ -263,6 +279,7 @@ export interface AppState {
   activeTab: BuildTab;
   /** Overlay background opacity 0–100 (default 85). */
   overlayOpacity: number;
+  nextPassive: NextPassiveSettings;
 }
 
 export interface PoeAssetsState {

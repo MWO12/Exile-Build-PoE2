@@ -7,7 +7,8 @@ import {
   useReducer,
   useRef,
 } from "react";
-import { AppState, Build, BuildSourceType, BuildTab, UserProgress } from "@/domain/models";
+import { AppState, Build, BuildSourceType, BuildTab, NextPassiveSettings, UserProgress } from "@/domain/models";
+import { buildPassivePlan, type PlanTrackId, trackLength } from "@/services/passive-plan";
 import type { ChallengeDifficulty } from "@/domain/challenge";
 
 import { getBuildTabs, resolveBuildTab } from "@/services/build-tabs";
@@ -41,6 +42,11 @@ interface AppActions {
   togglePin: (buildId: string, itemId: string) => void;
   togglePinNextObjective: (buildId: string) => void;
   setOverlayOpacity: (opacity: number) => void;
+  /** P8: move the passive step counter of a track by `delta` steps (clamped to the plan). */
+  stepPassive: (buildId: string, track: PlanTrackId, delta: number) => void;
+  /** P8: set the passive step counter of a track (clamped to the plan). */
+  setPassiveSteps: (buildId: string, track: PlanTrackId, steps: number) => void;
+  setNextPassiveSettings: (settings: Partial<NextPassiveSettings>) => void;
 }
 
 interface AppStoreValue {
@@ -64,7 +70,31 @@ type Action =
   | { type: "mark-next-objective"; buildId: string }
   | { type: "toggle-pin"; buildId: string; itemId: string }
   | { type: "toggle-pin-next-objective"; buildId: string }
-  | { type: "set-overlay-opacity"; opacity: number };
+  | { type: "set-overlay-opacity"; opacity: number }
+  | { type: "step-passive"; buildId: string; track: PlanTrackId; delta: number }
+  | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
+  | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> };
+
+export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFile: false, pulse: true };
+
+function normalizeNextPassive(candidate?: Partial<NextPassiveSettings>): NextPassiveSettings {
+  const merged = { ...DEFAULT_NEXT_PASSIVE, ...candidate };
+  return { ...merged, count: Math.max(1, Math.min(5, Math.round(merged.count) || 1)) };
+}
+
+/** Puts a track's counter at `steps`, kept between 0 and the length of the track. */
+function setPassiveSteps(state: AppState, buildId: string, track: PlanTrackId, steps: (current: number) => number) {
+  const build = state.builds.find((entry) => entry.id === buildId);
+  if (!build?.pob) return state;
+
+  const length = trackLength(buildPassivePlan(build.pob), track);
+
+  return updateProgress(state, buildId, (progress) => {
+    const current = progress.passiveSteps?.[track] ?? 0;
+    const next = Math.max(0, Math.min(length, steps(current)));
+    return next === current ? progress : { ...progress, passiveSteps: { ...progress.passiveSteps, [track]: next } };
+  });
+}
 
 const defaultState: AppState = {
   builds: [],
@@ -72,6 +102,7 @@ const defaultState: AppState = {
   progressByBuildId: {},
   activeTab: "overview",
   overlayOpacity: 85,
+  nextPassive: DEFAULT_NEXT_PASSIVE,
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -91,6 +122,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     progressByBuildId: candidate.progressByBuildId ?? {},
     activeTab: candidate.activeTab ?? "overview",
     overlayOpacity: candidate.overlayOpacity ?? 85,
+    nextPassive: normalizeNextPassive(candidate.nextPassive),
   };
 }
 
@@ -371,6 +403,12 @@ export function reducer(state: AppState, action: Action): AppState {
         ...state,
         overlayOpacity: Math.max(20, Math.min(100, action.opacity)),
       };
+    case "step-passive":
+      return setPassiveSteps(state, action.buildId, action.track, (current) => current + action.delta);
+    case "set-passive-steps":
+      return setPassiveSteps(state, action.buildId, action.track, () => action.steps);
+    case "set-next-passive-settings":
+      return { ...state, nextPassive: normalizeNextPassive({ ...state.nextPassive, ...action.settings }) };
     default:
       return state;
   }
@@ -468,6 +506,9 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       dispatch({ type: "toggle-pin-next-objective", buildId }),
     setOverlayOpacity: (opacity) =>
       dispatch({ type: "set-overlay-opacity", opacity }),
+    stepPassive: (buildId, track, delta) => dispatch({ type: "step-passive", buildId, track, delta }),
+    setPassiveSteps: (buildId, track, steps) => dispatch({ type: "set-passive-steps", buildId, track, steps }),
+    setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
   }), []);
 
   const value = useMemo<AppStoreValue>(() => ({ state, actions }), [state, actions]);

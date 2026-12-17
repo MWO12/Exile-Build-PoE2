@@ -28,10 +28,10 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
-| P8 | Nächster Passivpunkt | 0 / 10 | in Arbeit |
+| P8 | Nächster Passivpunkt | 1 / 10 | in Arbeit |
 | P9 | Item-Check per Strg+C | 0 / 10 | offen |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
-| P11 | Zonen-Karten (Kampagnen-Pathing) | 0 / 9 | offen |
+| P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
 | P12 | Release und Lizenzen | 0 / 4 | offen |
 
 ## Aufgaben
@@ -132,7 +132,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Aufgabe | Status | Notiz |
 |---|---|---|
 | Reihenfolge der Passivpunkte ableiten | offen | .build: Allocation Step. PoB2: neue Knoten zwischen zwei Loadouts per kürzestem Weg (BFS) ordnen, Waffensets getrennt; nicht Eindeutiges sagen statt raten |
-| Klären: protokolliert die Client.txt das Setzen von Passivpunkten? | in Arbeit | Offener Punkt 8, Auswertung von Maurices Log |
+| Klären: protokolliert die Client.txt das Setzen von Passivpunkten? | erledigt | Ja: jede Zuweisung und Rücknahme mit Knoten-ID, dazu Quest-Belohnungen. Der Zähler kann mitlaufen; Waffenset-Punkte sind im Log nicht unterscheidbar |
 | Schrittzähler pro Build | offen | Weiter und zurück per Klick und Hotkey; Vorschlag aus dem Level überschreibt Handeingaben nicht stillschweigend |
 | Weg A: Next-Datei für den Build Planner | offen | Nur die nächsten N Passives (Standard 1, höchstens 5), ohne level_interval; eigene Datei ohne Rückfrage überschreiben, fremde nie |
 | Klären: Farb-Markup in additional_text | in Arbeit | Offener Punkt 10 |
@@ -173,7 +173,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Echte areaIds der Akt-1-Zonen aus dem Log | in Arbeit | Offener Punkt 15 |
+| Echte areaIds der Akt-1-Zonen aus dem Log | erledigt | G1_1 bis G1_15 (ohne G1_10), Stadt G1_town; Akt 2 teilweise. Tabelle in HANDOFF.md |
 | Erlaubnis vom Campaign Codex | offen | Offener Punkt 14, fragt Maurice. Bis dahin nichts davon verwenden |
 | Datenformat und Schema-Test | offen | Eine JSON-Datei pro Akt; Pflichtfelder, gültige Richtungen, areaId eindeutig |
 | ZoneCard mit SVG | offen | Kompass, Mini-Schema pro Variante, Regeln, Erkennungsmerkmale, Verlässlichkeit, Quelle, Build-Bezug |
@@ -214,14 +214,14 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 5 | Herkunft der GGG-IDs für .build | Claude Code | beantwortet | Die PoB2-Daten reichen: 1331 von 1331 Passiv-IDs und 168 von 168 Skill-IDs stimmen überein. Slot der Charms: siehe Punkt 7 |
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
 | 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | beantwortet | Ja. Vergleich im Spiel: mit Flask1 erscheint der Charm, mit Trinket1 (so machen es andere Planner) nicht |
-| 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | in Arbeit | Für P8, Auswertung von Maurices Log |
-| 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | offen | Für P8 |
+| 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | beantwortet | Ja: „Successfully allocated/unallocated passive skill id: <id>, name: <Name>“ (88 bzw. 5 Mal), nur für den eigenen Charakter, nur Änderungen, kein Stand beim Einloggen |
+| 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | in Arbeit | Laut Log beobachtet das Spiel den Ordner und lädt bei jeder Änderung alle Dateien neu (auch ohne Fokus). Bearbeiten einer vorhandenen Datei noch nicht belegt |
 | 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | in Arbeit | Für P8: GGG-Doku, echte Dateien |
 | 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | offen | Für P9: Rare, Unique, Magic, Gem, Charm, Flask, Jewel, verschiedene Slots |
 | 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
 | 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Für P8 und P10 |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
-| 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | in Arbeit | Für P11 |
+| 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
 | 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | offen | Für P12 |
 
 ## Verlauf
@@ -266,3 +266,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 36 | P7 | Maurice möchte Builds von Maxroll in der App sehen. Maxroll bietet nur .build-Dateien an, also lernt die App, sie zu importieren |
 | 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
 | 38 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
+| 39 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |

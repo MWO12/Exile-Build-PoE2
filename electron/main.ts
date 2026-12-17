@@ -14,7 +14,13 @@ type ShortcutName =
   | "prev-tab"
   | "mark-objective"
   | "toggle-pin"
-  | "adjust-level";
+  | "adjust-level"
+  /** P8: show or hide the card of the next passive. */
+  | "next-passive"
+  | "passive-step-forward"
+  | "passive-step-back"
+  /** P8: copy a search text for the next passive; the player pastes it into the game. */
+  | "copy-passive-search";
 
 type HotkeyAction = ShortcutName | "toggle-overlay";
 
@@ -33,6 +39,10 @@ const DEFAULT_HOTKEYS: HotkeyConfig = {
   "mark-objective": "CommandOrControl+Shift+M",
   "toggle-pin": "CommandOrControl+Shift+P",
   "adjust-level": "CommandOrControl+Shift+L",
+  "next-passive": "CommandOrControl+Shift+N",
+  "passive-step-forward": "CommandOrControl+Shift+.",
+  "passive-step-back": "CommandOrControl+Shift+,",
+  "copy-passive-search": "CommandOrControl+Shift+K",
 };
 
 type ImportSourceType = "link" | "code" | "file";
