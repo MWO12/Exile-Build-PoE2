@@ -1549,6 +1549,54 @@ body[data-view="main"] {
   cursor: grabbing;
 }
 
+.eb-tree-map[hidden] {
+  display: none;
+}
+
+/* The marks of the next passive lie on a canvas of their own, so the pulse never repaints the tree. */
+.eb-tree-map .eb-tree-marks {
+  position: absolute;
+  inset: 0;
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+}
+
+.eb-tree-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-tree-switch input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--route);
+  cursor: inherit;
+}
+
+.eb-tree-legend .eb-tree-mark-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Overlay: the small section around the next passive. */
+.eb-tree--mini .eb-tree-map {
+  height: 210px;
+}
+
+.eb-tree--mini .eb-tree-map canvas {
+  cursor: var(--cursor-default), default;
+}
+
+.eb-tree--mini > .eb-meta {
+  margin-bottom: 6px;
+}
+
 .eb-tree-tip {
   position: absolute;
   z-index: 5;
@@ -1599,6 +1647,10 @@ body[data-view="main"] {
 @container (max-width: 640px) {
   .eb-tree-map {
     height: 300px;
+  }
+
+  .eb-tree--mini .eb-tree-map {
+    height: 180px;
   }
 
   .eb-tree-legend {
