@@ -259,6 +259,10 @@ export interface UserProgress {
    * until the next such event.
    */
   passiveSteps?: Partial<Record<"main" | "set1" | "set2" | "set3" | "asc", number>>;
+  /** P8: the last move of `passiveSteps` that came from the game's log, for a note in the view. */
+  passiveLog?: { name: string; allocated: boolean; track: "main" | "set1" | "set2" | "set3" | "asc"; steps: number };
+  /** P8: passive points from quests, typed by the player; absent, the count from the log is used. */
+  passiveQuestPoints?: number;
   updatedAt: string;
 }
 
@@ -280,6 +284,8 @@ export interface AppState {
   /** Overlay background opacity 0–100 (default 85). */
   overlayOpacity: number;
   nextPassive: NextPassiveSettings;
+  /** P8: `seq` of the last passive event from the game's log that was applied, so none counts twice. */
+  passiveLogSeq?: number;
 }
 
 export interface PoeAssetsState {

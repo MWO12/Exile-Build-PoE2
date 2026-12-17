@@ -1,7 +1,7 @@
 /**
- * Follows the game's `Client.txt`: level-ups and zone changes. Read-only, and kept free of
- * Electron so it can be tested. The log also holds chat, so only lines of the exact shapes
- * below are used and nothing else leaves this module.
+ * Follows the game's `Client.txt`: level-ups, zone changes and passive points. Read-only, and
+ * kept free of Electron so it can be tested. The log also holds chat, so only lines of the exact
+ * shapes below are used and nothing else leaves this module.
  */
 
 import fs from "node:fs";
@@ -24,6 +24,30 @@ export interface LogArea {
   name?: string;
 }
 
+/**
+ * A passive the player allocated or refunded (P8). The game logs these for the own character
+ * only, and only the change, nothing at login.
+ */
+export interface LogPassiveEvent {
+  /**
+   * Grows with every event, also across app starts and files: the start of the reading in ms
+   * × 1000 plus a count. The app applies each event once by remembering the last one.
+   */
+  seq: number;
+  allocated: boolean;
+  /** The node's `sid` in tree.json; trailing underscores belong to it. */
+  id: string;
+  name: string;
+  /** The own character that levelled up last before the event, if the log named one yet. */
+  character?: string;
+}
+
+/** Passive points from quest rewards, counted per character over the whole log that was read. */
+export interface LogQuestPoints {
+  passive: number;
+  weaponSet: number;
+}
+
 export interface ClientLogStatus {
   path?: string;
   /** The user picked the file; otherwise it was found in a known folder. */
@@ -32,6 +56,10 @@ export interface ClientLogStatus {
   /** Last level-up first. */
   characters: LogCharacter[];
   area?: LogArea;
+  /** Passive events written since the app started reading, oldest first, at most the last 50. */
+  passiveEvents: LogPassiveEvent[];
+  /** Keyed by character name; history counts too. */
+  questPoints: Record<string, LogQuestPoints>;
 }
 
 const POLL_INTERVAL_MS = 1000;
@@ -42,6 +70,10 @@ const HISTORY_BYTES = 32 * 1024 * 1024;
 const CHUNK_BYTES = 1024 * 1024;
 /** A zone in a log that has been silent for longer belongs to a past session. */
 const AREA_MAX_AGE_MS = 10 * 60 * 1000;
+/** Passive events handed to the app; it polls every second, so a few are plenty. */
+const PASSIVE_EVENTS_KEPT = 50;
+/** Attribute passives log the same line two or three times within seconds. */
+const PASSIVE_REPEAT_MS = 10 * 1000;
 
 /* ── Lines ── */
 
@@ -52,6 +84,9 @@ const LEVEL_UP = new RegExp(PREFIX + String.raw`: (\S+) \(([^()]+)\) is now leve
 const JOINED = new RegExp(PREFIX + String.raw`: (\S+) has joined the area\.$`);
 const AREA = new RegExp(PREFIX + String.raw`Generating level (\d+) area "([^"]+)" with seed \d+$`);
 const AREA_NAME = new RegExp(PREFIX + String.raw`\[SCENE\] Set Source \[(.+)\]$`);
+// Chat puts a sender and a colon right after the bracket, so it cannot fake these either.
+const PASSIVE = new RegExp(PREFIX + String.raw`Successfully (allocated|unallocated) passive skill id: ([^\s,]+), name: (.+)$`);
+const QUEST_POINTS = new RegExp(PREFIX + String.raw`: You have received (\d{1,2}) (Weapon Set )?Passive Skill Points?\.$`);
 const NEW_SESSION = /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d \*{5} LOG FILE OPENING \*{5}$/;
 const TIMESTAMP = /^(\d{4})\/(\d\d)\/(\d\d) (\d\d):(\d\d):(\d\d) /;
 /** Written for the world map and loading screens. */
@@ -61,8 +96,18 @@ export class ClientLogTracker {
   area?: LogArea;
   /** Local time of the last line that has one. */
   lastLineAt = 0;
+  /**
+   * Set once the history is read. Before that, passive events are not kept: they happened
+   * before the app ran and must not move the step counter again.
+   */
+  isLive = false;
+  readonly passiveEvents: LogPassiveEvent[] = [];
+  readonly questPoints: Record<string, LogQuestPoints> = {};
   private characters = new Map<string, LogCharacter>();
   private joined = new Set<string>();
+  private lastPassiveAt = 0;
+
+  constructor(private nextSeq = Date.now() * 1000) {}
 
   /** Returns whether anything the app shows has changed. */
   read(line: string): boolean {
@@ -95,6 +140,36 @@ export class ClientLogTracker {
       return true;
     }
 
+    const passive = PASSIVE.exec(line);
+
+    if (passive) {
+      if (!this.isLive) return false;
+
+      const [, change, id, name] = passive;
+      const allocated = change === "allocated";
+      const last = this.passiveEvents.at(-1);
+      const isRepeat =
+        last?.id === id && last.allocated === allocated && this.lastLineAt - this.lastPassiveAt < PASSIVE_REPEAT_MS;
+      this.lastPassiveAt = this.lastLineAt;
+
+      if (isRepeat) return false;
+
+      this.passiveEvents.push({ seq: this.nextSeq++, allocated, id, name, character: this.ownCharacter() });
+      if (this.passiveEvents.length > PASSIVE_EVENTS_KEPT) this.passiveEvents.shift();
+      return true;
+    }
+
+    const questPoints = QUEST_POINTS.exec(line);
+
+    if (questPoints) {
+      const character = this.ownCharacter();
+      if (!character) return false;
+
+      const points = (this.questPoints[character] ??= { passive: 0, weaponSet: 0 });
+      points[questPoints[2] ? "weaponSet" : "passive"] += Number(questPoints[1]);
+      return true;
+    }
+
     const area = AREA.exec(line);
 
     if (area) {
@@ -119,6 +194,14 @@ export class ClientLogTracker {
 
   listCharacters() {
     return [...this.characters.values()].reverse();
+  }
+
+  /**
+   * The log never names the player's character outright. The last one to level up that was not
+   * seen joining the area is the best guess; switching characters without a level-up fools it.
+   */
+  private ownCharacter() {
+    return this.listCharacters().find((character) => !character.isPartyMember)?.name;
   }
 }
 
@@ -287,6 +370,8 @@ export class ClientLogWatcher {
       isFound: this.isFound,
       characters: this.tracker.listCharacters(),
       area: this.tracker.area,
+      passiveEvents: [...this.tracker.passiveEvents],
+      questPoints: structuredClone(this.tracker.questPoints),
     };
   }
 
@@ -313,6 +398,8 @@ export class ClientLogWatcher {
         if (isFound && isFirstRead && Date.now() - tracker.lastLineAt > AREA_MAX_AGE_MS) {
           tracker.area = undefined;
         }
+
+        tracker.isLive ||= isFound;
 
         changed ||= isFound !== this.isFound;
         this.isFound = isFound;

@@ -11,6 +11,10 @@ const levelUp = (name: string, level: number, className = "Witch") =>
 const area = (id: string, level: number) =>
   `2026/12/15 11:14:29 9565500 2caa05ff [DEBUG Client 26012] Generating level ${level} area "${id}" with seed 1`;
 const scene = (name: string) => info(`[SCENE] Set Source [${name}]`);
+/** Passive lines of the owner's log of 2026-12-17; only the time differs. */
+const passive = (id: string, name: string, allocated = true, time = "10:55:30") =>
+  `2026/12/15 ${time} 1201605671 f4ab40f7 [INFO Client 137696] Successfully ${allocated ? "allocated" : "unallocated"} passive skill id: ${id}, name: ${name}`;
+const questPoints = (weaponSet = false) => info(`: You have received 2 ${weaponSet ? "Weapon Set " : ""}Passive Skill Points.`);
 
 const track = (...lines: string[]) => {
   const tracker = new ClientLogTracker();
@@ -59,6 +63,97 @@ describe("ClientLogTracker", () => {
 
     tracker.read("2026/12/15 18:52:25 ***** LOG FILE OPENING *****");
     expect(tracker.area).toBeUndefined();
+  });
+
+  describe("passive points", () => {
+    const live = (...lines: string[]) => {
+      const tracker = new ClientLogTracker(100);
+      tracker.isLive = true;
+      lines.forEach((line) => tracker.read(line));
+      return tracker;
+    };
+
+    it("keeps allocations once live, with the own character and a growing number", () => {
+      const tracker = live(
+        levelUp("Aria", 17),
+        passive("spells18", "Spell Damage"),
+        passive("energy_shield_recovery30__", "Energy Shield Delay"),
+        passive("spell_suppression11+", "Attribute", false),
+      );
+
+      expect(tracker.passiveEvents).toEqual([
+        { seq: 100, allocated: true, id: "spells18", name: "Spell Damage", character: "Aria" },
+        { seq: 101, allocated: true, id: "energy_shield_recovery30__", name: "Energy Shield Delay", character: "Aria" },
+        { seq: 102, allocated: false, id: "spell_suppression11+", name: "Attribute", character: "Aria" },
+      ]);
+    });
+
+    it("does not keep the history read at the start", () => {
+      const tracker = track(levelUp("Aria", 17), passive("spells18", "Spell Damage"));
+
+      expect(tracker.passiveEvents).toEqual([]);
+      tracker.isLive = true;
+      expect(tracker.read(passive("spells15", "Spell Damage"))).toBe(true);
+      expect(tracker.passiveEvents.map(({ id }) => id)).toEqual(["spells15"]);
+    });
+
+    it("counts a repeated attribute line once, but not a later or opposite one", () => {
+      const tracker = live(
+        passive("intelligence16", "Attribute", true, "16:39:09"),
+        passive("intelligence16", "Attribute", true, "16:39:13"),
+        passive("intelligence16", "Attribute", true, "16:39:15"),
+        passive("intelligence16", "Attribute", false, "16:39:20"),
+        passive("intelligence16", "Attribute", true, "16:39:22"),
+        passive("intelligence16", "Attribute", true, "16:45:00"),
+      );
+
+      expect(tracker.passiveEvents.map(({ allocated }) => allocated)).toEqual([true, false, true, true]);
+    });
+
+    it("leaves the character open before a level-up and skips party members", () => {
+      const joined = (name: string) => info(`: ${name} has joined the area.`);
+      const tracker = live(passive("spells18", "Spell Damage"), levelUp("Aria", 5), joined("Bram"), levelUp("Bram", 9));
+      tracker.read(passive("spells15", "Spell Damage"));
+
+      expect(tracker.passiveEvents.map(({ character }) => character)).toEqual([undefined, "Aria"]);
+    });
+
+    it("keeps the last 50 events", () => {
+      const tracker = live(...Array.from({ length: 60 }, (_, index) => passive(`spells${index}`, "Spell Damage")));
+
+      expect(tracker.passiveEvents).toHaveLength(50);
+      expect(tracker.passiveEvents[0]).toMatchObject({ seq: 110, id: "spells10" });
+    });
+
+    it("counts quest points per character, from the history too", () => {
+      const tracker = track(
+        questPoints(),
+        levelUp("Aria", 20),
+        questPoints(),
+        questPoints(true),
+        levelUp("Bram", 30, "Warrior"),
+        questPoints(),
+        levelUp("Aria", 21),
+        questPoints(),
+      );
+
+      expect(tracker.questPoints).toEqual({ Aria: { passive: 4, weaponSet: 2 }, Bram: { passive: 2, weaponSet: 0 } });
+    });
+
+    it("ignores chat that imitates passive lines", () => {
+      const tracker = live(
+        levelUp("Aria", 20),
+        ...["Bram", "#Bram", "@From Bram", "%Bram"].flatMap((sender) => [
+          info(`${sender}: Successfully allocated passive skill id: spells18, name: Spell Damage`),
+          info(`${sender}: : You have received 2 Passive Skill Points.`),
+          info(`${sender}: You have received 2 Passive Skill Points.`),
+        ]),
+        info("Successfully allocated passive skill id: spells18, name: Spell Damage"),
+      );
+
+      expect(tracker.passiveEvents).toHaveLength(1);
+      expect(tracker.questPoints).toEqual({});
+    });
   });
 
   it("reports only what changes the display", () => {
@@ -154,6 +249,8 @@ describe("files", () => {
         isFound: true,
         characters: [{ name: "Aria", className: "Witch", level: 17, isPartyMember: false }],
         area: { id: "G1_15", level: 15, name: "Ogham Manor" },
+        passiveEvents: [],
+        questPoints: {},
       });
 
       onChange.mockClear();
@@ -161,6 +258,24 @@ describe("files", () => {
       await nextChange(onChange);
       watcher.stop();
       expect(onChange.mock.calls[0][0].characters[0].level).toBe(18);
+    });
+
+    it("hands on the passives allocated after the start, not those before", async () => {
+      fs.writeFileSync(log, `${levelUp("Aria", 17)}\n${passive("spells18", "Spell Damage")}\n${questPoints()}\n`);
+      const onChange = vi.fn();
+      const watcher = new ClientLogWatcher(() => log, onChange);
+      const initial = await watcher.watch();
+
+      expect([initial.passiveEvents, initial.questPoints]).toEqual([[], { Aria: { passive: 2, weaponSet: 0 } }]);
+
+      onChange.mockClear();
+      fs.appendFileSync(log, `${passive("spells15", "Spell Damage")}\n`);
+      await nextChange(onChange);
+      watcher.stop();
+      const [event] = onChange.mock.calls[0][0].passiveEvents;
+      expect(event).toMatchObject({ allocated: true, id: "spells15", character: "Aria" });
+      // Counted from the start of the reading, so a later start never repeats a number.
+      expect(event.seq).toBeGreaterThanOrEqual(new Date(2026, 11, 15, 11, 0).getTime() * 1000);
     });
 
     it("does not show the zone of a past session", async () => {
@@ -177,7 +292,14 @@ describe("files", () => {
       const onChange = vi.fn();
       const watcher = new ClientLogWatcher(() => log, onChange);
 
-      expect(await watcher.watch(chosen)).toEqual({ path: chosen, isCustomPath: true, isFound: false, characters: [] });
+      expect(await watcher.watch(chosen)).toEqual({
+        path: chosen,
+        isCustomPath: true,
+        isFound: false,
+        characters: [],
+        passiveEvents: [],
+        questPoints: {},
+      });
       fs.writeFileSync(chosen, `${levelUp("Cleo", 3)}\n`);
       await nextChange(onChange);
       watcher.stop();

@@ -3,6 +3,7 @@ import { sanitizePobInlineText } from "@/services/pob-display";
 import { BUNDLED_TREE_VERSION, type PassiveEntry, type PassiveOverview, describeOrder, weaponSetName } from "@/services/pob2-view";
 import { JewelList } from "@/components/poe2/GearView";
 import { PassiveTree } from "@/components/poe2/PassiveTree";
+import { PassiveStepControls } from "@/components/poe2/PassiveStepControls";
 import { useI18n } from "@/i18n";
 
 export function PassiveList({ title, entries }: { title: string; entries: PassiveEntry[] }) {
@@ -83,6 +84,8 @@ export function PassivesView({ spec, overview, previous }: PassivesViewProps) {
           </div>
         ))}
       </dl>
+
+      <PassiveStepControls />
 
       {spec.treeVersion && spec.treeVersion !== BUNDLED_TREE_VERSION && (
         <p className="eb-hint">
