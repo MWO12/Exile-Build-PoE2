@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 532 | 27 Dateien; Baseline war 343 |
+| Tests grün | 652 | 33 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -28,7 +28,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
-| P8 | Nächster Passivpunkt | 2 / 10 | in Arbeit |
+| P8 | Nächster Passivpunkt | 8 / 10 | in Arbeit |
 | P9 | Item-Check per Strg+C | 0 / 10 | offen |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
@@ -131,15 +131,15 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Reihenfolge der Passivpunkte ableiten | offen | .build: Allocation Step. PoB2: neue Knoten zwischen zwei Loadouts per kürzestem Weg (BFS) ordnen, Waffensets getrennt; nicht Eindeutiges sagen statt raten |
+| Reihenfolge der Passivpunkte ableiten | erledigt | Neues Modul passive-plan.ts. .build: Allocation Step. PoB2: zum nächstgelegenen Notable, Keystone oder Jewel-Slot auf kürzestem Weg (BFS), Loadout für Loadout; Spuren für Hauptbaum, Waffensets und Ascendancy. Wo mehrere Wege gleich kurz sind, steht „geschätzt“ (etwa 30 % der Schritte) |
 | Klären: protokolliert die Client.txt das Setzen von Passivpunkten? | erledigt | Ja: jede Zuweisung und Rücknahme mit Knoten-ID, dazu Quest-Belohnungen. Der Zähler kann mitlaufen; Waffenset-Punkte sind im Log nicht unterscheidbar |
-| Schrittzähler pro Build | offen | Weiter und zurück per Klick und Hotkey; Vorschlag aus dem Level überschreibt Handeingaben nicht stillschweigend |
-| Weg A: Next-Datei für den Build Planner | offen | Nur die nächsten N Passives (Standard 1, höchstens 5), ohne level_interval; eigene Datei ohne Rückfrage überschreiben, fremde nie |
+| Schrittzähler pro Build | erledigt | Pro Spur „Punkt gesetzt“ und „zurück“, Hotkeys Strg+Umschalt+. und +,. Läuft mit dem Log des verknüpften Charakters mit (setzen und zurücknehmen). Vorschlag aus Level und Quest-Punkten nur zum Übernehmen. Bleibt beim erneuten Import erhalten |
+| Weg A: Next-Datei für den Build Planner | erledigt | Schalter und Anzahl (1–5) im Export-Menü. `<Build> - Next.build` mit den nächsten Passives jeder Spur, ohne level_interval, der nächste in Ember-Rot und fett. Schreibt über temporäre Datei und Umbenennen; fremde Dateien bleiben unberührt, Löschen nur nach Rückfrage |
 | Klären: Farb-Markup in additional_text | erledigt | `<tag>{Text}`; belegt durch GGG-Doku und echte Dateien: `<b>`, `<i>`, `<s>`, `<m>` und `<rgb(R, G, B)>`, verschachtelbar. Geschweifte Klammern lassen sich nicht maskieren |
-| Weg B: Hinweiskarte und Suchbegriff kopieren | offen | Hotkey Ctrl+Shift+N; Suchtext möglichst eindeutig, sonst sagen, wie viele Knoten er trifft |
-| Weg C: nächsten Knoten im Baum markieren | offen | Ember-Rot pulsierend, folgende Knoten und neue des Loadouts dezent; abschaltbar, prefers-reduced-motion; Mini-Ausschnitt im Overlay |
-| Tests | offen | Reihenfolge für alle fünf Fixtures und die .build-Testbuilds; Schrittzähler: weiter, zurück, Level-up, Neustart, Loadout-Wechsel |
-| Prüfung in der laufenden App | offen | App und Overlay, mit und ohne reduzierte Bewegung |
+| Weg B: Hinweiskarte und Suchbegriff kopieren | erledigt | Karte im Passives-Tab und im Overlay (Strg+Umschalt+N, holt das Overlay hervor). Suchtext aus Stat-Zeilen in Anführungszeichen, sagt wie viele Knoten er trifft und nennt das nächste Notable. Strg+Umschalt+K kopiert, die App schreibt nur in die Zwischenablage |
+| Weg C: nächsten Knoten im Baum markieren | erledigt | Nächster Punkt pulsiert in Ember-Rot, die folgenden gestrichelt, neue des Loadouts dezent (schließt den Rest aus P6). „Pulsieren“ abschaltbar, bei reduzierter Bewegung ein ruhiger Doppelring. „Zum nächsten Punkt“, Mini-Ausschnitt im Overlay |
+| Tests | erledigt | 120 neue Tests, insgesamt 652 grün: Reihenfolge aller fünf Fixtures und erfundener .build-Builds, Zähler (weiter, zurück, Level-up, Neustart, Loadout-Wechsel, Log, erneuter Import), Next-Datei, Suchtext, Markierungen |
+| Prüfung in der laufenden App | in Arbeit | Im Browser geprüft: Karte, Zähler, Markierung, Sprung zum Punkt, Overlay-Breite. Electron-App (Hotkeys, Log, Next-Datei, Zwischenablage) läuft |
 | Prüfung im Spiel | offen | Maurice: lädt das Spiel die Next-Datei, auch geändert im laufenden Spiel? (Offener Punkt 9) |
 
 ### P9 Item-Check per Strg+C
@@ -268,3 +268,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 38 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
 | 39 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |
 | 40 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
+| 41 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |

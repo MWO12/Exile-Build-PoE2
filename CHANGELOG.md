@@ -46,6 +46,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Next passive point: the app orders the passives of a build (the author's steps from `.build`
+  files, otherwise the shortest way to the next notable), counts the points taken per tree, weapon
+  set and ascendancy, and follows the allocations in `Client.txt`. The next passive pulses on the
+  map and in the overlay (still with reduced motion), a card names it with a search text to paste
+  into the game's passive tree search (`Ctrl+Shift+N` shows the card, `Ctrl+Shift+K` copies the
+  text, `Ctrl+Shift+.` and `Ctrl+Shift+,` move the counter), and an optional `<Build> - Next.build`
+  file shows the next passives in the in-game Build Planner. The app only writes to the
+  clipboard and never sends keys to the game.
 - Import of `.build` files, the format of the in-game Build Planner, which sites such as Maxroll
   offer for download. Several files can be picked or dropped at once; the files of one build
   become one entry, with a loadout for each level at which passives, skills or gear change.

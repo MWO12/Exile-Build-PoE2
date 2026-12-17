@@ -39,7 +39,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
-| P8 Next passive point | in progress |
+| P8 Next passive point | built, 652 tests green; checked in the browser; Electron check and in-game test open |
 | P9 Item check via Ctrl+C | open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
@@ -47,7 +47,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652.
 
 ## What exists (P1)
 
@@ -303,6 +303,27 @@ Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; aft
 - Quest rewards: `: You have received 2 Passive Skill Points.` and `: You have received 2 Weapon Set Passive Skill Points.`
 - Build Planner: `[DEBUG Client N] [BuildPlanner] Successfully loaded build 'file:C:/Users/<USER>/Documents/My Games/Path of Exile 2/BuildPlanner/<name>.build'`. The game watches the folder: adding, renaming or deleting a file reloads every `.build` file, also while the game has no focus. An in-place edit is not yet proven to do the same.
 - Act 1 area ids (level, name): G1_1 (1) The Riverbank, G1_2 (2) Clearfell, G1_3 (3) Mud Burrow, G1_4 (4) The Grelwood, G1_5 (5) The Red Vale, G1_6 (6) The Grim Tangle, G1_7 (7) Cemetery of the Eternals, G1_8 (9) Mausoleum of the Praetor, G1_9 (8-9) Tomb of the Consort, G1_11 (10) Hunting Grounds (no G1_10), G1_12 (11) Freythorn, G1_13_1 (12) Ogham Farmlands, G1_13_2 (13) Ogham Village, G1_14 (14) The Manor Ramparts, G1_15 (15) Ogham Manor; town G1_town Clearfell Encampment. Side areas `Conquerors_*` (ForestCamp, Village_Offense, NobleCemetery, Village_Defence, Prison, Caravan, FaridunGates). Act 2: G2_town The Ardura Caravan, G2_1 Vastiri Outskirts, G2_10_1 Mawdun Quarry, G2_10_2 Mawdun Mine, G2_2 Traitor's Passage, G2_3/G2_3a The Halani Gates, G2_4_1 Keth, G2_4_2 The Lost City, G2_4_3 Buried Shrines.
+
+### P8 Next passive point (built 2026-12-17)
+
+| File | Purpose |
+|---|---|
+| `src/services/passive-plan.ts` | the order of all passives of a build, one track per point pool (`main`, `set1`..`set3`, `asc`); algorithm in the module header. Tests: `passive-plan.test.ts` |
+| `src/services/passive-progress.ts`, `src/store/app-store.tsx` | step counter (`UserProgress.passiveSteps`), log events, level suggestion. Tests: `src/store/__tests__/passive-steps.test.ts` |
+| `electron/client-log.ts` | passive allocation and quest-point lines; `passiveEvents` and `questPoints` in the status |
+| `src/components/poe2/PassiveStepControls.tsx` | counter per track, suggestion, quest points |
+| `src/services/build-planner-export.ts` (`createNextPlannerFile`), `electron/build-planner.ts`, `src/components/poe2/NextFileSettings.tsx` | way A, the `<Build> - Next.build` file; IPC `buildplanner:write-next`, `buildplanner:remove-next` |
+| `src/services/passive-search.ts`, `src/components/poe2/NextPassiveCard.tsx`, `src/services/clipboard.ts` | way B, hint card and search text; IPC `clipboard:write-text` (write only) |
+| `src/services/passive-marks.ts`, `src/components/poe2/PassiveTree.tsx` | way C, marks on the map, pulse, mini map in the overlay |
+
+Decisions:
+- The plan spans every loadout of the class, so the counter does not depend on the loadout shown. PoB2 exports have no order: the plan walks to the nearest notable, keystone or jewel socket on a shortest path; ties are broken by node id and marked `guess` (about 30 % of the steps). Weapon-set tracks may pass through the loadout's main-tree passives. Oracle's `unlock` rule is not modelled.
+- The log moves the counter of the build whose linked character levelled last: allocating step k sets the track to at least k, unallocating to at most k-1. Only events after app start count (`seq` persisted in `AppState.passiveLogSeq`, so both windows apply each event once). The log cannot tell weapon-set points apart; a node in a set track counts there. The level only suggests a step (level - 1 + quest points).
+- Hotkeys: `Ctrl+Shift+N` card (brings up a hidden overlay), `Ctrl+Shift+.` / `Ctrl+Shift+,` step, `Ctrl+Shift+K` copy the search text. Step and copy run in the main window only.
+- Next file: off by default; N 1 to 5; the first passive of each track in `<rgb(240, 87, 58)>{<b>{...}}`. Recognised as ours by `author: "Exile Build PoE2 (Next)"` plus the ` - Next` name; anything else is never overwritten. Written via temp file and rename, only when the content changes. A new file name per step was not built.
+- Search text: quoted runs of words from the stat lines, cut at search-syntax characters, so nothing needs escaping; pairs of lines when one is not unique. Names only when no stat text is unique, because name matching is unverified. Default limit 250.
+
+Open for P8: check in the built Electron app (hotkeys, log, Next file, clipboard); in-game test by the owner (does the game reload a rewritten Next file and show the markup; do the search texts light up the right passives; are node names searched).
 
 ### Markup and in-game search (research 2026-12-17)
 
