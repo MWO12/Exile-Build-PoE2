@@ -32,10 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Builds without named loadouts no longer show "Default" in objectives and stage names.
 - Tab names are translated (English and German; other languages fall back to English).
 - New app icon.
+- README, CONTRIBUTING and SECURITY describe the PoE2 fork (supported versions 0.1.x), and the
+  release workflow titles its releases "Exile Build PoE2 v<version>".
 - Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
 
 ### Fixed
 
+- Removing the game's markup from `.build` texts now repeats until nothing changes, also for
+  tags that were cut off. Removing one open tag could leave another one behind. CodeQL reported
+  this as "incomplete multi-character sanitization"; the text is only ever shown as plain text.
 - Passives that Abyssal Lich has in place of Lich are listed with their own names and stats.
 - The checklist follows the selected loadout: switching it updates the tree, main skill and gear
   entries at once, and each loadout keeps its own ticks.
@@ -69,7 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zone. The log is found in any Steam library, or chosen by hand, and is only read.
 - Export to the in-game Build Planner: writes the selected loadout, or all of them, as `.build`
   files into the game's folder, or saves one as a file. Existing files are only replaced after
-  asking, and anything the planner cannot show is listed.
+  asking, and anything the planner cannot show is listed. Files are named "Build · Loadout", and
+  attribute passives carry the game's names (Strength, Dexterity, Intelligence) in every app
+  language, so that importing the files again gives back the build with all of its loadouts.
 - Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next
   to pobb.in and Pastebin. Maxroll links are refused with a hint to paste the code instead.
 - Five real PoB2 exports as test fixtures, and `jsdom` as a dev dependency for the importer tests.

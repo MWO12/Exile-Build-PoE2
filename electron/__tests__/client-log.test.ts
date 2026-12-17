@@ -292,18 +292,47 @@ describe("files", () => {
       const onChange = vi.fn();
       const watcher = new ClientLogWatcher(() => log, onChange);
 
-      expect(await watcher.watch(chosen)).toEqual({
+      const missing = {
         path: chosen,
         isCustomPath: true,
         isFound: false,
         characters: [],
         passiveEvents: [],
         questPoints: {},
-      });
+      };
+      expect(await watcher.watch(chosen)).toEqual(missing);
+      // The other windows still show the file before, so they hear of the change too.
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(missing);
+
+      onChange.mockClear();
       fs.writeFileSync(chosen, `${levelUp("Cleo", 3)}\n`);
       await nextChange(onChange);
       watcher.stop();
       expect(onChange.mock.calls[0][0]).toMatchObject({ isFound: true, characters: [{ name: "Cleo", level: 3 }] });
+    });
+
+    it("looks for a log found automatically again once it is gone", async () => {
+      const moved = path.join(dir, "moved.txt");
+      let found = log;
+      fs.writeFileSync(log, `${levelUp("Aria", 17)}\n`);
+      const onChange = vi.fn();
+      const watcher = new ClientLogWatcher(() => found, onChange);
+
+      expect(await watcher.watch()).toMatchObject({ path: log, isFound: true });
+
+      fs.rmSync(log);
+      found = moved;
+      fs.writeFileSync(moved, `${levelUp("Aria", 18)}\n`);
+      onChange.mockClear();
+      await vi.waitFor(
+        async () => {
+          await vi.advanceTimersByTimeAsync(1000);
+          expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ path: moved, isFound: true }));
+        },
+        { timeout: 10000, interval: 5 },
+      );
+      watcher.stop();
+      expect(onChange.mock.lastCall![0].characters[0].level).toBe(18);
     });
   });
 });

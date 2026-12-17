@@ -1,8 +1,8 @@
-# Contributing to Exile Build PoE
+# Contributing to Exile Build PoE2
 
 Thanks for your interest in contributing.
 
-We want this project to stay practical, lightweight, and useful for Path of Exile players who follow builds during gameplay.
+We want this project to stay practical, lightweight, and useful for Path of Exile 2 players who follow builds during gameplay.
 
 ## Ground rules
 
@@ -24,7 +24,7 @@ You can help by contributing in areas like:
 - feature suggestions
 - UI and UX improvements
 - documentation
-- PoB parsing improvements
+- Path of Building 2 and `.build` parsing improvements
 - overlay performance
 - testing on different Windows setups
 
@@ -88,14 +88,14 @@ The following are out of scope unless explicitly discussed and approved:
 
 ## Development setup
 
-Project setup instructions will be added as the codebase is structured.
+```bash
+npm install
+npm run dev          # Vite + Electron
+npm run typecheck
+npm test
+```
 
-For now, contributors can help most by discussing:
-
-- parser design
-- overlay UX
-- progression modeling
-- desktop architecture
+`npm run data:poe2` refreshes the generated PoE2 data from Path of Building 2. Before opening a pull request, `npm run typecheck` and `npm test` must pass. `HANDOFF.md` explains the structure of the PoE2 conversion and its gotchas.
 
 ## Community standards
 

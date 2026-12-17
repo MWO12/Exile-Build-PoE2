@@ -72,7 +72,23 @@ export interface PlannerExport {
   };
 }
 
-const TREE_NODES = (treeData as unknown as { nodes: Record<string, { sid: string; k: string } | undefined> }).nodes;
+const { nodes: TREE_NODES, attributeOptions } = treeData as unknown as {
+  nodes: Record<string, { sid: string; k: string } | undefined>;
+  /** Strength, Dexterity, Intelligence, as the game names them. */
+  attributeOptions: Array<{ n: string }>;
+};
+
+/**
+ * Between build name and loadout title in the file name. Not " - ": that is common in build
+ * names ("Lich - Minions"), and the importer must not take two such builds for one.
+ */
+export const LOADOUT_SEPARATOR = " · ";
+
+/**
+ * The attribute names in the files are the game's, whatever language the app speaks: the
+ * importer reads them back, also from a file exported in another language.
+ */
+export const ATTRIBUTE_NAMES = { str: attributeOptions[0].n, dex: attributeOptions[1].n, int: attributeOptions[2].n };
 
 /** The game allocates these itself; they cost no point. */
 const START_KINDS = new Set(["classStart", "ascStart", "image"]);
@@ -163,7 +179,7 @@ function exportPassives(spec: PobTreeSpec | undefined) {
   );
   const attributeOf = new Map(
     (["str", "dex", "int"] as const).flatMap((key) =>
-      (spec?.attributeNodes?.[key] ?? []).map((id) => [id, t(`attribute.${key}`)] as const),
+      (spec?.attributeNodes?.[key] ?? []).map((id) => [id, ATTRIBUTE_NAMES[key]] as const),
     ),
   );
   const jewelOf = new Map((spec?.sockets ?? []).map((socket) => [socket.nodeId, socket]));
@@ -311,7 +327,7 @@ export function createPlannerExport(build: Build, specId?: string): PlannerExpor
 
   return {
     build: {
-      name: [sanitizePobInlineText(build.name), title].filter(Boolean).join(" - "),
+      name: [sanitizePobInlineText(build.name), title].filter(Boolean).join(LOADOUT_SEPARATOR),
       description: describeBuild(build, spec),
       ascendancy: ascendancyId(spec?.ascendancy ?? build.ascendancy),
       passives,

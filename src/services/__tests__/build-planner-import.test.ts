@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import treeData from "@/data/poe2/tree.json";
 import type { Build } from "@/domain/models";
+import { getLocale, setLocale } from "@/i18n";
 import { createPlannerExport } from "../build-planner-export";
 import { groupImportFiles, stripPlannerMarkup } from "../build-planner-import";
 import { createImportedBuild, rehydrateImportedBuild } from "../importer";
@@ -177,6 +178,13 @@ describe("importing .build files", () => {
     ]);
   });
 
+  it("skips steps of passives that the bundled tree no longer has", async () => {
+    const { spec } = at(await importFiles(CAMPAIGN, LATE), 1);
+    const stored = { ...spec, allocationSteps: { ...spec.allocationSteps, 999999999: 7 } };
+
+    expect(describeOrder(stored)).toEqual(describeOrder(spec));
+  });
+
   it("splits item texts into base and stats to look for", async () => {
     const { items, notes } = at(await importFiles(CAMPAIGN), 1);
 
@@ -213,6 +221,15 @@ describe("importing .build files", () => {
     ]);
   });
 
+  it("keeps builds apart whose names only share the part before \" - \"", async () => {
+    const minions = { name: "Lich - Minions", passives: [SMALL.sid] };
+    const chaos = { name: "Lich - Chaos", passives: [NOTABLE.sid] };
+    const sources = groupImportFiles([minions, chaos].map((file) => JSON.stringify(file)));
+
+    expect(sources).toHaveLength(2);
+    expect((await createImportedBuild("file", sources[0])).name).toBe("Lich - Minions");
+  });
+
   it.each(["{", "[]", "{}", '{"name":"x"}', '{"name":"x","passives":[]}', '{"name":"x","passives":[null,3]}'])("rejects %s", async (source) => {
     await expect(createImportedBuild("file", source)).rejects.toThrow("not a valid .build file");
   });
@@ -220,10 +237,29 @@ describe("importing .build files", () => {
   it("removes markup, also where a text was cut off", () => {
     expect(stripPlannerMarkup("<b>{<rgb(1, 2, 3)>{a}} < b\r\n<s>{c <i>{d}")).toBe("a < b\nc d");
   });
+
+  it("leaves no open tag behind when removing one reveals another", () => {
+    expect(stripPlannerMarkup("<<a>{b>{z")).toBe("z");
+    expect(stripPlannerMarkup("<<a>{<b>{c>{z}")).toBe("z");
+  });
 });
 
 describe("importing the app's own export", () => {
   const FIXTURES = path.join(__dirname, "fixtures", "pob2");
+  const locale = getLocale();
+
+  afterEach(() => setLocale(locale));
+
+  it("reads the attribute choices back, also when the app spoke another language at export", async () => {
+    const original = await createImportedBuild("code", readFileSync(path.join(FIXTURES, "witch-lich-1_0.xml"), "utf8"));
+    setLocale("de");
+    const exported = createPlannerExport(original).build;
+    setLocale("en");
+    const build = await importFiles(exported);
+
+    expect(original.pob!.treeSpecs[0].attributeNodes).toBeDefined();
+    expect(build.pob!.treeSpecs[0].attributeNodes).toEqual(original.pob!.treeSpecs.find(({ isActive }) => isActive)!.attributeNodes);
+  });
 
   it.each(readdirSync(FIXTURES).filter((file) => file.endsWith(".xml")))("%s", async (file) => {
     const original = await createImportedBuild("code", readFileSync(path.join(FIXTURES, file), "utf8"));

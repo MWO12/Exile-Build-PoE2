@@ -10,7 +10,7 @@
 import type { PobData, PobGem, PobItem, PobItemSet, PobSkillGroup, PobTreeSpec } from "@/domain/models";
 import { POE2_CLASSES, type Poe2Class } from "@/domain/poe2-classes";
 import treeData from "@/data/poe2/tree.json";
-import { PLANNER_INVENTORIES } from "@/services/build-planner-export";
+import { ATTRIBUTE_NAMES, LOADOUT_SEPARATOR, PLANNER_INVENTORIES } from "@/services/build-planner-export";
 import { findBaseInName, lookupGem, lookupGemItem } from "@/services/pob2-lookup";
 import { BUNDLED_TREE_VERSION, gearAreaOf } from "@/services/pob2-view";
 import { t } from "@/i18n";
@@ -124,15 +124,25 @@ function parseSource(source: string): unknown[] {
   }
 }
 
-/** "Minion Army - Late" → build "Minion Army", stage "Late". */
-function splitName(name: string) {
-  const at = name.lastIndexOf(" - ");
-  return at > 0 ? { build: name.slice(0, at).trim(), stage: name.slice(at + 3).trim() } : { build: name.trim(), stage: "" };
+/**
+ * Build and stage of a file. Planners that link their build write "Minion Army - Late"; this
+ * app writes "Minion Army · ATO 1" (`LOADOUT_SEPARATOR`). Any other name belongs to the build
+ * as a whole: " - " is common in build names ("Lich - Minions").
+ */
+function splitName({ name, link }: Pick<PlannerFile, "name" | "link">) {
+  const [at, length] = link
+    ? [name.lastIndexOf(" - "), 3]
+    : [name.indexOf(LOADOUT_SEPARATOR), LOADOUT_SEPARATOR.length];
+
+  return at > 0
+    ? { build: name.slice(0, at).trim(), stage: name.slice(at + length).trim() }
+    : { build: name.trim(), stage: "" };
 }
 
 /**
  * Turns the contents of the chosen files into one import source per build. The stages of a
- * planner build share its link; files without one are matched by name. Other files stay as they are.
+ * planner build share its link; the loadouts of this app's export share the name in front of
+ * `LOADOUT_SEPARATOR`. Other files stay builds of their own, and non-planner files stay as they are.
  */
 export function groupImportFiles(contents: string[]): string[] {
   const groups = new Map<string, unknown[]>();
@@ -144,8 +154,8 @@ export function groupImportFiles(contents: string[]): string[] {
     }
 
     for (const value of parseSource(content)) {
-      const { link, name, author } = readFile(value);
-      const key = JSON.stringify(link ? [link] : [splitName(name).build, author]);
+      const file = readFile(value);
+      const key = JSON.stringify(file.link ? [file.link] : [splitName(file).build, file.author]);
       groups.set(key, [...(groups.get(key) ?? []), value]);
     }
   }
@@ -223,7 +233,7 @@ function createTimeline(files: PlannerFile[]): Loadout[] {
     before = key;
 
     const source = (picks.passives ?? picks.skills ?? picks.inventory_slots)?.file ?? files[0];
-    const { build, stage } = splitName(source.name);
+    const { build, stage } = splitName(source);
     loadouts.push({ ...content, level, stage: stage || build, title: "", ascendancy: source.ascendancy });
   }
 
@@ -255,9 +265,16 @@ export function stripPlannerMarkup(markup = "") {
     result = result.replace(/<[^<>{}]+>\{([^{}]*)\}/g, "$1");
   } while (result !== before);
 
+  // Long texts are cut off, which leaves tags open. Removing one open tag can join the pieces
+  // around it into another, so this repeats until nothing changes, like the loop above.
+  do {
+    before = result;
+    result = result.replace(/<[^<>{}]+>\{/g, "");
+  } while (result !== before);
+
   return result
-    // Long texts are cut off, which leaves tags open. Text itself contains no braces.
-    .replace(/<[^<>{}]+>\{|[{}]/g, "")
+    // Text itself contains no braces.
+    .replace(/[{}]/g, "")
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -274,8 +291,9 @@ function chosenAttribute(markup: string) {
   const colour = markup.match(/<rgb\(([\d, ]+)\)>\{Attribute\} is recommended/)?.[1].replace(/ /g, "");
   if (colour) return ATTRIBUTE_COLOURS[colour];
 
+  // This app writes the game's names; files of earlier versions have the app's language.
   const [first] = stripPlannerMarkup(markup).split("\n");
-  return (["str", "dex", "int"] as const).find((key) => first === t(`attribute.${key}`));
+  return (["str", "dex", "int"] as const).find((key) => first === ATTRIBUTE_NAMES[key] || first === t(`attribute.${key}`));
 }
 
 /**
@@ -465,7 +483,7 @@ export function parsePlannerData(source: string) {
   };
 
   return {
-    name: splitName(files[0].name).build,
+    name: splitName(files[0]).build,
     className: treeSpecs[0].className ?? t("importer.unknownClass"),
     ascendancy: treeSpecs[0].ascendancy ?? "",
     notes,

@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 652 | 33 Dateien; Baseline war 343 |
+| Tests grün | 657 | 33 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -265,8 +265,12 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 35 | P6 | Lücken im Weg bei Builds aus 0.4 und 0.5 geklärt: GGG hat Verbindungen geändert, im eigenen Baum hängen die Builds zusammen. Die Ansicht sagt das dazu |
 | 36 | P7 | Maurice möchte Builds von Maxroll in der App sehen. Maxroll bietet nur .build-Dateien an, also lernt die App, sie zu importieren |
 | 37 | P7 | Import gebaut und mit 12 echten Dateien in der App geprüft: Typecheck grün, 532 Tests grün |
-| 38 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
-| 39 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |
-| 40 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
-| 41 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |
-| 42 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |
+| 38 | PR | Pull Request 1 gegen main eröffnet. Zusatzprüfungen: Build, Lockfile, npm audit (13 Meldungen, identisch zu main), keine Geheimnisse, keine GGG-Grafiken, Daten neu erzeugt ohne Unterschied |
+| 39 | PR | CodeQL meldete einen hohen Alert in der Markup-Entfernung des .build-Imports (nur Text, kein HTML-Sink). Behoben, Test ergänzt: 533 Tests grün |
+| 40 | PR | README, CONTRIBUTING, SECURITY und Release-Titel auf PoE2 angepasst. Ein Merge nach main veröffentlicht automatisch das Release v0.1.0 |
+| 41 | PR | Security-Review in der Cloud: Link-Import (kein Timeout und kein Größenlimit für den Antwort-Body, beliebige Hosts und Schemata), Export, Client.txt, Fenster-Einstellungen, CSP. README-Aussage zu den Link-Hosts war falsch und ist korrigiert. Maßnahmen offen, siehe Antwort an Maurice |
+| 42 | P8 | Pakete P8 bis P12 aus den Zusatzanforderungen übernommen (kein Overwolf, App bleibt frei und quelloffen); P8 begonnen |
+| 43 | P8 | Maurices Client.txt ausgewertet: Passivpunkte werden protokolliert, das Spiel lädt den Build-Planner-Ordner bei Änderungen neu, Akt-1-Zonen-IDs gefunden |
+| 44 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
+| 45 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |
+| 46 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |

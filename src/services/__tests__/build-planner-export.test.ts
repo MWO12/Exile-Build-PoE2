@@ -78,7 +78,7 @@ describe("createPlannerExport", () => {
     const before = JSON.stringify(build);
     const names = build.pob!.treeSpecs.map((spec) => createPlannerExport(build, spec.id).build.name);
     expect(new Set(names).size).toBe(5);
-    expect(names[0]).toBe("Monk Staggering Palm - ATO 1");
+    expect(names[0]).toBe("Monk Staggering Palm · ATO 1");
     expect(JSON.stringify(build)).toBe(before);
   });
 

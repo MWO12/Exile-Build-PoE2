@@ -39,7 +39,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
-| P8 Next passive point | built, 652 tests green; checked in the running app; in-game test open |
+| P8 Next passive point | built, 657 tests green; checked in the running app; in-game test open |
 | P9 Item check via Ctrl+C | open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
@@ -47,7 +47,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16.
 
 ## What exists (P1)
 
