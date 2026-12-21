@@ -1,0 +1,23 @@
+Item Class: Sceptres
+Rarity: Rare
+Eagle Roar
+Rattling Sceptre
+--------
+Quality: +6% (augmented)
+Spirit: 118 (augmented)
+--------
+Requires: Level 8
+--------
+Item Level: 26
+--------
+Grants Skill: Level 8 Skeletal Warrior Minion
+--------
+{ Prefix Modifier "Counselor's" (Tier: 6) }
+18(15-18)% increased Spirit
++21(21-24) to maximum Mana
+{ Suffix Modifier "of the Pupil" (Tier: 8) — Attribute }
++7(5-8) to Intelligence
+{ Suffix Modifier "of the Flatworm" (Tier: 8) — Life }
+Allies in your Presence Regenerate 3.7(3.1-4) Life per second
+{ Suffix Modifier "of Skill" (Tier: 4) — Attack, Speed }
+Allies in your Presence have 5(5-7)% increased Attack Speed

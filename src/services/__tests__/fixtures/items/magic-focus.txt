@@ -1,0 +1,14 @@
+Item Class: Foci
+Rarity: Magic
+Shining Tonal Focus of the Whelpling
+--------
+Energy Shield: 42 (augmented)
+--------
+Requires: Level 22, 33 Int
+--------
+Item Level: 35
+--------
+{ Prefix Modifier "Shining" (Tier: 10) — Energy Shield }
++16(10-17) to maximum Energy Shield
+{ Suffix Modifier "of the Whelpling" (Tier: 8) — Elemental, Fire, Resistance }
++10(6-10)% to Fire Resistance

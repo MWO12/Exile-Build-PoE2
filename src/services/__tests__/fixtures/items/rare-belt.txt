@@ -1,0 +1,22 @@
+Item Class: Belts
+Rarity: Rare
+Ghoul Bond
+Wide Belt
+--------
+Requires: Level 14
+--------
+Item Level: 15
+--------
+{ Implicit Modifier }
+20(20-30)% increased Flask Charges gained
+{ Implicit Modifier — Charm }
+Has 1 Charm Slot
+--------
+{ Prefix Modifier "Studded" (Tier: 9) — Armour }
++31(23-51) to Armour
+{ Prefix Modifier "Spiny" (Tier: 6) — Damage, Physical }
+7(5-7) to 8(7-10) Physical Thorns damage
+{ Suffix Modifier "of Sipping" (Tier: 6) }
+8(10-8)% reduced Flask Charges used
+{ Suffix Modifier "of Austerity" (Tier: 6) — Charm }
+8(10-8)% reduced Charm Charges used

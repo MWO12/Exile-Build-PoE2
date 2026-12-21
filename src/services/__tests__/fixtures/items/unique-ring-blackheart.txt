@@ -1,0 +1,21 @@
+Item Class: Rings
+Rarity: Unique
+Blackheart
+Iron Ring
+--------
+Item Level: 8
+--------
+{ Implicit Modifier — Damage, Physical, Attack }
+Adds 1 to 4 Physical Damage to Attacks
+--------
+{ Unique Modifier — Life }
+5.5(3-6) Life Regeneration per second
+{ Unique Modifier — Damage, Chaos, Attack }
+Adds 5(4-6) to 10(8-10) Chaos Damage to Attacks
+{ Unique Modifier }
++20(10-20)% of Armour also applies to Chaos Damage
+{ Unique Modifier }
+25% chance to Intimidate Enemies for 4 seconds on Hit
+--------
+If evil must always exist, so be it.
+Embrace it. Become its master.

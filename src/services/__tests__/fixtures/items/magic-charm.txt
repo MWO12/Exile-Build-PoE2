@@ -1,0 +1,22 @@
+Item Class: Charms
+Rarity: Magic
+Drizzling Sapphire Charm of the Wide
+--------
+Lasts 4 Seconds
+Consumes 20 of 50 (augmented) Charges on use
+Currently has 50 Charges
++25% to Cold Resistance
+--------
+Requires: Level 5
+--------
+Item Level: 5
+--------
+{ Implicit Modifier }
+Used when you take Cold damage from a Hit
+--------
+{ Prefix Modifier "Drizzling" (Tier: 8) — Charm, Mana }
+Recover 23(16-24) Mana when Used
+{ Suffix Modifier "of the Wide" (Tier: 6) }
+25(23-30)% increased maximum Charges
+--------
+Used automatically when condition is met. Can only hold charges while in belt. Refill at Wells or by killing monsters.

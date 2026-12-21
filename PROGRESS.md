@@ -147,7 +147,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Aufgabe | Status | Notiz |
 |---|---|---|
 | Zwischenablage beobachten | offen | Main-Prozess, alle 250 ms, nur Item-Texte, abschaltbar; nichts speichern oder loggen. Die App drückt nie selbst Strg+C |
-| Echte Strg+C-Texte als Fixtures | offen | Offener Punkt 11, liefert Maurice (ohne Charakter- und Account-Namen) |
+| Echte Strg+C-Texte als Fixtures | erledigt | 13 Texte von Maurice unter `src/services/__tests__/fixtures/items`, mit README. Skill Gem und korrumpiertes Item fehlen noch |
 | Lizenz des Parsers von Exiled Exchange 2 prüfen | offen | Offener Punkt 12, nur falls Code übernommen wird |
 | Parser item-text.ts | offen | Klasse, Seltenheit, Basistyp, Itemlevel, Anforderungen, Implicits, Runes, Explicits, Markierungen |
 | Stat-Prioritäten pro Slot und Stufe | offen | Pflicht, Wunsch, egal, Mindestwert; Vorschläge aus dem PoB2-Item; Notizen aus .build |
@@ -217,7 +217,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | beantwortet | Ja: „Successfully allocated/unallocated passive skill id: <id>, name: <Name>“ (88 bzw. 5 Mal), nur für den eigenen Charakter, nur Änderungen, kein Stand beim Einloggen |
 | 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | beantwortet | Ja. Das Spiel beobachtet den Ordner und lädt bei jeder Änderung alle Dateien neu, auch ohne Fokus. Im Spiel geprüft am 21.12.2026: die neu geschriebene Next-Datei erscheint ohne neue Auswahl im Planner |
 | 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | beantwortet | `<b>{…}`, `<i>`, `<s>`, `<m>`, `<rgb(R, G, B)>{…}`; benannte Farben nur dokumentiert, in echten Dateien nicht gesehen |
-| 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | in Arbeit | Für P9. Geliefert (21.12.2026): 9 Rares (Schild, Zepter, Fokus, Robe, Gürtel), 1 Unique, 1 Jewel, 2 Currency. Bei Maurice kopiert auch Strg+C die ausführliche Fassung mit `{ Prefix Modifier … }` und Wertebereichen; der Parser muss beide Fassungen lesen. Fehlen noch: Magic, Gem, Charm, Flask, korrumpiert |
+| 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | beantwortet | Geliefert am 21.12.2026, 13 verschiedene Texte: 6 Rares (Schild, Zepter, Fokus, Robe mit fractured und desecrated Mod, Gürtel, Jewel), 1 Unique, 3 Magic (Fokus, Charm, Flask), 1 ungeschliffene Support Gem, 2 Currency. Bei Maurice kopiert auch Strg+C die ausführliche Fassung mit `{ Prefix Modifier … }` und Wertebereichen; der Parser muss beide Fassungen lesen. Fehlen: Skill Gem, korrumpiertes Item (hatte Maurice gerade nicht) |
 | 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
 | 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
