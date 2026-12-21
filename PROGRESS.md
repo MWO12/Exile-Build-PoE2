@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist gebaut und in der laufenden App geprüft (21.12.2026); offen ist Maurices Test im Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). Als Nächstes P10.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -29,7 +29,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
-| P9 | Item-Check per Strg+C | 9 / 10 | in Arbeit |
+| P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
 | P12 | Release und Lizenzen | 0 / 4 | offen |
@@ -155,7 +155,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Popup-Fenster | erledigt | Kleines Fenster ohne Fokus: Pflicht grün (blinkt dreimal, abschaltbar, ruhig bei reduzierter Bewegung), Wunsch gelb, Fehlendes rot; Kopf mit Slot, Pflicht m/n, Wunsch m/n, Level und Typ. Position am Mauszeiger (Standard: zur Bildmitte hin) oder in einer Ecke. Schließt nach 8 s (3–60), bei Mausbewegung (abschaltbar), mit Esc oder ×. Strg+Umschalt+U zeigt das letzte Ergebnis noch einmal |
 | Tests | erledigt | 55 neue Tests, insgesamt 712 grün: alle 13 echten Texte in beiden Fassungen, Abgleich (Pflicht, Wunsch, fehlend, Mindestwert, hybrid, Slotwahl, Typ, Level, Resistenzen), Beobachter und Position im Main-Prozess, Store und Popup |
 | Prüfung in der laufenden App | erledigt | Gebaute App mit eigenem Profil, Texte selbst in die Zwischenablage gelegt: Item ergibt Popup, anderer Text und Currency nichts, gleicher Text zweimal kein zweites Popup, Hotkey zeigt es wieder, Esc nur solange das Popup offen ist, Mausbewegung und Zeit schließen, Abschalten stoppt das Lesen, Ecke, fremde Sprache, reduzierte Bewegung, deutsche Oberfläche. Kein Item-Text im Profil gespeichert |
-| Prüfung im Spiel | offen | Maurice: Strg+C auf echte Items |
+| Prüfung im Spiel | erledigt | Maurice, 21.12.2026: Popup mit Pflicht grün, Wunsch gelb, Fehlendes rot; Position verdeckt den Tooltip nicht; Schließen nach Zeit, Mausbewegung und Esc; kein Popup bei anderem Text, Currency oder abgeschaltetem Beobachten; Slots richtig zugeordnet. Strg+Umschalt+U ließ sich nicht belegen, weil ein anderes Programm es hält (wie Strg+Umschalt+O, M, L); Lösung mit einstellbaren Hotkeys in P12 |
 
 ### P10 Suchbegriffe für Stash und Händler
 
@@ -190,7 +190,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Kostenloses Code-Signing prüfen | erledigt | Recherche 21.12.2026: kostenlos nur über die SignPath Foundation, und die verlangt ein schon veröffentlichtes Projekt. Also v0.1.0 unsigniert (SmartScreen-Hinweis steht in der README), danach bewerben. Entscheidung in HANDOFF.md |
 | Ordner data/community mit LICENSE und SOURCES.md | offen | CC BY-NC-SA für Community-Daten, Code bleibt GPL-3.0-only |
 | README | offen | Neue Funktionen, Hotkeys, Datenschutz zur Zwischenablage, nur Anzeige, keine Automation |
-| Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen |
+| Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen. Auf Maurices PC hält ein anderes Programm Strg+Umschalt+O, M, L und U; die App sollte melden, welches Kürzel sie nicht belegen konnte |
 
 ## Erzeugte Dateien
 
@@ -278,3 +278,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 48 | P9 | P9 gebaut: Zwischenablage beobachten, Parser, Stat-Prioritäten, Abgleich, Popup, Einstellungen, Hotkey Strg+Umschalt+U. Typecheck grün, 712 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |
 | 49 | PR | Link-Import gehärtet (Befunde der Security-Review vom 16.12.): nur https und nur die Seiten aus der README, auch nach Weiterleitungen; 30 s für den ganzen Download, höchstens 5 MB; strengere CSP. In eigener Session gebaut, nach P9 zusammengeführt. Typecheck grün, 724 Tests grün; Import und alle Fenster ohne CSP-Fehler |
 | 50 | P12 | Code-Signing recherchiert: kostenlos nur über die SignPath Foundation nach dem ersten Release; v0.1.0 bleibt unsigniert |
+| 51 | P9 | Maurice hat P9 im Spiel geprüft: Popup, Farben, Position, Schließen, Filter und Slots in Ordnung. Strg+Umschalt+U belegt auf seinem PC ein anderes Programm. P9 abgeschlossen |

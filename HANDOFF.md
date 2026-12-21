@@ -40,7 +40,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
-| P9 Item check via Ctrl+C | built, 712 tests green; checked in the running app (2026-12-21); in-game test by the owner open |
+| P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
 | P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
@@ -344,13 +344,15 @@ Decisions:
 - Flow: main polls `clipboard.readText()` (a Promise in Electron 45) only while the setting is on, keeps a sha256 of the last text and nothing else, and sends texts that look like items to the main window only (`itemcheck:text`). The main window parses and matches with the store and calls `itemcheck:show`; main sends the result to the popup, which reports its height (`itemcheck:resize`) before main places it and shows it inactive. A `itemcheck:ready` handshake covers a popup that loads late. The clipboard content at the moment the watch starts is ignored.
 - The same text twice gives no second popup (the clipboard did not change); `Ctrl+Shift+U` shows the last result again. The result lives only in the main window's memory.
 - The popup cannot take focus (`focusable: false`). `Escape` is a global shortcut only while the popup is open, so Esc closes the popup and not a game panel during those seconds; released on close. Mouse move by more than 140 px away from where it opened closes it; the pointer inside keeps it open.
-- Position `cursor` puts the popup on the side of the cursor away from the screen middle, on the guess that the game's tooltip opens towards the middle; unverified in game. Other choices: left or right of the cursor, four corners.
+- Position `cursor` puts the popup on the side of the cursor away from the screen middle, on the guess that the game's tooltip opens towards the middle; the owner confirmed in game (2026-12-21) that it does not cover the tooltip. Other choices: left or right of the cursor, four corners.
 - Priorities: entries of the loadout's scope first, then `all`, then the explicit mods of the planned PoB2 item as `wanted`; the first source of a stat wins, so `ignore` silences a PoB mod. Stats compare as templates (numbers to `#`, no leading `+`, lower case); a stat without `#` matches any line containing it. A minimum compares the sum of all matching lines (a range `# to #` counts its middle).
 - Slot choice: candidates from the base type (swap slots and ring 3 only when the build uses them), best score wins: same type as the planned item, then required met, then wanted met. Weapons must match the planned type; armour must share a defence.
 - Only the English client: a text with item layout but without `Rarity:` gets the "not English" message.
 
 Checked on 2026-12-21 in the built app with an own profile (`userData` and documents in a temp folder, offscreen windows, a fake `globalShortcut`, item texts written to the clipboard by the test, never via the game): popup for items, nothing for other text and currency, no second popup for the same text, `Ctrl+Shift+U`, Escape grabbed and released, mouse move and timeout close, watch off stops reading, corner position, foreign text, reduced motion, German UI. No item text ended up in the profile. Not checked: real game tooltips, real multi-monitor setups.
 
+
+In-game test by the owner on 2026-12-21: popup colours, position, closing (timeout, mouse move, Esc), no popup for other text, currency or with watching off, slot choice for rings and weapon swap all as intended. `Ctrl+Shift+U` did not bind on the owner's PC: another program already holds it, like `Ctrl+Shift+O`, `M` and `L` (P12: configurable hotkeys, and tell the user which ones failed to bind).
 ### Markup and in-game search (research 2026-12-17)
 
 - `additional_text` markup: `<tag>{text}`. GGG's docs list font tags `<r> <b> <i> <u> <s> <m> <l>`, named colours (`red orange yellow green blue indigo violet black white grey bronze silver gold unique`) and `<rgb(R, G, B)>`. Real files (12, all from one planner) only use `<b> <i> <s> <m>` and `<rgb(R, G, B)>` with comma and space, nested up to three levels. There is no escape for `{` `}`; PoB2 strips braces from item text. Export only the proven forms.
