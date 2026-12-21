@@ -1,3 +1,4 @@
+import { publishHotkeys } from "@/services/hotkey-state";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { BuildTabContent } from "@/components/BuildTabContent";
@@ -76,7 +77,12 @@ export function MainShell() {
   const [updateReady, setUpdateReady] = useState(false);
   const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate">("idle");
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
-  const [hotkeys, setHotkeys] = useState<HotkeyState | null>(null);
+  const [hotkeys, setHotkeysLocal] = useState<HotkeyState | null>(null);
+  // The gear tab's hint reads the same state, so it follows every change made here.
+  const setHotkeys = (next: HotkeyState | null) => {
+    setHotkeysLocal(next);
+    publishHotkeys(next);
+  };
   const [recordingAction, setRecordingAction] = useState<HotkeyAction | null>(null);
   const [challengeDifficulty, setChallengeDifficulty] = useState<ChallengeDifficulty>("medium");
   const [challengeSeed, setChallengeSeed] = useState("");

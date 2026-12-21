@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Build, UserProgress } from "@/domain/models";
 import { slotLabelWithSwap } from "@/components/poe2/GearView";
 import { writeClipboardText } from "@/services/clipboard";
+import { hotkeyStatus, useHotkeyState } from "@/services/hotkey-state";
 import {
   clampSearchLength,
   generateSearchEntries,
@@ -203,17 +204,16 @@ export function SearchTextList(props: ListProps) {
   );
 }
 
-function useHotkeyLabel() {
-  const [label, setLabel] = useState<string | undefined>();
+/** The hint under the heading; says so when the OS refused the hotkey, as the Hotkeys menu does. */
+export function HotkeyHint() {
+  const { t } = useI18n();
+  const state = useHotkeyState();
+  if (!state) return null;
 
-  useEffect(() => {
-    void window.desktop?.getHotkeys().then((hotkeys) => {
-      const key = hotkeys.config["copy-search-text"];
-      setLabel(key ? key.replace(/CommandOrControl/g, "Ctrl").replace(/\+/g, " + ") : "");
-    });
-  }, []);
-
-  return label;
+  const hotkey = hotkeyStatus(state, "copy-search-text");
+  if (hotkey.status === "unset") return <p className="eb-meta">{t("search.hotkeyUnset")}</p>;
+  if (hotkey.status === "failed") return <p className="eb-meta is-warning">{t("search.hotkeyFailed", { key: hotkey.key })}</p>;
+  return <p className="eb-meta">{t("search.hotkey", { key: hotkey.key })}</p>;
 }
 
 function CustomForm({
@@ -296,7 +296,6 @@ export function SearchTextsPanel({ build }: { build: Build; progress: UserProgre
   const { state, actions } = useAppStore();
   const { t } = useI18n();
   const { entries, progress } = useSearchEntries();
-  const hotkey = useHotkeyLabel();
   const [editing, setEditing] = useState<SearchEntry | undefined>();
   const settings = state.searchTexts;
   const hasStats = entries.some((entry) => entry.kind === "required" || entry.kind === "wanted");
@@ -305,7 +304,7 @@ export function SearchTextsPanel({ build }: { build: Build; progress: UserProgre
     <section className="eb-area eb-search-panel">
       <h3>{t("search.title")}</h3>
       <p className="eb-meta">{t("search.intro")}</p>
-      {hotkey !== undefined && <p className="eb-meta">{hotkey ? t("search.hotkey", { key: hotkey }) : t("search.hotkeyUnset")}</p>}
+      <HotkeyHint />
       {!hasStats && <p className="eb-meta">{t("search.emptyPriorities")}</p>}
 
       <SearchTextList

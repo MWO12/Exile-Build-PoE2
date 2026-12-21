@@ -712,6 +712,7 @@ const en = {
   "search.title": "Search texts for stash and vendors",
   "search.intro": "Copy a text, press Ctrl+F in the stash or at a vendor, and paste it. Matching items light up. The app only fills the clipboard; you paste yourself.",
   "search.hotkey": "{{key}} copies the next text of the list, one after the other.",
+  "search.hotkeyFailed": "{{key}} could not be bound: another program already holds it. Use the copy buttons, or pick another key in the Hotkeys menu.",
   "search.hotkeyUnset": "The hotkey for the next text is not set.",
   "search.group.stats": "From your stat priorities",
   "search.group.base": "Base types around your level",

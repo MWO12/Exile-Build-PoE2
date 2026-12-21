@@ -63,7 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from the bases of your planned weapons and armour that fit your level, and from general levelling
   patterns (movement speed, skill levels, Spirit, resistances, life). Each has a copy button and a
   sentence on what it highlights. `Ctrl+Shift+J` copies the next text of the list, one after the other,
-  and brings up the list in the overlay. Texts longer than the limit are split into numbered parts.
+  and brings up the list in the overlay; the gear tab says so when another program already holds the hotkey. Texts longer than the limit are split into numbered parts.
   The limit is a setting (250 characters since patch 0.5.0). You can save texts of your own, per
   build or for all builds. The app only fills the clipboard; you paste yourself.
 - Item check: press Ctrl+C on an item in game and a small window shows how it fits the build: required

@@ -41,13 +41,13 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P7 Import `.build` | done; checked in the running app |
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
-| P10 Search texts for stash and vendors | built, 756 tests green, checked in the running app (2026-12-21); the owner's in-game test is open |
+| P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
 | P11 Zone cards (campaign pathing) | open |
 | P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test.
 
 ## What exists (P1)
 
@@ -373,7 +373,11 @@ Decisions:
 - **Hotkey flow**: the main window (`SearchTextsHotkey`, mounted like the P8 copy hotkey) copies `nextEntry(entries, lastId)` and stores its id in `searchTexts.lastId`; clicking a copy button stores the id too, so the hotkey continues from there. The id is stable (kind, slots, part, hash of the stats), so a changed list moves on from where the old entry stood or starts again at the top. The overlay shows its card on the hotkey and marks the entry copied last and the one that comes next. The `NOT` form (`!`) is not used: whether it goes inside or outside the quotes is unverified.
 - Not built: the optional extra from the spec (the P8 passive-tree text through this list); that text stays on its own card and `Ctrl+Shift+K`.
 
-Checked on 2026-12-21 in the built app with an own profile (own `userData` and documents, offscreen windows, fake `globalShortcut`, clipboard read by the test wrapper only): import of a build, the list in the gear tab (24 texts for the Stormweaver fixture), copy of every text with the hotkey around the whole list and back to the first, overlay card, saving, editing and deleting a text of your own. Not checked: the game itself.
+Checked on 2026-12-21 in the built app with an own profile (own `userData` and documents, offscreen windows, fake `globalShortcut`, clipboard read by the test wrapper only): import of a build, the list in the gear tab (24 texts for the Stormweaver fixture), copy of every text with the hotkey around the whole list and back to the first, overlay card, saving, editing and deleting a text of your own. Not checked there: the game itself.
+
+In-game test by the owner on 2026-12-21: generated texts of every kind light up the right items in the stash and at vendors; `|` inside one quoted group works as OR; a 250-character text is accepted in full at the vendor (so the default of 250 is right). `Ctrl+Shift+J` did not bind on his PC (another program holds it, like O, M, L and U); he used the copy buttons. The hint in the gear tab did not say so while the Hotkeys menu did; it now reads the same bind status (`src/services/hotkey-state.ts`, published by the menu on every change, test `hotkey-hint.test.ts`). For P12: configurable hotkeys are there already, but the bind warning should be visible wherever a hotkey is named.
+
+Search-wording fact: a hand-written `"to Level of all Spell Skills"` missed a wand with `+1 to Level of all Chaos Spell Skills`, because the element sits in between. Stat phrases must stop before such variable words; the levelling pattern `"to Level of all"` covers it.
 
 ### Markup and in-game search (research 2026-12-17)
 

@@ -709,6 +709,7 @@ const de: Record<TranslationKey, string> = {
   "search.title": "Suchtexte für Stash und Händler",
   "search.intro": "Text kopieren, im Stash oder beim Händler Strg+F drücken und einfügen. Passende Items leuchten auf. Die App füllt nur die Zwischenablage, eingefügt wird von dir.",
   "search.hotkey": "{{key}} kopiert den nächsten Text der Liste, einen nach dem anderen.",
+  "search.hotkeyFailed": "{{key}} ließ sich nicht belegen: ein anderes Programm hält es schon. Nimm die Kopieren-Knöpfe oder wähle im Hotkey-Menü eine andere Taste.",
   "search.hotkeyUnset": "Der Hotkey für den nächsten Text ist nicht belegt.",
   "search.group.stats": "Aus deinen Stat-Prioritäten",
   "search.group.base": "Basistypen passend zum Level",

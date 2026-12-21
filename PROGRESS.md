@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist gebaut und in der laufenden App geprüft; offen ist nur Maurices Test im Spiel.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). Als Nächstes P11.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 756 | 40 Dateien; Baseline war 343 |
+| Tests grün | 759 | 41 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -30,7 +30,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P7 | Import .build | 6 / 6 | erledigt |
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
-| P10 | Suchbegriffe für Stash und Händler | 6 / 7 | in Arbeit |
+| P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
 | P12 | Release und Lizenzen | 0 / 4 | offen |
 
@@ -167,7 +167,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Eigene Suchtexte speichern | erledigt | Eingabe im Gear-Tab, pro Build (`UserProgress.customSearches`) oder für alle (`AppState.searchTexts.custom`); bearbeiten, löschen, zu lange Texte werden markiert, nicht verändert. Bleiben erhalten, wenn der Build neu geladen wird |
 | Tests | erledigt | 32 neue Tests, insgesamt 756 grün: Phrasen, Länge für mehrere Grenzen, Aufteilung ohne Verlust, Kürzen von UND-Gruppen, Escaping von Syntax in eigenen Stat-Zeilen, Determinismus, Reihenfolge, Hotkey-Reihum, Store (Einstellung, Speichern, Löschen, Obergrenze, Neu-Laden, alter Stand) |
 | Prüfung in der laufenden App | erledigt | Gebaute App mit eigenem Profil (Zwischenablage nur vom Testskript gelesen): Build importiert, 24 Texte im Gear-Tab, `Strg+Umschalt+J` kopiert jeden Text der Reihe nach und beginnt nach dem letzten wieder vorn, Overlay-Karte zeigt den kopierten Text, eigenen Text speichern, im Hotkey-Ring wiederfinden und löschen |
-| Prüfung im Spiel | offen | Maurice: mindestens 5 Suchtexte in Stash und bei Händlern; Anleitung in der Antwort der Session. Zu klären: Bindet `Strg+Umschalt+J` auf seinem PC? Nimmt das Spiel 250 Zeichen? Funktioniert `\|` innerhalb der Anführungszeichen? |
+| Prüfung im Spiel | erledigt | Maurice, 21.12.2026: mindestens 5 erzeugte Texte aller Arten in Stash und bei Händlern leuchten die richtigen Items auf; `\|` innerhalb einer Anführungsgruppe wirkt als ODER; ein Text mit 250 Zeichen wird beim Händler vollständig angenommen. `Strg+Umschalt+J` ließ sich nicht belegen (ein anderes Programm hält es), Maurice nutzte die Kopieren-Knöpfe. Dabei fiel auf: der Hinweis im Gear-Tab sagte das nicht, im Hotkey-Menü stand es; behoben, der Hinweis liest jetzt denselben Bindestatus (Test dazu). Für P12: einstellbare Hotkeys und sichtbare Warnung. Ein von Hand getippter Text „to Level of all Spell Skills“ verfehlte einen Wand mit „+1 to Level of all Chaos Spell Skills“ (Element dazwischen); das App-Muster „to Level of all“ trifft ihn, keine Änderung nötig |
 
 ### P11 Zonen-Karten (Kampagnen-Pathing)
 
@@ -219,7 +219,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | beantwortet | `<b>{…}`, `<i>`, `<s>`, `<m>`, `<rgb(R, G, B)>{…}`; benannte Farben nur dokumentiert, in echten Dateien nicht gesehen |
 | 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | beantwortet | Geliefert am 21.12.2026, 13 verschiedene Texte: 6 Rares (Schild, Zepter, Fokus, Robe mit fractured und desecrated Mod, Gürtel, Jewel), 1 Unique, 3 Magic (Fokus, Charm, Flask), 1 ungeschliffene Support Gem, 2 Currency. Bei Maurice kopiert auch Strg+C die ausführliche Fassung mit `{ Prefix Modifier … }` und Wertebereichen; der Parser muss beide Fassungen lesen. Fehlen: Skill Gem, korrumpiertes Item (hatte Maurice gerade nicht) |
 | 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | beantwortet | Nicht nötig: für P9 wurde kein Code übernommen, der Parser ist selbst geschrieben |
-| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? Für P10 offen im Spiel: ODER mit `\|` innerhalb der Anführungszeichen, 250 Zeichen in Stash und Händler |
+| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? Im Spiel bestätigt (21.12.2026, P10): `\|` innerhalb der Anführungszeichen wirkt als ODER, 250 Zeichen werden beim Händler vollständig angenommen |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
 | 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
 | 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | beantwortet | Ja, über die SignPath Foundation, aber erst nach dem ersten Release. Maurice: 2FA bei GitHub, Seite „Code signing policy“, Antrag auf signpath.org/apply; danach Release-Workflow umbauen. Azure nur für Einzelpersonen in USA/Kanada, Certum kostet 49 €/Jahr |
@@ -280,3 +280,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 50 | P12 | Code-Signing recherchiert: kostenlos nur über die SignPath Foundation nach dem ersten Release; v0.1.0 bleibt unsigniert |
 | 51 | P9 | Maurice hat P9 im Spiel geprüft: Popup, Farben, Position, Schließen, Filter und Slots in Ordnung. Strg+Umschalt+U belegt auf seinem PC ein anderes Programm. P9 abgeschlossen |
 | 52 | P10 | P10 gebaut: Generator für Suchtexte (Prioritäten, Basen nach Level, Leveling-Muster, eigene Texte), Liste im Gear-Tab, Overlay-Karte, Hotkey Strg+Umschalt+J reihum, Längengrenze als Einstellung (Standard 250). Typecheck grün, 756 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |
+| 53 | P10 | Maurice hat P10 im Spiel geprüft: Texte in Stash und bei Händlern treffen, ODER und 250 Zeichen funktionieren. Strg+Umschalt+J belegt auf seinem PC ein anderes Programm; der Hinweis im Gear-Tab zeigt das jetzt wie das Hotkey-Menü. P10 abgeschlossen. Typecheck grün, Tests grün |

@@ -2261,3 +2261,8 @@ body[data-view="item-check"] {
   max-height: 260px;
   overflow-y: auto;
 }
+
+/* A hotkey the OS refused: the same red as a missing required stat in the item check. */
+.eb-search-panel .eb-meta.is-warning {
+  color: var(--ic-missing);
+}
