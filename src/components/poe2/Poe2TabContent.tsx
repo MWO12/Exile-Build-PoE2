@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { BuildStage, BuildTab, PobData, UserProgress } from "@/domain/models";
 import { NoteSections } from "@/components/BuildTabContent";
 import { GearView, slotLabel } from "@/components/poe2/GearView";
+import { ItemCheckPanel } from "@/components/poe2/ItemCheckPanel";
 import { OverviewView } from "@/components/poe2/OverviewView";
 import { PassivesView } from "@/components/poe2/PassivesView";
 import { SkillsView } from "@/components/poe2/SkillsView";
@@ -9,6 +10,7 @@ import { buildPassivePlan } from "@/services/passive-plan";
 import { sanitizePobInlineText } from "@/services/pob-display";
 import { getActivePobItemSet, getActivePobSkillGroups, getActivePobTreeSpec } from "@/services/pob-selectors";
 import { describeGear, describePassives, describeSkills, getPreviousTreeSpec } from "@/services/pob2-view";
+import { useAppStore } from "@/store/app-store";
 import { useI18n } from "@/i18n";
 
 interface Poe2TabContentProps {
@@ -37,6 +39,8 @@ export function Poe2TabContent({
   onTogglePin,
 }: Poe2TabContentProps) {
   const { t } = useI18n();
+  const { state } = useAppStore();
+  const build = state.builds.find((entry) => entry.id === progress.buildId);
   const view = useMemo(() => {
     const spec = getActivePobTreeSpec(pob);
     const previous = spec && getPreviousTreeSpec(pob, spec);
@@ -77,7 +81,13 @@ export function Poe2TabContent({
       return <SkillsView overview={view.skills} setTitle={deviatingTitle(view.skillSetTitle)} />;
 
     case "gear":
-      return <GearView condensed={condensed} overview={view.gear} setTitle={deviatingTitle(view.itemSet?.title)} />;
+      return (
+        <>
+          <GearView condensed={condensed} overview={view.gear} setTitle={deviatingTitle(view.itemSet?.title)} />
+          {/* P9: the stat priorities are edited in the main window; the overlay stays a view. */}
+          {!condensed && build && <ItemCheckPanel build={build} progress={progress} />}
+        </>
+      );
 
     case "notes": {
       // In planner files these are the stats to look for, which belong to the gear tab.

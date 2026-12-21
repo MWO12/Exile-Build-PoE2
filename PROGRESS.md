@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). Als Nächstes P9.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist gebaut und in der laufenden App geprüft (21.12.2026); offen ist Maurices Test im Spiel.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 657 | 33 Dateien; Baseline war 343 |
+| Tests grün | 712 | 37 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -29,7 +29,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
-| P9 | Item-Check per Strg+C | 0 / 10 | offen |
+| P9 | Item-Check per Strg+C | 9 / 10 | in Arbeit |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
 | P12 | Release und Lizenzen | 0 / 4 | offen |
@@ -146,15 +146,15 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Zwischenablage beobachten | offen | Main-Prozess, alle 250 ms, nur Item-Texte, abschaltbar; nichts speichern oder loggen. Die App drückt nie selbst Strg+C |
+| Zwischenablage beobachten | erledigt | Main-Prozess liest alle 250 ms, nur solange „Zwischenablage beobachten“ an ist. Merkt sich nur einen Hash des letzten Textes; nichts wird gespeichert, geloggt oder gesendet. Was beim Einschalten schon in der Zwischenablage liegt, zählt nicht. Nur Texte, die wie ein Item aussehen, gehen an das Hauptfenster. Die App drückt nie selbst Strg+C |
 | Echte Strg+C-Texte als Fixtures | erledigt | 13 Texte von Maurice unter `src/services/__tests__/fixtures/items`, mit README. Skill Gem und korrumpiertes Item fehlen noch |
-| Lizenz des Parsers von Exiled Exchange 2 prüfen | offen | Offener Punkt 12, nur falls Code übernommen wird |
-| Parser item-text.ts | offen | Klasse, Seltenheit, Basistyp, Itemlevel, Anforderungen, Implicits, Runes, Explicits, Markierungen |
-| Stat-Prioritäten pro Slot und Stufe | offen | Pflicht, Wunsch, egal, Mindestwert; Vorschläge aus dem PoB2-Item; Notizen aus .build |
-| Mod-Abgleich | offen | Zahlen als Platzhalter, hybride Mods, nur englischer Client (andere Sprachen erkennen) |
-| Popup-Fenster | offen | Grün blinkend, gelb, rot; Kopf mit Passt-Wert und Anforderungen; Position einstellbar, Blinken abschaltbar |
-| Tests | offen | Parser mit echten Texten, Abgleich: Pflicht, Wunsch, fehlend, Mindestwert, hybrid |
-| Prüfung in der laufenden App | offen | Item-Text ergibt Popup, anderer Text nichts |
+| Lizenz des Parsers von Exiled Exchange 2 prüfen | erledigt | Nicht nötig: der Parser ist selbst geschrieben, aus den echten Texten; kein Code übernommen (Punkt 12) |
+| Parser item-text.ts | erledigt | Klasse, Seltenheit, Name, Basistyp (auch bei Magic-Namen), Itemlevel, Anforderungen (1.0-Zeile und alte Form), Sockets, Implicits, Runes, Enchants, Explicits mit Prefix/Suffix und Tier, fractured, desecrated, korrumpiert, unidentifiziert. Liest die ausführliche und die einfache Fassung; Flavour-Text von Uniques fällt weg. Andere Sprachen werden erkannt und gemeldet |
+| Stat-Prioritäten pro Slot und Stufe | erledigt | Im Ausrüstungs-Tab: pro Slot Stats mit Pflicht, Wunsch, egal und Mindestwert, für alle Loadouts oder nur das aktuelle. Die Mods des geplanten PoB2-Items stehen als Vorschläge zum Übernehmen da und zählen sonst als Wunsch; Notizen aus .build stehen beim Slot. Gespeichert in `UserProgress.statPriorities`, für P10 wiederverwendbar |
+| Mod-Abgleich | erledigt | Zahlen als #, ein Stat ohne # trifft auch längere Zeilen; hybride Mods als Gruppe; Mindestwert über alle Zeilen summiert. Wählt den passenden Slot (Ringe, Waffen, Swap nur wenn im Build belegt), prüft Waffen- und Rüstungstyp gegen den Plan, Level gegen den Charakter, summiert Resistenzen |
+| Popup-Fenster | erledigt | Kleines Fenster ohne Fokus: Pflicht grün (blinkt dreimal, abschaltbar, ruhig bei reduzierter Bewegung), Wunsch gelb, Fehlendes rot; Kopf mit Slot, Pflicht m/n, Wunsch m/n, Level und Typ. Position am Mauszeiger (Standard: zur Bildmitte hin) oder in einer Ecke. Schließt nach 8 s (3–60), bei Mausbewegung (abschaltbar), mit Esc oder ×. Strg+Umschalt+U zeigt das letzte Ergebnis noch einmal |
+| Tests | erledigt | 55 neue Tests, insgesamt 712 grün: alle 13 echten Texte in beiden Fassungen, Abgleich (Pflicht, Wunsch, fehlend, Mindestwert, hybrid, Slotwahl, Typ, Level, Resistenzen), Beobachter und Position im Main-Prozess, Store und Popup |
+| Prüfung in der laufenden App | erledigt | Gebaute App mit eigenem Profil, Texte selbst in die Zwischenablage gelegt: Item ergibt Popup, anderer Text und Currency nichts, gleicher Text zweimal kein zweites Popup, Hotkey zeigt es wieder, Esc nur solange das Popup offen ist, Mausbewegung und Zeit schließen, Abschalten stoppt das Lesen, Ecke, fremde Sprache, reduzierte Bewegung, deutsche Oberfläche. Kein Item-Text im Profil gespeichert |
 | Prüfung im Spiel | offen | Maurice: Strg+C auf echte Items |
 
 ### P10 Suchbegriffe für Stash und Händler
@@ -218,7 +218,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | beantwortet | Ja. Das Spiel beobachtet den Ordner und lädt bei jeder Änderung alle Dateien neu, auch ohne Fokus. Im Spiel geprüft am 21.12.2026: die neu geschriebene Next-Datei erscheint ohne neue Auswahl im Planner |
 | 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | beantwortet | `<b>{…}`, `<i>`, `<s>`, `<m>`, `<rgb(R, G, B)>{…}`; benannte Farben nur dokumentiert, in echten Dateien nicht gesehen |
 | 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | beantwortet | Geliefert am 21.12.2026, 13 verschiedene Texte: 6 Rares (Schild, Zepter, Fokus, Robe mit fractured und desecrated Mod, Gürtel, Jewel), 1 Unique, 3 Magic (Fokus, Charm, Flask), 1 ungeschliffene Support Gem, 2 Currency. Bei Maurice kopiert auch Strg+C die ausführliche Fassung mit `{ Prefix Modifier … }` und Wertebereichen; der Parser muss beide Fassungen lesen. Fehlen: Skill Gem, korrumpiertes Item (hatte Maurice gerade nicht) |
-| 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
+| 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | beantwortet | Nicht nötig: für P9 wurde kein Code übernommen, der Parser ist selbst geschrieben |
 | 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
 | 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
@@ -275,3 +275,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 45 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |
 | 46 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |
 | 47 | P8 | Maurice hat P8 im Spiel geprüft: Zähler, Suchtext, Next-Datei mit Markup und Neuladen, Hotkeys. P8 abgeschlossen |
+| 48 | P9 | P9 gebaut: Zwischenablage beobachten, Parser, Stat-Prioritäten, Abgleich, Popup, Einstellungen, Hotkey Strg+Umschalt+U. Typecheck grün, 712 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |

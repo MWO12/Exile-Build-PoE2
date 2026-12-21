@@ -40,14 +40,14 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
-| P9 Item check via Ctrl+C | open |
+| P9 Item check via Ctrl+C | built, 712 tests green; checked in the running app (2026-12-21); in-game test by the owner open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
 | P12 Release and licences | open |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712.
 
 ## What exists (P1)
 
@@ -327,6 +327,29 @@ Decisions:
 Checked on 2026-12-17 in the built app (own profile, fake log, offscreen windows): card, copy, counter, suggestion, marks with and without reduced motion, all four hotkeys, log events incl. weapon set, ascendancy and restart, Next file (write, foreign file, delete), overlay. Known: with the card open, the default overlay (450×540) leaves little room for the mini map; holding a step hotkey down (key repeat, 20 ms) lost steps before the hydrate fix, unverified after it.
 
 In-game test by the owner on 2026-12-21 (Infernalist, level 34): the counter follows allocations and refunds from the log; quoted stat texts light up the right node, and every identical attribute node (expected; the card then names the neighbour); the game shows the Next file's markup and reloads the rewritten file by itself, without picking it again; all four hotkeys work over the game. Still unknown: whether the tree search matches node names. Another program on the owner's PC holds `Ctrl+Shift+O`, `M` and `L`, so those default hotkeys do not bind there (P12: configurable hotkeys).
+
+### P9 Item check via Ctrl+C (built 2026-12-21)
+
+| File | Purpose |
+|---|---|
+| `src/services/item-text.ts` | parser for Ctrl+C item texts, advanced and plain form; written from the owner's real texts, no code taken from other parsers (open item 12 not needed). Tests: `item-text.test.ts` |
+| `src/services/item-check.ts` | slots per base type, effective priorities (`effectivePriorities`, meant for P10 too), matching, the result shown in the popup. Tests: `item-check.test.ts` |
+| `src/domain/models.ts`, `src/store/app-store.tsx` | `UserProgress.statPriorities` (scope `all` or a tree spec id, then slot), `AppState.itemCheck` settings. Tests: `src/store/__tests__/item-check-store.test.ts` |
+| `electron/item-clipboard.ts`, `electron/main.ts` | clipboard watcher (250 ms), popup placement, mouse-away check; popup window and IPC `itemcheck:*`. Tests: `electron/__tests__/item-clipboard.test.ts` |
+| `src/components/poe2/ItemCheckBridge.tsx` | main window: receives item texts, checks them against the store, asks main to show the popup |
+| `src/views/ItemCheckWindow.tsx` | popup route `#/item-check` (no store, only i18n) |
+| `src/components/poe2/ItemCheckPanel.tsx` | priorities per slot and the settings, under the gear tab |
+
+Decisions:
+- Flow: main polls `clipboard.readText()` (a Promise in Electron 45) only while the setting is on, keeps a sha256 of the last text and nothing else, and sends texts that look like items to the main window only (`itemcheck:text`). The main window parses and matches with the store and calls `itemcheck:show`; main sends the result to the popup, which reports its height (`itemcheck:resize`) before main places it and shows it inactive. A `itemcheck:ready` handshake covers a popup that loads late. The clipboard content at the moment the watch starts is ignored.
+- The same text twice gives no second popup (the clipboard did not change); `Ctrl+Shift+U` shows the last result again. The result lives only in the main window's memory.
+- The popup cannot take focus (`focusable: false`). `Escape` is a global shortcut only while the popup is open, so Esc closes the popup and not a game panel during those seconds; released on close. Mouse move by more than 140 px away from where it opened closes it; the pointer inside keeps it open.
+- Position `cursor` puts the popup on the side of the cursor away from the screen middle, on the guess that the game's tooltip opens towards the middle; unverified in game. Other choices: left or right of the cursor, four corners.
+- Priorities: entries of the loadout's scope first, then `all`, then the explicit mods of the planned PoB2 item as `wanted`; the first source of a stat wins, so `ignore` silences a PoB mod. Stats compare as templates (numbers to `#`, no leading `+`, lower case); a stat without `#` matches any line containing it. A minimum compares the sum of all matching lines (a range `# to #` counts its middle).
+- Slot choice: candidates from the base type (swap slots and ring 3 only when the build uses them), best score wins: same type as the planned item, then required met, then wanted met. Weapons must match the planned type; armour must share a defence.
+- Only the English client: a text with item layout but without `Rarity:` gets the "not English" message.
+
+Checked on 2026-12-21 in the built app with an own profile (`userData` and documents in a temp folder, offscreen windows, a fake `globalShortcut`, item texts written to the clipboard by the test, never via the game): popup for items, nothing for other text and currency, no second popup for the same text, `Ctrl+Shift+U`, Escape grabbed and released, mouse move and timeout close, watch off stops reading, corner position, foreign text, reduced motion, German UI. No item text ended up in the profile. Not checked: real game tooltips, real multi-monitor setups.
 
 ### Markup and in-game search (research 2026-12-17)
 

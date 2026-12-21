@@ -7,7 +7,18 @@ import {
   useReducer,
   useRef,
 } from "react";
-import { AppState, Build, BuildSourceType, BuildTab, NextPassiveSettings, UserProgress } from "@/domain/models";
+import {
+  AppState,
+  Build,
+  BuildSourceType,
+  BuildTab,
+  ItemCheckPosition,
+  ItemCheckSettings,
+  NextPassiveSettings,
+  StatPriority,
+  UserProgress,
+} from "@/domain/models";
+import { setSlotPriorities } from "@/services/item-check";
 import { type PlanTrackId, trackLength } from "@/services/passive-plan";
 import { nodeIdForSid, type PassiveLogEvent, passiveEventMove, planOf } from "@/services/passive-progress";
 import type { ChallengeDifficulty } from "@/domain/challenge";
@@ -52,6 +63,10 @@ interface AppActions {
   applyPassiveEvents: (events: PassiveLogEvent[]) => void;
   /** P8: passive points from quests for the level suggestion; undefined to take them from the log. */
   setPassiveQuestPoints: (buildId: string, points: number | undefined) => void;
+  /** P9: settings of the item check via Ctrl+C. */
+  setItemCheckSettings: (settings: Partial<ItemCheckSettings>) => void;
+  /** P9: replace the stat priorities of one slot, for one loadout (`scope` = tree spec id) or `all`. */
+  setStatPriorities: (buildId: string, scope: string, slot: string, entries: StatPriority[]) => void;
 }
 
 interface AppStoreValue {
@@ -81,13 +96,44 @@ type Action =
   | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
   | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> }
   | { type: "apply-passive-events"; events: PassiveLogEvent[] }
-  | { type: "set-passive-quest-points"; buildId: string; points: number | undefined };
+  | { type: "set-passive-quest-points"; buildId: string; points: number | undefined }
+  | { type: "set-item-check-settings"; settings: Partial<ItemCheckSettings> }
+  | { type: "set-stat-priorities"; buildId: string; scope: string; slot: string; entries: StatPriority[] };
 
 export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFile: false, pulse: true };
 
 function normalizeNextPassive(candidate?: Partial<NextPassiveSettings>): NextPassiveSettings {
   const merged = { ...DEFAULT_NEXT_PASSIVE, ...candidate };
   return { ...merged, count: Math.max(1, Math.min(5, Math.round(merged.count) || 1)) };
+}
+
+export const DEFAULT_ITEM_CHECK: ItemCheckSettings = {
+  watch: true,
+  blink: true,
+  position: "cursor",
+  seconds: 8,
+  closeOnMouseMove: true,
+};
+
+const ITEM_CHECK_POSITIONS: ItemCheckPosition[] = [
+  "cursor",
+  "cursor-left",
+  "cursor-right",
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+];
+
+function normalizeItemCheck(candidate?: Partial<ItemCheckSettings>): ItemCheckSettings {
+  const merged = { ...DEFAULT_ITEM_CHECK, ...candidate };
+  return {
+    watch: merged.watch !== false,
+    blink: merged.blink !== false,
+    position: ITEM_CHECK_POSITIONS.includes(merged.position) ? merged.position : DEFAULT_ITEM_CHECK.position,
+    seconds: Math.max(3, Math.min(60, Math.round(merged.seconds) || DEFAULT_ITEM_CHECK.seconds)),
+    closeOnMouseMove: merged.closeOnMouseMove !== false,
+  };
 }
 
 /** Puts a track's counter at `steps`, kept between 0 and the length of the track. */
@@ -132,6 +178,7 @@ const defaultState: AppState = {
   activeTab: "overview",
   overlayOpacity: 85,
   nextPassive: DEFAULT_NEXT_PASSIVE,
+  itemCheck: DEFAULT_ITEM_CHECK,
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -153,6 +200,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     overlayOpacity: candidate.overlayOpacity ?? 85,
     nextPassive: normalizeNextPassive(candidate.nextPassive),
     passiveLogSeq: candidate.passiveLogSeq,
+    itemCheck: normalizeItemCheck(candidate.itemCheck),
   };
 }
 
@@ -279,6 +327,7 @@ export function reducer(state: AppState, action: Action): AppState {
         ...createInitialProgress(build),
         ...(previous?.passiveSteps && { passiveSteps: previous.passiveSteps }),
         ...(previous?.passiveQuestPoints !== undefined && { passiveQuestPoints: previous.passiveQuestPoints }),
+        ...(previous?.statPriorities && { statPriorities: previous.statPriorities }),
       };
       const character = previous?.character;
 
@@ -461,6 +510,13 @@ export function reducer(state: AppState, action: Action): AppState {
         passiveQuestPoints:
           action.points === undefined ? undefined : Math.max(0, Math.min(99, Math.round(action.points) || 0)),
       }));
+    case "set-item-check-settings":
+      return { ...state, itemCheck: normalizeItemCheck({ ...state.itemCheck, ...action.settings }) };
+    case "set-stat-priorities":
+      return updateProgress(state, action.buildId, (progress) => ({
+        ...progress,
+        statPriorities: setSlotPriorities(progress.statPriorities, action.scope, action.slot, action.entries),
+      }));
     default:
       return state;
   }
@@ -565,6 +621,9 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
     applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
     setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),
+    setItemCheckSettings: (settings) => dispatch({ type: "set-item-check-settings", settings }),
+    setStatPriorities: (buildId, scope, slot, entries) =>
+      dispatch({ type: "set-stat-priorities", buildId, scope, slot, entries }),
   }), []);
 
   const value = useMemo<AppStoreValue>(() => ({ state, actions }), [state, actions]);

@@ -51,6 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Item check: press Ctrl+C on an item in game and a small window shows how it fits the build: required
+  stats in green (blinking briefly), wanted ones in yellow, missing required stats in red, with
+  slot, item level requirement and weapon or armour type against the plan. Priorities are set per
+  slot in the gear tab (required, wanted, ignore, minimum value), for all loadouts or one; the mods
+  of the planned PoB2 item are offered as suggestions. The window closes after a few seconds, on
+  mouse move or with Esc; `Ctrl+Shift+U` shows the last result again. The app only reads the
+  clipboard while the option is on, ignores anything that is not an item, keeps nothing of it, and
+  never sends keys to the game. English game client only.
 - Next passive point: the app orders the passives of a build (the author's steps from `.build`
   files, otherwise the shortest way to the next notable), counts the points taken per tree, weapon
   set and ascendancy, and follows the allocations in `Client.txt`. The next passive pulses on the

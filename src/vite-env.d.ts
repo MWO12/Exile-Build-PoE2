@@ -11,7 +11,9 @@ type ShortcutEventName =
   | "passive-step-forward"
   | "passive-step-back"
   /** P8: copy a search text for the next passive; the player pastes it into the game. */
-  | "copy-passive-search";
+  | "copy-passive-search"
+  /** P9: show the last item check again. */
+  | "item-check-again";
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -90,6 +92,19 @@ declare global {
       setLocale: (locale: string) => Promise<void>;
       /** Puts text on the clipboard; works while the game has the focus. Never reads it. */
       writeClipboardText: (text: string) => Promise<void>;
+      /** P9: switch the clipboard watcher of the item check on or off; resolves to whether it runs. */
+      setItemCheckWatch: (enabled: boolean) => Promise<boolean>;
+      /** P9: item texts the player copied in the game. Main window only; never keep the text. */
+      onItemText: (handler: (text: string) => void) => () => void;
+      /** P9: open the popup with `{ result, blink, settings }` (see `ItemCheckBridge`). */
+      showItemCheck: (payload: unknown) => Promise<void>;
+      /** P9, popup window: the result to show. */
+      onItemCheckResult: (handler: (result: unknown, blink: boolean) => void) => () => void;
+      /** P9, popup window: listening now; a result that arrived before is sent. */
+      itemCheckReady: () => Promise<void>;
+      /** P9, popup window: report the height of the content; the main process then places the window. */
+      resizeItemCheck: (size: { height: number }) => Promise<void>;
+      closeItemCheck: () => Promise<void>;
       /** `opened`: the shortcut has just shown the hidden overlay. */
       onShortcut: (handler: (name: ShortcutEventName, opened: boolean) => void) => () => void;
       updaterCheck: () => Promise<unknown>;

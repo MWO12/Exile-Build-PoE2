@@ -49,6 +49,7 @@ const HOTKEY_ACTIONS: Array<{ action: HotkeyAction; labelKey: TranslationKey }> 
   { action: "passive-step-forward", labelKey: "settings.hotkeyPassiveForward" },
   { action: "passive-step-back", labelKey: "settings.hotkeyPassiveBack" },
   { action: "copy-passive-search", labelKey: "settings.hotkeyPassiveSearch" },
+  { action: "item-check-again", labelKey: "settings.hotkeyItemCheckAgain" },
 ];
 
 /** Convert Electron accelerator string to a human-readable display. */

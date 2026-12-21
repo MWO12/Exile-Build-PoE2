@@ -2,11 +2,15 @@ import { useEffect } from "react";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
 import { I18nProvider } from "@/i18n";
 import { useClientLog } from "@/services/client-log";
+import { ItemCheckBridge } from "@/components/poe2/ItemCheckBridge";
 import { PassiveSearchHotkey } from "@/components/poe2/NextPassiveCard";
 import { MainShell } from "@/views/MainShell";
+import { ItemCheckWindow } from "@/views/ItemCheckWindow";
 import { OverlayWindow } from "@/views/OverlayWindow";
 
 const isOverlayWindow = () => window.location.hash.includes("/overlay");
+/** P9: the popup of the item check. */
+const isItemCheckWindow = () => window.location.hash.includes("/item-check");
 
 function ShortcutBridge() {
   const { state, actions } = useAppStore();
@@ -78,12 +82,22 @@ function RoutedApp() {
     <>
       <LevelTracker />
       <PassiveSearchHotkey />
+      <ItemCheckBridge />
       <MainShell />
     </>
   );
 }
 
 export default function App() {
+  // The popup only shows what the main window sends; without the store it never writes app state.
+  if (isItemCheckWindow()) {
+    return (
+      <I18nProvider>
+        <ItemCheckWindow />
+      </I18nProvider>
+    );
+  }
+
   return (
     <I18nProvider>
       <AppStoreProvider>

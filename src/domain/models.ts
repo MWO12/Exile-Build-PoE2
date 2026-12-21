@@ -263,7 +263,45 @@ export interface UserProgress {
   passiveLog?: { name: string; allocated: boolean; track: "main" | "set1" | "set2" | "set3" | "asc"; steps: number };
   /** P8: passive points from quests, typed by the player; absent, the count from the log is used. */
   passiveQuestPoints?: number;
+  /** P9: stats the player wants on each slot, for the item check. Kept when the build is fetched again. */
+  statPriorities?: StatPriorityTable;
   updatedAt: string;
+}
+
+/** P9: how much a stat matters on a slot. `ignore` also silences a suggestion from the PoB2 item. */
+export type StatPriorityLevel = "required" | "wanted" | "ignore";
+
+export interface StatPriority {
+  /** A stat line as the game writes it; numbers may be `#` (`+# to maximum Life`). */
+  stat: string;
+  level: StatPriorityLevel;
+  /** Smallest value that counts, summed over all lines of the item with this stat. */
+  min?: number;
+}
+
+/** P9: scope (`all`, or the id of a loadout's tree spec) → slot as PoB2 names it → priorities. */
+export type StatPriorityTable = Record<string, Record<string, StatPriority[]>>;
+
+/** P9: where the item check popup opens. `cursor` picks the side of the pointer away from the game's tooltip. */
+export type ItemCheckPosition =
+  | "cursor"
+  | "cursor-left"
+  | "cursor-right"
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right";
+
+export interface ItemCheckSettings {
+  /** Watch the clipboard for item texts the player copies in the game with Ctrl+C. */
+  watch: boolean;
+  /** Required stats blink briefly; never with reduced motion. */
+  blink: boolean;
+  position: ItemCheckPosition;
+  /** Seconds until the popup closes by itself, 3 to 60. */
+  seconds: number;
+  /** Close the popup once the mouse moves away from where it was. */
+  closeOnMouseMove: boolean;
 }
 
 /** P8: how the next passive point is shown. */
@@ -286,6 +324,8 @@ export interface AppState {
   nextPassive: NextPassiveSettings;
   /** P8: `seq` of the last passive event from the game's log that was applied, so none counts twice. */
   passiveLogSeq?: number;
+  /** P9: item check via Ctrl+C. */
+  itemCheck: ItemCheckSettings;
 }
 
 export interface PoeAssetsState {

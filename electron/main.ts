@@ -15,6 +15,7 @@ import {
   writePlannerFiles,
 } from "./build-planner";
 import { ClientLogWatcher, findClientLog } from "./client-log";
+import { ITEM_POPUP_POSITIONS, ItemClipboardWatcher, type ItemPopupPosition, movedAway, placeItemPopup } from "./item-clipboard";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
@@ -29,7 +30,9 @@ type ShortcutName =
   | "passive-step-forward"
   | "passive-step-back"
   /** P8: copy a search text for the next passive; the player pastes it into the game. */
-  | "copy-passive-search";
+  | "copy-passive-search"
+  /** P9: show the last item check again (copying the same item twice changes nothing on the clipboard). */
+  | "item-check-again";
 
 type HotkeyAction = ShortcutName | "toggle-overlay";
 
@@ -52,6 +55,7 @@ const DEFAULT_HOTKEYS: HotkeyConfig = {
   "passive-step-forward": "CommandOrControl+Shift+.",
   "passive-step-back": "CommandOrControl+Shift+,",
   "copy-passive-search": "CommandOrControl+Shift+K",
+  "item-check-again": "CommandOrControl+Shift+U",
 };
 
 type ImportSourceType = "link" | "code" | "file";
@@ -85,6 +89,8 @@ const OVERLAY_SETTLE_DELAY_MS = 150;
 const OVERLAY_MIN_SIZE = { width: 430, height: 500 };
 
 let mainWindow: BrowserWindow | null = null;
+/** P9: the item check popup. Created on first use, then hidden and shown again. */
+let itemCheckWindow: BrowserWindow | null = null;
 let overlayWindow: BrowserWindow | null = null;
 let appTray: Tray | null = null;
 let isQuitting = false;
@@ -831,6 +837,11 @@ function shutdownApplication() {
     overlayWindow.destroy();
   }
 
+  itemClipboard.stop();
+  if (itemCheckWindow && !itemCheckWindow.isDestroyed()) {
+    itemCheckWindow.destroy();
+  }
+
   app.quit();
 }
 
@@ -1222,6 +1233,207 @@ async function exportBuildPlannerFiles(window: BrowserWindow, target: unknown, v
   }
 }
 
+/* ── Item check (P9) ── */
+
+const ITEM_POPUP_WIDTH = 380;
+const ITEM_POPUP_MAX_HEIGHT = 720;
+const ITEM_POPUP_MOUSE_POLL_MS = 120;
+/** A result is a few kilobytes; anything far larger did not come from the app's own renderer. */
+const ITEM_RESULT_MAX_JSON = 200_000;
+
+interface ItemPopupSettings {
+  position: ItemPopupPosition;
+  seconds: number;
+  closeOnMouseMove: boolean;
+}
+
+interface ItemPopupSession {
+  settings: ItemPopupSettings;
+  origin: { x: number; y: number };
+  bounds: Rectangle | null;
+  closeTimer: NodeJS.Timeout | null;
+  mouseTimer: NodeJS.Timeout | null;
+}
+
+let itemPopup: ItemPopupSession | null = null;
+/** The popup's page listens for results only once React has mounted it; until then the result waits. */
+let itemPopupReady = false;
+let pendingItemResult: { result: unknown; blink: boolean } | null = null;
+
+/**
+ * Item texts go to the main window, which knows the builds, and nowhere else. The watcher keeps no
+ * text, only a hash of the last one.
+ */
+const itemClipboard = new ItemClipboardWatcher({
+  readText: () => clipboard.readText(),
+  onItemText: (text) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("itemcheck:text", text);
+    }
+  },
+});
+
+function parseItemPopupRequest(payload: unknown): { result: unknown; blink: boolean; settings: ItemPopupSettings } {
+  const { result, blink, settings } = (payload ?? {}) as { result?: unknown; blink?: unknown; settings?: Partial<ItemPopupSettings> };
+  if (!result || typeof result !== "object" || JSON.stringify(result).length > ITEM_RESULT_MAX_JSON) {
+    throw new Error("Invalid item check result");
+  }
+  const position = ITEM_POPUP_POSITIONS.includes(settings?.position as ItemPopupPosition)
+    ? (settings!.position as ItemPopupPosition)
+    : "cursor";
+  const seconds = Math.max(3, Math.min(60, Math.round(Number(settings?.seconds)) || 8));
+  return { result, blink: blink !== false, settings: { position, seconds, closeOnMouseMove: settings?.closeOnMouseMove !== false } };
+}
+
+function createItemCheckWindow() {
+  itemCheckWindow = new BrowserWindow({
+    width: ITEM_POPUP_WIDTH,
+    height: 240,
+    show: false,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    // Never takes the focus from the game, also not when clicked; Esc is caught while it is open.
+    focusable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    backgroundColor: "#0d0f13",
+    title: "Exile Build PoE2 Item Check",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  attachExternalLinkHandlers(itemCheckWindow);
+  itemPopupReady = false;
+  itemCheckWindow.webContents.on("did-start-loading", () => {
+    itemPopupReady = false;
+  });
+  loadRendererWindow(itemCheckWindow, "/item-check");
+  itemCheckWindow.on("closed", () => {
+    itemCheckWindow = null;
+    itemPopupReady = false;
+    pendingItemResult = null;
+    endItemPopup();
+  });
+
+  return itemCheckWindow;
+}
+
+function sendItemResult(window: BrowserWindow, result: unknown, blink: boolean) {
+  if (itemPopupReady) {
+    pendingItemResult = null;
+    window.webContents.send("itemcheck:result", result, blink);
+  } else {
+    pendingItemResult = { result, blink };
+  }
+}
+
+/** Hands the result to the popup; it reports its height, and only then is it placed and shown. */
+function showItemPopup(payload: unknown) {
+  const { result, blink, settings } = parseItemPopupRequest(payload);
+  const window = itemCheckWindow && !itemCheckWindow.isDestroyed() ? itemCheckWindow : createItemCheckWindow();
+
+  endItemPopup();
+  itemPopup = {
+    settings,
+    origin: screen.getCursorScreenPoint(),
+    bounds: null,
+    closeTimer: null,
+    mouseTimer: null,
+  };
+  sendItemResult(window, result, blink);
+}
+
+function placeAndRevealItemPopup(size: unknown) {
+  const window = itemCheckWindow;
+  const session = itemPopup;
+  if (!window || window.isDestroyed() || !session) return;
+
+  const { height } = (size ?? {}) as { height?: unknown };
+  const contentHeight = Number.isFinite(height) ? Math.round(height as number) : 240;
+  const display = screen.getDisplayNearestPoint(session.origin);
+  const bounds = placeItemPopup(
+    session.settings.position,
+    session.origin,
+    { width: ITEM_POPUP_WIDTH, height: Math.max(80, Math.min(ITEM_POPUP_MAX_HEIGHT, contentHeight)) },
+    display.workArea,
+  );
+
+  session.bounds = bounds;
+  window.setBounds(bounds);
+
+  if (!window.isVisible()) {
+    window.showInactive();
+    if (process.platform === "win32") {
+      window.setAlwaysOnTop(true, "screen-saver", 2);
+      window.moveTop();
+    } else {
+      window.setAlwaysOnTop(true, "floating");
+    }
+  }
+
+  armItemPopupTimers(session);
+}
+
+function armItemPopupTimers(session: ItemPopupSession) {
+  if (session.closeTimer) clearTimeout(session.closeTimer);
+  const closeLater = (ms: number) => {
+    session.closeTimer = setTimeout(() => {
+      // Kept open while the pointer rests on it.
+      const pointer = screen.getCursorScreenPoint();
+      const bounds = session.bounds;
+      const isInside =
+        bounds &&
+        pointer.x >= bounds.x &&
+        pointer.x <= bounds.x + bounds.width &&
+        pointer.y >= bounds.y &&
+        pointer.y <= bounds.y + bounds.height;
+      if (isInside) closeLater(1000);
+      else hideItemPopup();
+    }, ms);
+  };
+  closeLater(session.settings.seconds * 1000);
+
+  if (session.settings.closeOnMouseMove && !session.mouseTimer) {
+    session.mouseTimer = setInterval(() => {
+      if (movedAway(session.origin, screen.getCursorScreenPoint(), session.bounds)) hideItemPopup();
+    }, ITEM_POPUP_MOUSE_POLL_MS);
+  }
+
+  if (!globalShortcut.isRegistered("Escape")) {
+    try {
+      globalShortcut.register("Escape", hideItemPopup);
+    } catch {
+      // Another app holds Escape; the popup still closes by itself.
+    }
+  }
+}
+
+function endItemPopup() {
+  if (itemPopup) {
+    if (itemPopup.closeTimer) clearTimeout(itemPopup.closeTimer);
+    if (itemPopup.mouseTimer) clearInterval(itemPopup.mouseTimer);
+    itemPopup = null;
+  }
+  // Escape belongs to the game again as soon as the popup is gone.
+  if (globalShortcut.isRegistered("Escape") && !Object.values(hotkeyState.config).includes("Escape")) {
+    globalShortcut.unregister("Escape");
+  }
+}
+
+function hideItemPopup() {
+  endItemPopup();
+  if (itemCheckWindow && !itemCheckWindow.isDestroyed() && itemCheckWindow.isVisible()) {
+    itemCheckWindow.hide();
+  }
+}
+
 /* ── Client.txt ── */
 
 const clientLog = new ClientLogWatcher(
@@ -1338,6 +1550,32 @@ app.whenReady().then(() => {
     if (typeof text === "string" && text.length <= 1000) clipboard.writeText(text);
   });
 
+  // P9: the main window switches the clipboard watcher on and off (setting "watch", default on).
+  ipcMain.handle("itemcheck:watch", async (_event, enabled: unknown) => {
+    itemClipboard.setEnabled(enabled === true);
+    // Loaded ahead, so the first popup opens without waiting for the page.
+    if (enabled === true && (!itemCheckWindow || itemCheckWindow.isDestroyed())) createItemCheckWindow();
+    return itemClipboard.isRunning;
+  });
+
+  ipcMain.handle("itemcheck:show", async (_event, payload: unknown) => {
+    showItemPopup(payload);
+  });
+
+  ipcMain.handle("itemcheck:ready", async (event) => {
+    if (!itemCheckWindow || event.sender !== itemCheckWindow.webContents) return;
+    itemPopupReady = true;
+    if (pendingItemResult) sendItemResult(itemCheckWindow, pendingItemResult.result, pendingItemResult.blink);
+  });
+
+  ipcMain.handle("itemcheck:resize", async (event, size: unknown) => {
+    if (itemCheckWindow && event.sender === itemCheckWindow.webContents) placeAndRevealItemPopup(size);
+  });
+
+  ipcMain.handle("itemcheck:close", async () => {
+    hideItemPopup();
+  });
+
   ipcMain.handle("clientlog:choose", async (event) => {
     const window = BrowserWindow.fromWebContents(event.sender);
     return window ? chooseClientLog(window) : clientLog.status();
@@ -1406,5 +1644,6 @@ app.on("before-quit", () => {
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
   clientLog.stop();
+  itemClipboard.stop();
   flushWindowState();
 });

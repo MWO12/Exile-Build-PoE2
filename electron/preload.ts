@@ -13,7 +13,9 @@ type ShortcutName =
   | "passive-step-forward"
   | "passive-step-back"
   /** P8: copy a search text for the next passive; the player pastes it into the game. */
-  | "copy-passive-search";
+  | "copy-passive-search"
+  /** P9: show the last item check again. */
+  | "item-check-again";
 
 type HotkeyAction = ShortcutName | "toggle-overlay";
 type HotkeyConfig = Record<HotkeyAction, string>;
@@ -49,6 +51,22 @@ contextBridge.exposeInMainWorld("desktop", {
   },
   setLocale: (locale: string) => ipcRenderer.invoke("app:set-locale", locale),
   writeClipboardText: (text: string) => ipcRenderer.invoke("clipboard:write-text", text) as Promise<void>,
+  // P9: item check. Item texts reach the main window only; the popup gets the result.
+  setItemCheckWatch: (enabled: boolean) => ipcRenderer.invoke("itemcheck:watch", enabled) as Promise<boolean>,
+  onItemText: (handler: (text: string) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, text: string) => handler(text);
+    ipcRenderer.on("itemcheck:text", listener);
+    return () => { ipcRenderer.removeListener("itemcheck:text", listener); };
+  },
+  showItemCheck: (payload: unknown) => ipcRenderer.invoke("itemcheck:show", payload) as Promise<void>,
+  onItemCheckResult: (handler: (result: unknown, blink: boolean) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, result: unknown, blink: boolean) => handler(result, blink);
+    ipcRenderer.on("itemcheck:result", listener);
+    return () => { ipcRenderer.removeListener("itemcheck:result", listener); };
+  },
+  itemCheckReady: () => ipcRenderer.invoke("itemcheck:ready") as Promise<void>,
+  resizeItemCheck: (size: { height: number }) => ipcRenderer.invoke("itemcheck:resize", size) as Promise<void>,
+  closeItemCheck: () => ipcRenderer.invoke("itemcheck:close") as Promise<void>,
   onShortcut: (handler: (name: ShortcutName, opened: boolean) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName, opened?: boolean) => {
       handler(name, opened === true);

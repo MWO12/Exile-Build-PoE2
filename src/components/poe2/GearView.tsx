@@ -16,6 +16,7 @@ const SLOT_KEYS: Record<string, TranslationKey> = {
   Belt: "slot.belt",
   Flask: "slot.flask",
   Charm: "slot.charm",
+  Jewel: "slot.jewel",
 };
 
 /** Slots without a translation (e.g. "Leg 1") keep PoB's name. */
@@ -26,6 +27,12 @@ export function slotLabel(slot: string, t: Translate) {
 
   const key = SLOT_KEYS[name];
   return key ? `${t(key)} ${index}`.trim() : slot;
+}
+
+/** Like slotLabel, but marks weapon swap slots, where both sets are listed together. */
+export function slotLabelWithSwap(slot: string, t: Translate) {
+  const label = slotLabel(slot, t);
+  return slot.endsWith(" Swap") ? t("itemCheck.slotSwap", { slot: label }) : label;
 }
 
 function rarityClass(rarity = "") {
