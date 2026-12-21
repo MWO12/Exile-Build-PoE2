@@ -21,7 +21,8 @@ import { normalizeStat } from "@/services/item-text";
 
 const ITEMS = path.join(__dirname, "fixtures", "items");
 const POB = path.join(__dirname, "fixtures", "pob2");
-const item = (name: string) => readFileSync(path.join(ITEMS, `${name}.txt`), "utf8").replace(/\n/g, "\r\n");
+// The game copies with CRLF. A Windows checkout may already have CRLF, so normalise first.
+const item = (name: string) => readFileSync(path.join(ITEMS, `${name}.txt`), "utf8").replace(/\r?\n/g, "\r\n");
 
 let stormweaver: Build;
 let lich: Build;
