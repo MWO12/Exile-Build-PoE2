@@ -49,6 +49,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
   It could end up on `::1` only, which left the app window empty.
 
+### Security
+
+- Link import only contacts the build-sharing sites listed in the README, over https, also after
+  redirects (each hop is checked); links to other sites are refused. A download must finish within
+  30 seconds and may be at most 5 MB. The content security policy also sets `object-src 'none'`,
+  `base-uri 'self'` and `form-action 'none'`.
+
 ### Added
 
 - Item check: press Ctrl+C on an item in game and a small window shows how it fits the build: required

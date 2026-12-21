@@ -43,11 +43,11 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P9 Item check via Ctrl+C | built, 712 tests green; checked in the running app (2026-12-21); in-game test by the owner open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
-| P12 Release and licences | open |
+| P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724.
 
 ## What exists (P1)
 
@@ -355,6 +355,14 @@ Checked on 2026-12-21 in the built app with an own profile (`userData` and docum
 
 - `additional_text` markup: `<tag>{text}`. GGG's docs list font tags `<r> <b> <i> <u> <s> <m> <l>`, named colours (`red orange yellow green blue indigo violet black white grey bronze silver gold unique`) and `<rgb(R, G, B)>`. Real files (12, all from one planner) only use `<b> <i> <s> <m>` and `<rgb(R, G, B)>` with comma and space, nested up to three levels. There is no escape for `{` `}`; PoB2 strips braces from item text. Export only the proven forms.
 - Search boxes (stash, vendor, passive tree): 250 characters since patch 0.5.0 (50 before; guides from May 2026 predate the patch). Case-insensitive; quotes group a phrase, a space between groups is AND, `|` is OR inside a group, `!` at the start negates, a regex subset works (`.`, `\d`, `[a-z]`, `( | )`, `?`, `\(`). Tree search matches stat text; whether it matches node names is unverified (test in game).
+
+### Link import hardening (2026-12-21)
+
+Fixes the findings of the security review of 2026-12-16. `electron/pob-download.ts` downloads share links: `https:` only, only the hosts the resolver in `electron/pob-source.ts` knows (`POB_DOWNLOAD_HOSTS`: the sharing sites plus their raw-code hosts), redirects followed by hand (`redirect: "manual"`, at most 5 hops, every hop checked), one 30 s deadline for request, redirects and body, body cap 5 MB (by `Content-Length` and while streaming). `normalizePobLink` now refuses unknown hosts instead of fetching them as they are; the README says so. CSP in `index.html` adds `object-src 'none'; base-uri 'self'; form-action 'none'` (checked: import form, main window, overlay and item-check window show no violation). Reviewed without findings: `.build` export, `Client.txt` reading. Still open, small: `will-navigate` only intercepts http(s) and does not block other schemes; whether `mainBounds` is clamped to a visible screen area on load was not checked.
+
+### P12 code signing decision (2026-12-21)
+
+Free signing is possible only through the SignPath Foundation open-source programme (GPL-3.0-only qualifies; the certificate is issued to SignPath Foundation, which appears as publisher; each release needs manual approval in SignPath; GitHub-hosted runners are required for origin verification). The programme expects an already released, actively maintained project, so v0.1.0 ships unsigned and the README keeps the SmartScreen note ("More info" → "Run anyway"). After release the owner applies at signpath.org/apply (MFA on GitHub and SignPath, a published "Code signing policy" page with the SignPath attribution). Azure Artifact Signing is not an option: individuals qualify only in the US/Canada, and it is paid. Certum Open Source (EUR 49/year, individuals only, SimplySign cloud) is the paid fallback but is probably not usable unattended in CI. Switching to SignPath requires a workflow change: build with `--publish never`, upload the unsigned artifact, submit it via `signpath/github-action-submit-signing-request`, then regenerate `latest.yml`/`.blockmap` (the installer hash changes after signing) and upload release assets with `gh`. SmartScreen reputation is not instant even when signed. Lead time for approval is not published; unconfirmed estimates are 1–2 weeks. Whether the NSIS auto-updater accepts unsigned updates without `publisherName` is unconfirmed: test with a release before switching.
 
 ## Do not
 

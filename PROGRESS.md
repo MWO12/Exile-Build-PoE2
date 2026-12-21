@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 712 | 37 Dateien; Baseline war 343 |
+| Tests grün | 724 | 38 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -187,7 +187,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Aufgabe | Status | Notiz |
 |---|---|---|
-| Kostenloses Code-Signing prüfen | offen | Offener Punkt 16, z. B. SignPath Foundation; sonst README-Abschnitt zu SmartScreen |
+| Kostenloses Code-Signing prüfen | erledigt | Recherche 21.12.2026: kostenlos nur über die SignPath Foundation, und die verlangt ein schon veröffentlichtes Projekt. Also v0.1.0 unsigniert (SmartScreen-Hinweis steht in der README), danach bewerben. Entscheidung in HANDOFF.md |
 | Ordner data/community mit LICENSE und SOURCES.md | offen | CC BY-NC-SA für Community-Daten, Code bleibt GPL-3.0-only |
 | README | offen | Neue Funktionen, Hotkeys, Datenschutz zur Zwischenablage, nur Anzeige, keine Automation |
 | Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen |
@@ -222,7 +222,7 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
 | 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
-| 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | offen | Für P12 |
+| 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | beantwortet | Ja, über die SignPath Foundation, aber erst nach dem ersten Release. Maurice: 2FA bei GitHub, Seite „Code signing policy“, Antrag auf signpath.org/apply; danach Release-Workflow umbauen. Azure nur für Einzelpersonen in USA/Kanada, Certum kostet 49 €/Jahr |
 
 ## Verlauf
 
@@ -276,3 +276,5 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 46 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |
 | 47 | P8 | Maurice hat P8 im Spiel geprüft: Zähler, Suchtext, Next-Datei mit Markup und Neuladen, Hotkeys. P8 abgeschlossen |
 | 48 | P9 | P9 gebaut: Zwischenablage beobachten, Parser, Stat-Prioritäten, Abgleich, Popup, Einstellungen, Hotkey Strg+Umschalt+U. Typecheck grün, 712 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |
+| 49 | PR | Link-Import gehärtet (Befunde der Security-Review vom 16.12.): nur https und nur die Seiten aus der README, auch nach Weiterleitungen; 30 s für den ganzen Download, höchstens 5 MB; strengere CSP. In eigener Session gebaut, nach P9 zusammengeführt. Typecheck grün, 724 Tests grün; Import und alle Fenster ohne CSP-Fehler |
+| 50 | P12 | Code-Signing recherchiert: kostenlos nur über die SignPath Foundation nach dem ersten Release; v0.1.0 bleibt unsigniert |
