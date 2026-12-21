@@ -41,13 +41,13 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P7 Import `.build` | done; checked in the running app |
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
-| P10 Search texts for stash and vendors | open |
+| P10 Search texts for stash and vendors | built, 756 tests green, checked in the running app (2026-12-21); the owner's in-game test is open |
 | P11 Zone cards (campaign pathing) | open |
 | P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756.
 
 ## What exists (P1)
 
@@ -294,7 +294,7 @@ Spec: [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md). Order P8 to P12; aft
 - **P8 Next passive point**: derive the allocation order (`.build`: `Allocation Step #N`; PoB2: BFS from the already allocated part between loadouts, weapon sets apart), a step counter per build in `UserProgress` (manual values win until a new event), and three ways to show the next node: A) an own `<Build> - Next.build` with the next N passives, B) a hint card on `Ctrl+Shift+N` plus a search text copied to the clipboard, C) a pulsing ember-red node in `PassiveTree.tsx` and a mini view in the overlay (respect `prefers-reduced-motion`).
 - **P9 Item check via Ctrl+C**: the user presses Ctrl+C in game; the main process polls `clipboard.readText()` only for PoE2 item texts, `src/services/item-text.ts` parses them, mods are matched against per-slot stat priorities, a popup window shows the result.
   Item texts from the owner (2026-12-21): on the owner's game, plain Ctrl+C already copies the advanced form (`{ Prefix Modifier "Name" (Tier: N) — Tags }` before each mod, values as `+55(47-71)`, `Fractured`/`Desecrated`/`Implicit`/`Unique Modifier` headers, `(rune)` lines). The parser must read both the advanced and the plain form. Seen in real text: `8(10-8)%` (range written high to low for a reduced mod); CRLF line ends. Fixtures: `src/services/__tests__/fixtures/items` (13 texts, no skill gem and no corrupted item yet).
-- **P10 Search texts**: generate in-game search strings (stash, vendor) from the priorities, split by the length limit (setting, default 50), copy by click or `Ctrl+Shift+F`.
+- **P10 Search texts**: generate in-game search strings (stash, vendor) from the priorities, split by the length limit (setting, default 250; the spec's 50 predates patch 0.5.0), copy by click or `Ctrl+Shift+J` (see "P10 Search texts" below for why not `F`).
 - **P11 Zone cards**: own layout data per zone (JSON per act, keyed by the `areaId` from `Generating level N area`), an SVG `ZoneCard` in the overlay on zone change and `Ctrl+Shift+Z`. No Mobalytics or Campaign Codex content without written permission; links only.
 - **P12 Release**: free code signing for open source (e.g. SignPath Foundation), `data/community/` with its own licence and `SOURCES.md`, README, configurable hotkeys that never take Ctrl+F, Ctrl+C or Ctrl+V.
 
@@ -353,6 +353,28 @@ Checked on 2026-12-21 in the built app with an own profile (`userData` and docum
 
 
 In-game test by the owner on 2026-12-21: popup colours, position, closing (timeout, mouse move, Esc), no popup for other text, currency or with watching off, slot choice for rings and weapon swap all as intended. `Ctrl+Shift+U` did not bind on the owner's PC: another program already holds it, like `Ctrl+Shift+O`, `M` and `L` (P12: configurable hotkeys, and tell the user which ones failed to bind).
+### P10 Search texts for stash and vendors (built 2026-12-21)
+
+| File | Purpose |
+|---|---|
+| `src/services/search-texts.ts` | the generator: phrases, grouping, length fitting, the ordered list, the hotkey cursor. Free of React and i18n. Tests: `search-texts.test.ts` |
+| `src/domain/models.ts`, `src/store/app-store.tsx` | `AppState.searchTexts` (`maxLength`, global `custom` texts, `lastId`), `UserProgress.customSearches`; actions `set-search-length`, `save-custom-search`, `delete-custom-search`, `set-search-cursor`. Tests: `src/store/__tests__/search-store.test.ts` |
+| `src/components/poe2/SearchTexts.tsx` | list with copy buttons, panel in the gear tab (length setting, saving own texts), overlay card, `SearchTextsHotkey` |
+| `src/services/passive-search.ts` | only `SYNTAX` is exported now, so both generators cut stat lines at the same characters |
+| `electron/main.ts`, `preload.ts`, `src/vite-env.d.ts`, `MainShell.tsx` | action `copy-search-text`, listed in the hotkey settings |
+
+Decisions:
+- **Limit**: setting `searchTexts.maxLength`, default 250, range 20 to 250. The spec said "default 50", from a guide of May 2026; patch 0.5.0 raised it to 250 (HANDOFF research above). Whoever finds the game still cutting at 50 sets it in the gear tab's search settings.
+- **Hotkey `Ctrl+Shift+J`**, not the spec's `Ctrl+Shift+F`: editors, browsers and Discord-like tools use `Ctrl+Shift+F` and it sits next to the game's own `Ctrl+F`. Taken so far: `Ctrl+Shift+` O, M, L, U (other program on the owner's PC), N, K, `.`, `,`, `[`, `]`, P. J is unused as far as known; whether it binds on the owner's PC is untested (settings show a conflict, and it can be rebound).
+- **What is generated**, in this order: per slot from `effectivePriorities` (so the P9 priorities, then the planned PoB2 item's mods as wanted) one `required` text, all required stats as quoted groups separated by a space (AND), and one `wanted` text, the required groups plus one group of alternatives with `|` (OR). Ignored stats never appear. Slots with the same text share one entry. Then per planned weapon, off-hand and armour base type the names of the bases that fit the character's level (level minus 14 to plus 2, no "Runeforged" ones, at most 24), because a short word like "bow" also hits crossbows. Then five general patterns (movement speed, skill levels, Spirit, all elemental resistances, maximum life). Then the player's texts, build first, then global. At most 40 texts come from priorities.
+- **Phrase from a stat line** (`statPhrase`): cut at numbers (`#`, `%`, digits) and the search syntax characters, longest run wins. `+# to maximum Life` gives `to maximum Life`, which leaves out `increased maximum Life`. Nothing inside a quoted phrase is syntax, so nothing needs escaping; a line the player typed with syntax characters is cut there.
+- **Length**: an OR list is split into numbered parts (each at most `maxLength`; the player runs them one after another and gets the union). An AND list cannot be split without changing what it finds, so later groups are left out and the entry shows "shortened". An alternative that does not fit even alone is dropped. A saved text is never changed, only flagged when it is longer than the limit.
+- **Minimum values** of priorities are not searched for: whether the game's search sees a value next to its range (`+55(47-71)`) is unknown, and a regex on digits would depend on it. The text finds the stat; the popup of P9 judges the value.
+- **Hotkey flow**: the main window (`SearchTextsHotkey`, mounted like the P8 copy hotkey) copies `nextEntry(entries, lastId)` and stores its id in `searchTexts.lastId`; clicking a copy button stores the id too, so the hotkey continues from there. The id is stable (kind, slots, part, hash of the stats), so a changed list moves on from where the old entry stood or starts again at the top. The overlay shows its card on the hotkey and marks the entry copied last and the one that comes next. The `NOT` form (`!`) is not used: whether it goes inside or outside the quotes is unverified.
+- Not built: the optional extra from the spec (the P8 passive-tree text through this list); that text stays on its own card and `Ctrl+Shift+K`.
+
+Checked on 2026-12-21 in the built app with an own profile (own `userData` and documents, offscreen windows, fake `globalShortcut`, clipboard read by the test wrapper only): import of a build, the list in the gear tab (24 texts for the Stormweaver fixture), copy of every text with the hotkey around the whole list and back to the first, overlay card, saving, editing and deleting a text of your own. Not checked: the game itself.
+
 ### Markup and in-game search (research 2026-12-17)
 
 - `additional_text` markup: `<tag>{text}`. GGG's docs list font tags `<r> <b> <i> <u> <s> <m> <l>`, named colours (`red orange yellow green blue indigo violet black white grey bronze silver gold unique`) and `<rgb(R, G, B)>`. Real files (12, all from one planner) only use `<b> <i> <s> <m>` and `<rgb(R, G, B)>` with comma and space, nested up to three levels. There is no escape for `{` `}`; PoB2 strips braces from item text. Export only the proven forms.

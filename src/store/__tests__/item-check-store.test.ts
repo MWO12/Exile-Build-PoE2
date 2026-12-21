@@ -26,6 +26,7 @@ const EMPTY: AppState = {
   overlayOpacity: 85,
   nextPassive: { count: 1, writeNextFile: false, pulse: true },
   itemCheck: DEFAULT_ITEM_CHECK,
+  searchTexts: { maxLength: 250, custom: [] },
 };
 
 const imported = async () => reducer(EMPTY, { type: "import-build", build: await createImportedBuild("code", XML) });

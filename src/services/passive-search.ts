@@ -44,7 +44,7 @@ const { nodes: RAW_NODES, attributeOptions } = treeData as unknown as {
 };
 
 /** Where a stat line is cut: regex and search syntax, and line breaks. */
-const SYNTAX = /[\\^$.|?*+()[\]{}"!\n]+/;
+export const SYNTAX = /[\\^$.|?*+()[\]{}"!\n]+/;
 
 export type SearchBasis = "stat" | "name";
 

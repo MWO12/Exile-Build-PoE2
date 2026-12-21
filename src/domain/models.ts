@@ -265,7 +265,26 @@ export interface UserProgress {
   passiveQuestPoints?: number;
   /** P9: stats the player wants on each slot, for the item check. Kept when the build is fetched again. */
   statPriorities?: StatPriorityTable;
+  /** P10: search texts the player saved for this build. Kept when the build is fetched again. */
+  customSearches?: CustomSearch[];
   updatedAt: string;
+}
+
+/** P10: a search text the player wrote and saved, to paste into the game's search as it is. */
+export interface CustomSearch {
+  id: string;
+  label: string;
+  text: string;
+}
+
+/** P10: search texts for stash and vendors. */
+export interface SearchTextSettings {
+  /** Longest search the game takes: 250 characters since patch 0.5.0. */
+  maxLength: number;
+  /** Saved texts that hold for every build. */
+  custom: CustomSearch[];
+  /** Id of the entry copied last; the hotkey copies the next one. */
+  lastId?: string;
 }
 
 /** P9: how much a stat matters on a slot. `ignore` also silences a suggestion from the PoB2 item. */
@@ -326,6 +345,8 @@ export interface AppState {
   passiveLogSeq?: number;
   /** P9: item check via Ctrl+C. */
   itemCheck: ItemCheckSettings;
+  /** P10: search texts for stash and vendors. */
+  searchTexts: SearchTextSettings;
 }
 
 export interface PoeAssetsState {

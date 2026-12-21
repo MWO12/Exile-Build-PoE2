@@ -13,12 +13,22 @@ import {
   BuildSourceType,
   BuildTab,
   ItemCheckPosition,
+  CustomSearch,
   ItemCheckSettings,
+  SearchTextSettings,
   NextPassiveSettings,
   StatPriority,
   UserProgress,
 } from "@/domain/models";
 import { setSlotPriorities } from "@/services/item-check";
+import {
+  DEFAULT_SEARCH_SETTINGS,
+  MAX_CUSTOM_LABEL,
+  MAX_CUSTOM_LENGTH,
+  MAX_CUSTOM_PER_SCOPE,
+  normalizeSearchCustom,
+  normalizeSearchSettings,
+} from "@/services/search-texts";
 import { type PlanTrackId, trackLength } from "@/services/passive-plan";
 import { nodeIdForSid, type PassiveLogEvent, passiveEventMove, planOf } from "@/services/passive-progress";
 import type { ChallengeDifficulty } from "@/domain/challenge";
@@ -65,6 +75,13 @@ interface AppActions {
   setPassiveQuestPoints: (buildId: string, points: number | undefined) => void;
   /** P9: settings of the item check via Ctrl+C. */
   setItemCheckSettings: (settings: Partial<ItemCheckSettings>) => void;
+  /** P10: the length limit of the game's search. */
+  setSearchLength: (maxLength: number) => void;
+  /** P10: saves a text for one build (its id) or for all (`global`); without `id` a new one. Returns the id. */
+  saveCustomSearch: (scope: string, entry: { id?: string; label: string; text: string }) => string;
+  deleteCustomSearch: (scope: string, id: string) => void;
+  /** P10: remembers which search text was copied last, for the hotkey that walks the list. */
+  setSearchCursor: (id: string | undefined) => void;
   /** P9: replace the stat priorities of one slot, for one loadout (`scope` = tree spec id) or `all`. */
   setStatPriorities: (buildId: string, scope: string, slot: string, entries: StatPriority[]) => void;
 }
@@ -98,6 +115,10 @@ type Action =
   | { type: "apply-passive-events"; events: PassiveLogEvent[] }
   | { type: "set-passive-quest-points"; buildId: string; points: number | undefined }
   | { type: "set-item-check-settings"; settings: Partial<ItemCheckSettings> }
+  | { type: "set-search-length"; maxLength: number }
+  | { type: "save-custom-search"; scope: string; entry: CustomSearch }
+  | { type: "delete-custom-search"; scope: string; id: string }
+  | { type: "set-search-cursor"; id: string | undefined }
   | { type: "set-stat-priorities"; buildId: string; scope: string; slot: string; entries: StatPriority[] };
 
 export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFile: false, pulse: true };
@@ -179,6 +200,7 @@ const defaultState: AppState = {
   overlayOpacity: 85,
   nextPassive: DEFAULT_NEXT_PASSIVE,
   itemCheck: DEFAULT_ITEM_CHECK,
+  searchTexts: DEFAULT_SEARCH_SETTINGS,
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -201,6 +223,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     nextPassive: normalizeNextPassive(candidate.nextPassive),
     passiveLogSeq: candidate.passiveLogSeq,
     itemCheck: normalizeItemCheck(candidate.itemCheck),
+    searchTexts: normalizeSearchSettings(candidate.searchTexts),
   };
 }
 
@@ -328,6 +351,7 @@ export function reducer(state: AppState, action: Action): AppState {
         ...(previous?.passiveSteps && { passiveSteps: previous.passiveSteps }),
         ...(previous?.passiveQuestPoints !== undefined && { passiveQuestPoints: previous.passiveQuestPoints }),
         ...(previous?.statPriorities && { statPriorities: previous.statPriorities }),
+        ...(previous?.customSearches && { customSearches: previous.customSearches }),
       };
       const character = previous?.character;
 
@@ -517,6 +541,43 @@ export function reducer(state: AppState, action: Action): AppState {
         ...progress,
         statPriorities: setSlotPriorities(progress.statPriorities, action.scope, action.slot, action.entries),
       }));
+    case "set-search-length":
+      return { ...state, searchTexts: normalizeSearchSettings({ ...state.searchTexts, maxLength: action.maxLength }) };
+    case "save-custom-search": {
+      const upsert = (list: CustomSearch[] | undefined) => {
+        const entry: CustomSearch = {
+          id: action.entry.id,
+          label: action.entry.label.trim().slice(0, MAX_CUSTOM_LABEL),
+          text: action.entry.text.trim().slice(0, MAX_CUSTOM_LENGTH),
+        };
+        if (!entry.text) return list ?? [];
+        const others = (list ?? []).filter((item) => item.id !== entry.id);
+        const index = (list ?? []).findIndex((item) => item.id === entry.id);
+        const next = index >= 0 ? (list ?? []).map((item) => (item.id === entry.id ? entry : item)) : [...others, entry];
+        return normalizeSearchCustom(next.slice(0, MAX_CUSTOM_PER_SCOPE));
+      };
+
+      if (action.scope === "global") {
+        return { ...state, searchTexts: { ...state.searchTexts, custom: upsert(state.searchTexts.custom) } };
+      }
+      return updateProgress(state, action.scope, (progress) => ({ ...progress, customSearches: upsert(progress.customSearches) }));
+    }
+    case "delete-custom-search": {
+      const without = (list: CustomSearch[] | undefined) => (list ?? []).filter((item) => item.id !== action.id);
+
+      if (action.scope === "global") {
+        return { ...state, searchTexts: { ...state.searchTexts, custom: without(state.searchTexts.custom) } };
+      }
+      return updateProgress(state, action.scope, (progress) => {
+        const { customSearches: _dropped, ...rest } = progress;
+        const kept = without(progress.customSearches);
+        return kept.length > 0 ? { ...rest, customSearches: kept } : rest;
+      });
+    }
+    case "set-search-cursor": {
+      const { lastId: _previous, ...rest } = state.searchTexts;
+      return { ...state, searchTexts: { ...rest, ...(action.id && { lastId: action.id }) } as SearchTextSettings };
+    }
     default:
       return state;
   }
@@ -622,6 +683,14 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
     setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),
     setItemCheckSettings: (settings) => dispatch({ type: "set-item-check-settings", settings }),
+    setSearchLength: (maxLength) => dispatch({ type: "set-search-length", maxLength }),
+    saveCustomSearch: (scope, entry) => {
+      const id = entry.id ?? `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      dispatch({ type: "save-custom-search", scope, entry: { id, label: entry.label, text: entry.text } });
+      return id;
+    },
+    deleteCustomSearch: (scope, id) => dispatch({ type: "delete-custom-search", scope, id }),
+    setSearchCursor: (id) => dispatch({ type: "set-search-cursor", id }),
     setStatPriorities: (buildId, scope, slot, entries) =>
       dispatch({ type: "set-stat-priorities", buildId, scope, slot, entries }),
   }), []);

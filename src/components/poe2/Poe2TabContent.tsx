@@ -3,6 +3,7 @@ import type { BuildStage, BuildTab, PobData, UserProgress } from "@/domain/model
 import { NoteSections } from "@/components/BuildTabContent";
 import { GearView, slotLabel } from "@/components/poe2/GearView";
 import { ItemCheckPanel } from "@/components/poe2/ItemCheckPanel";
+import { SearchTextsPanel } from "@/components/poe2/SearchTexts";
 import { OverviewView } from "@/components/poe2/OverviewView";
 import { PassivesView } from "@/components/poe2/PassivesView";
 import { SkillsView } from "@/components/poe2/SkillsView";
@@ -86,6 +87,8 @@ export function Poe2TabContent({
           <GearView condensed={condensed} overview={view.gear} setTitle={deviatingTitle(view.itemSet?.title)} />
           {/* P9: the stat priorities are edited in the main window; the overlay stays a view. */}
           {!condensed && build && <ItemCheckPanel build={build} progress={progress} />}
+          {/* P10: search texts for stash and vendors; in the overlay they come on the hotkey. */}
+          {!condensed && build && <SearchTextsPanel build={build} progress={progress} />}
         </>
       );
 

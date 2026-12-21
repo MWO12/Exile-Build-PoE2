@@ -14,6 +14,8 @@ type ShortcutName =
   | "passive-step-back"
   /** P8: copy a search text for the next passive; the player pastes it into the game. */
   | "copy-passive-search"
+  /** P10: copy the next search text of the list (stash and vendors); the player pastes it into the game. */
+  | "copy-search-text"
   /** P9: show the last item check again. */
   | "item-check-again";
 

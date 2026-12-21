@@ -32,6 +32,8 @@ type ShortcutName =
   | "passive-step-back"
   /** P8: copy a search text for the next passive; the player pastes it into the game. */
   | "copy-passive-search"
+  /** P10: copy the next search text of the list (stash and vendors); the player pastes it into the game. */
+  | "copy-search-text"
   /** P9: show the last item check again (copying the same item twice changes nothing on the clipboard). */
   | "item-check-again";
 
@@ -57,6 +59,8 @@ const DEFAULT_HOTKEYS: HotkeyConfig = {
   "passive-step-back": "CommandOrControl+Shift+,",
   "copy-passive-search": "CommandOrControl+Shift+K",
   "item-check-again": "CommandOrControl+Shift+U",
+  // Not the spec's Ctrl+Shift+F (editors and browsers use it; it sits next to the game's Ctrl+F). J is unused so far.
+  "copy-search-text": "CommandOrControl+Shift+J",
 };
 
 type ImportSourceType = "link" | "code" | "file";
@@ -1147,9 +1151,9 @@ function registerShortcuts(): HotkeyState {
           toggleOverlayVisibility();
           return;
         }
-        // P8: the card of the next passive lives in the overlay, so its hotkeys bring a hidden overlay up.
+        // P8, P10: the cards of the next passive and of the search texts live in the overlay, so their hotkeys bring a hidden overlay up.
         const opened =
-          (action === "next-passive" || action === "copy-passive-search") &&
+          (action === "next-passive" || action === "copy-passive-search" || action === "copy-search-text") &&
           !!overlayWindow &&
           !overlayWindow.isVisible();
         if (opened) showOverlayWindow();

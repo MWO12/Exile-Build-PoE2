@@ -58,6 +58,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Search texts for the game's stash and vendor search (Ctrl+F in game, then paste): the gear tab lists
+  texts made from your stat priorities (one with every required stat, one that adds "any wanted stat"),
+  from the bases of your planned weapons and armour that fit your level, and from general levelling
+  patterns (movement speed, skill levels, Spirit, resistances, life). Each has a copy button and a
+  sentence on what it highlights. `Ctrl+Shift+J` copies the next text of the list, one after the other,
+  and brings up the list in the overlay. Texts longer than the limit are split into numbered parts.
+  The limit is a setting (250 characters since patch 0.5.0). You can save texts of your own, per
+  build or for all builds. The app only fills the clipboard; you paste yourself.
 - Item check: press Ctrl+C on an item in game and a small window shows how it fits the build: required
   stats in green (blinking briefly), wanted ones in yellow, missing required stats in red, with
   slot, item level requirement and weapon or armour type against the plan. Priorities are set per

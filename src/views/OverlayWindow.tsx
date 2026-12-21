@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OverlayPanel } from "@/components/OverlayPanel";
 import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
+import { SearchTextsCard } from "@/components/poe2/SearchTexts";
 import { useAppStore } from "@/store/app-store";
 import {
   getBuildProgress,
@@ -26,6 +27,7 @@ export function OverlayWindow() {
   const [minimized, setMinimized] = useState(false);
   const [showNextPassive, setShowNextPassive] = useState(false);
   const [copySignal, setCopySignal] = useState(0);
+  const [showSearchTexts, setShowSearchTexts] = useState(false);
   const minibarRef = useRef<HTMLDivElement>(null);
   // Read by the hotkey listener, which is registered once.
   const minimizedRef = useRef(minimized);
@@ -65,6 +67,12 @@ export function OverlayWindow() {
   useEffect(
     () =>
       window.desktop?.onShortcut((name, opened) => {
+        // P10: the search texts come up on their hotkey (the main window copies the next one).
+        if (name === "copy-search-text") {
+          setMinimized(false);
+          setShowSearchTexts(true);
+          return;
+        }
         if (name !== "next-passive" && name !== "copy-passive-search") return;
         // A card the player could not see (hidden or minimized overlay) is shown, not toggled away.
         const unseen = opened || minimizedRef.current;
@@ -121,7 +129,12 @@ export function OverlayWindow() {
       <OverlayPanel
         activeTab={state.activeTab}
         aside={
-          showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />
+          (showNextPassive || showSearchTexts) && (
+            <>
+              {showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />}
+              {showSearchTexts && <SearchTextsCard onClose={() => setShowSearchTexts(false)} />}
+            </>
+          )
         }
         build={build}
         currentStage={currentStage}

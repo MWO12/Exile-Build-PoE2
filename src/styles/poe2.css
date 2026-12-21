@@ -2175,3 +2175,89 @@ body[data-view="item-check"] {
     animation: none;
   }
 }
+
+/* ── P10: search texts for stash and vendors ── */
+
+.eb-search-panel {
+  display: grid;
+  gap: 10px;
+  max-width: 82ch;
+  margin-top: 18px;
+}
+
+.eb-search-panel p,
+.eb-search-card p {
+  margin: 0;
+}
+
+.eb-search-group h4,
+.eb-search-form h4 {
+  margin: 6px 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-search-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-search-row {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid var(--line-soft);
+}
+
+/* The one copied last carries the ember edge; the one the hotkey copies next is only tagged. */
+.eb-search-row.is-last {
+  border-left-color: var(--ember);
+}
+
+.eb-search-desc {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-search-desc .eb-tag {
+  margin-left: 6px;
+}
+
+.eb-search-form {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-search-form label {
+  display: grid;
+  gap: 2px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-search-form input,
+.eb-search-form select {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.eb-search-form-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.eb-search-card .eb-search-list {
+  max-height: 260px;
+  overflow-y: auto;
+}

@@ -4,6 +4,7 @@ import { I18nProvider } from "@/i18n";
 import { useClientLog } from "@/services/client-log";
 import { ItemCheckBridge } from "@/components/poe2/ItemCheckBridge";
 import { PassiveSearchHotkey } from "@/components/poe2/NextPassiveCard";
+import { SearchTextsHotkey } from "@/components/poe2/SearchTexts";
 import { MainShell } from "@/views/MainShell";
 import { ItemCheckWindow } from "@/views/ItemCheckWindow";
 import { OverlayWindow } from "@/views/OverlayWindow";
@@ -82,6 +83,7 @@ function RoutedApp() {
     <>
       <LevelTracker />
       <PassiveSearchHotkey />
+      <SearchTextsHotkey />
       <ItemCheckBridge />
       <MainShell />
     </>
