@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `data/community/` has its own licence (CC BY-NC-SA 3.0) and a `SOURCES.md` that names source,
+  author, licence and date of every third-party data file. There is no such file yet.
 - Zone cards (P11): on entering a campaign zone the overlay shows a card with the layout variants (entry
   and exit per variant, drawn as small SVG schemas with a compass), rules, recognition tells, the
   waypoint and which loadout of your build fits the zone level. The zone comes from `Client.txt`

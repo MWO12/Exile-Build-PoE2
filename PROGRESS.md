@@ -32,7 +32,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 6 / 9 | in Arbeit |
-| P12 | Release und Lizenzen | 0 / 4 | offen |
+| P12 | Release und Lizenzen | 2 / 4 | in Arbeit |
 
 ## Aufgaben
 
@@ -188,7 +188,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Aufgabe | Status | Notiz |
 |---|---|---|
 | Kostenloses Code-Signing prüfen | erledigt | Recherche 21.12.2026: kostenlos nur über die SignPath Foundation, und die verlangt ein schon veröffentlichtes Projekt. Also v0.1.0 unsigniert (SmartScreen-Hinweis steht in der README), danach bewerben. Entscheidung in HANDOFF.md |
-| Ordner data/community mit LICENSE und SOURCES.md | offen | CC BY-NC-SA für Community-Daten, Code bleibt GPL-3.0-only |
+| Ordner data/community mit LICENSE und SOURCES.md | erledigt | `LICENSE` ist der unveränderte Text der CC BY-NC-SA 3.0 (Unported) von creativecommons.org, `SOURCES.md` hat die Tabelle (Quelle, Autor, Lizenz, Datum, Änderungen pro Datei) noch ohne Einträge, weil es keine Community-Daten gibt. Ein Test schlägt an, wenn eine Datendatei dort fehlt |
 | README | offen | Neue Funktionen, Hotkeys, Datenschutz zur Zwischenablage, nur Anzeige, keine Automation |
 | Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen. Auf Maurices PC hält ein anderes Programm Strg+Umschalt+O, M, L und U; die App sollte melden, welches Kürzel sie nicht belegen konnte |
 
@@ -282,3 +282,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 52 | P10 | P10 gebaut: Generator für Suchtexte (Prioritäten, Basen nach Level, Leveling-Muster, eigene Texte), Liste im Gear-Tab, Overlay-Karte, Hotkey Strg+Umschalt+J reihum, Längengrenze als Einstellung (Standard 250). Typecheck grün, 756 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |
 | 53 | P10 | Maurice hat P10 im Spiel geprüft: Texte in Stash und bei Händlern treffen, ODER und 250 Zeichen funktionieren. Strg+Umschalt+J belegt auf seinem PC ein anderes Programm; der Hinweis im Gear-Tab zeigt das jetzt wie das Hotkey-Menü. P10 abgeschlossen. Typecheck grün, Tests grün |
 | 54 | P11 | P11 gebaut: Datenformat mit Schema-Test, ZoneCard mit SVG, Auslöser (Zonenwechsel, Hotkey Strg+Umschalt+Z, Anzeigedauer, Schalter), Link zum Layout-Guide von Akt 1. Layout-Daten fehlen noch: freie Quelle gesperrt (Wiki-Bot-Prüfung), Campaign Codex ohne Antwort; `act1.json` hat die 15 Zonen ohne Layout, die Karte sagt „Noch keine Daten“. Typecheck grün, 787 Tests grün; in der gebauten App geprüft. Offen: Beobachtungen und Test im Spiel |
+| 55 | P12 | `data/community/` mit LICENSE (CC BY-NC-SA 3.0) und SOURCES.md, dazu ein Test, der jede Datendatei in SOURCES.md verlangt. Keine Daten übernommen |

@@ -43,7 +43,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
 | P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; the layout data is empty (see below), in-game test open |
-| P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
+| P12 Release and licences | in progress; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
@@ -385,7 +385,7 @@ Search-wording fact: a hand-written `"to Level of all Spell Skills"` missed a wa
 |---|---|
 | `src/domain/zones.ts` | the types and `validateZone` / `validateZoneFile` (required fields, directions, shapes, unique ids, licence rules) |
 | `src/data/poe2/zones/act1.json`, `index.ts` | own data; `index.ts` collects own files, `data/community/zones/*.json` and, with `VITE_ZONE_FIXTURES=true` at build time only, the invented test zone; invalid files are skipped with a warning |
-| `data/community/zones/README.md` | community data goes here with its own licence; empty (P12 adds `LICENSE` and `SOURCES.md`) |
+| `data/community/zones/README.md` | community data goes here with its own licence; empty (`LICENSE` and `SOURCES.md` one level up, see P12) |
 | `src/services/zones.ts` | lookup, `isSafeArea` (town, hideout), act from the id, the guide link, `plannedLoadoutFor` (loadout title level against zone level) |
 | `src/components/poe2/ZoneCard.tsx` | `ZoneCardView`, SVG schemas and compass, `useZoneCard` (trigger and timer), settings panel in the gear tab, hotkey hint |
 | `src/views/OverlayWindow.tsx`, `electron/main.ts` | hotkey `zone-card` (default `Ctrl+Shift+Z`, free as far as known; brings up a hidden overlay) |
@@ -415,6 +415,10 @@ Fixes the findings of the security review of 2026-12-16. `electron/pob-download.
 ### P12 code signing decision (2026-12-21)
 
 Free signing is possible only through the SignPath Foundation open-source programme (GPL-3.0-only qualifies; the certificate is issued to SignPath Foundation, which appears as publisher; each release needs manual approval in SignPath; GitHub-hosted runners are required for origin verification). The programme expects an already released, actively maintained project, so v0.1.0 ships unsigned and the README keeps the SmartScreen note ("More info" → "Run anyway"). After release the owner applies at signpath.org/apply (MFA on GitHub and SignPath, a published "Code signing policy" page with the SignPath attribution). Azure Artifact Signing is not an option: individuals qualify only in the US/Canada, and it is paid. Certum Open Source (EUR 49/year, individuals only, SimplySign cloud) is the paid fallback but is probably not usable unattended in CI. Switching to SignPath requires a workflow change: build with `--publish never`, upload the unsigned artifact, submit it via `signpath/github-action-submit-signing-request`, then regenerate `latest.yml`/`.blockmap` (the installer hash changes after signing) and upload release assets with `gh`. SmartScreen reputation is not instant even when signed. Lead time for approval is not published; unconfirmed estimates are 1–2 weeks. Whether the NSIS auto-updater accepts unsigned updates without `publisherName` is unconfirmed: test with a release before switching.
+
+### P12 community data and licences (built 2026-12-21)
+
+`data/community/LICENSE` is the unchanged text of CC BY-NC-SA 3.0 Unported, downloaded from `https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode.txt`. `data/community/SOURCES.md` has one row per data file (source, author, licence, date, changes) and is still empty, because no third-party data is used. A source under another version than 3.0 brings its own licence text as `LICENSE-<name>`. `src/services/__tests__/community-data.test.ts` fails when a data file has no row.
 
 ## Do not
 
