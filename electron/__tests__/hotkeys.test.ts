@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   bindHotkeys,
@@ -122,4 +124,11 @@ describe("bindHotkeys", () => {
     expect(parseSavedHotkeys(null)).toEqual({});
     expect(() => changeHotkey({}, "unknown" as HotkeyAction, "Alt+X")).toThrow();
   });
+});
+
+it("the README lists every default hotkey", () => {
+  const readme = fs.readFileSync(path.resolve(__dirname, "../../README.md"), "utf8");
+  const section = readme.split("## Default Hotkeys")[1].split("\n## ")[0];
+  const listed = [...section.matchAll(/^\|[^|]+\| `([^`]+)` \|/gm)].map((match) => match[1]);
+  expect(listed.sort()).toEqual(Object.values(DEFAULT_HOTKEYS).map((key) => key.replace("CommandOrControl", "Ctrl")).sort());
 });

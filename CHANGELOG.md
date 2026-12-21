@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- README: next passive point, "Next" file, item check, search texts and zone cards, all 13 hotkeys, what
+  happens with the clipboard, and the two licences (code GPL-3.0-only, community data CC BY-NC-SA).
 - New interface for PoE2 builds in the desktop window and the overlay. The overview shows what
   the character should have at this point; skills list their supports by name; gear is grouped by
   weapon set, armour and jewellery, with runes; passives are a list of keystones, ascendancy

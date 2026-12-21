@@ -43,11 +43,11 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
 | P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; the layout data is empty (see below), in-game test open |
-| P12 Release and licences | in progress; code signing decided (unsigned v0.1.0, then SignPath) |
+| P12 Release and licences | built 2026-12-21, 811 tests green; hotkeys checked in the running app on Linux, final test on the owner's Windows PC open; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787. With P12: 810.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787. With P12: 811.
 
 ## What exists (P1)
 
@@ -439,6 +439,10 @@ Decisions:
 - A program that holds a key usually swallows it, so nothing happens while recording; the menu says so.
 
 Checked on 2026-12-21 in the built app on Linux (Electron 45.7.0, Xvfb, own profile, keys sent by `xdotool`, a second Electron app holding Ctrl+Shift+O, M, L, U and J): banner and reasons, reserved and doubled entries from the file, both kinds of rejected change, recording of an own hotkey without triggering it, a new key works at once and reaches the overlay window, losing the focus ends the recording. **Open: the final test on the owner's Windows PC** (list in PROGRESS.md), above all the recording of punctuation on a German keyboard.
+
+### P12 README (2026-12-21)
+
+Covers P8 to P11, privacy and the two licences. The hotkey table is compared with `DEFAULT_HOTKEYS` by a test, so a new action needs a row. When zone layouts are added, change the "no layout data yet" sentence in "What It Does"; when community data is added, also the last sentence under "License".
 
 ## Do not
 

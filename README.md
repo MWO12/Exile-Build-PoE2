@@ -4,7 +4,7 @@ Open-source Windows desktop overlay for Path of Exile 2 build progression, power
 
 This is a fork of [Exile Build PoE](https://github.com/IrugaDesu/Exile-Build-PoE) by IrugaDesu (GPL-3.0-only), converted from Path of Exile 1 to Path of Exile 2. It reads PoE2 builds only: PoE1 exports are rejected with a message. If you play Path of Exile 1, use the upstream project. See [CHANGELOG.md](./CHANGELOG.md) for what changed in this fork.
 
-The app only displays information. It does not automate input, simulate keys or mouse, or read process memory.
+The app only displays information. It does not automate anything: it never sends keys or clicks to the game (not even Ctrl+C, Ctrl+F or Ctrl+V), and it does not read the game's memory or the screen. See [Privacy and Limits](#privacy-and-limits).
 
 ## Quick Start
 
@@ -15,7 +15,7 @@ The app only displays information. It does not automate input, simulate keys or 
    - an exported `.xml` file
    - one or more `.build` files of the in-game Build Planner
 3. **Paste the code or link** into the import field, or drop the file on it, and click Import
-4. **Press `Ctrl+Shift+O`** to toggle the in-game overlay (run PoE2 in windowed or borderless mode)
+4. **Press `Ctrl+Shift+O`** to toggle the in-game overlay (run PoE2 in windowed or borderless mode). If another program already holds that key, the main window says so; pick another one in the Hotkeys menu, or use the **Overlay** button
 
 Maxroll links are not opened by the app. On the guide's page, copy the Path of Building code and paste it here, or download the `.build` files and choose them.
 
@@ -33,8 +33,13 @@ Instead of alt-tabbing to Path of Building every few minutes, the overlay keeps 
 - **Leveling Checklist** — Stage-based objectives, ascendancy trials, hotkeys to mark objectives and adjust the level.
 - **Level from the game** — Link a build to a character and the app reads your level-ups and the current zone from the game's `Client.txt`. The file is only read, never changed. It is found in your Steam libraries or can be chosen by hand. This works with the English client.
 - **Build Planner export** — Writes the selected loadout, or all of them, as `.build` files into the game's Build Planner folder (`Documents\My Games\Path of Exile 2\BuildPlanner`) or saves one as a file. Existing files are only replaced after asking, and anything the planner cannot show is listed.
+- **Next passive point** — The app works out the order in which to take the passives and counts how many you have. The count follows your allocations and refunds in `Client.txt` once the build is linked to a character, or you move it by hand or hotkey. The next node is marked on the tree, and a card in the overlay shows its stats and a text for the game's own passive tree search. `.build` files can carry an order; for PoB2 builds, which have none, the app takes the shortest way to the next notable, keystone or jewel socket and marks steps that are a guess.
+- **"Next" file** — Optional, off by default: the app keeps a file `<Build> - Next.build` with the next 1 to 5 passives in the Build Planner folder, so the game itself shows them. The game reloads it while it runs. Only the app's own file is ever replaced.
+- **Item check** — Press Ctrl+C on an item in the game and a small window shows how it fits the build: required stats present, missing or below your minimum, and wanted stats. You set the priorities per slot in the gear tab; the mods of the planned PoB2 item count as wanted. This works with the English client.
+- **Search texts** — Texts for the game's search in the stash and at vendors, made from your priorities, the planned base types and general levelling patterns. Copy one by click or hotkey and paste it into the game yourself; the game highlights the matches. You can save your own.
+- **Zone cards** — When you enter a campaign zone, the overlay can show a card with its layouts, how to tell them apart, and which loadout fits the zone level. **There is no layout data yet**: act 1 has only the names and levels of its zones, and the card says "No data yet". For act 1 it links to an external layout guide.
 - **Build Management** — Search, re-import, copy the source, and delete builds (after confirmation).
-- **Customizable Hotkeys** — Click-to-record keybindings for all 6 overlay actions, plus language and opacity, from the overlay.
+- **Customizable Hotkeys** — Click-to-record keybindings for all 13 actions in the main window. A hotkey that does nothing, because another program holds it or two actions share it, is reported.
 - **Languages** — English and German are complete for the PoE2 interface. The other languages of upstream (Portuguese (BR), Spanish, French, Russian, Korean, Chinese, Japanese, Thai) are partly translated; missing texts show in English.
 - **Auto-Update** — Checks GitHub Releases for new versions automatically.
 - **Challenge Mode** — Inherited from upstream, still on PoE1 data and hidden in this fork. Build with `VITE_CHALLENGE_MODE=true` to show it.
@@ -57,16 +62,35 @@ Link imports only contact the sites listed above, over https (also after redirec
 
 ## Default Hotkeys
 
-| Action | Default | Customizable |
-|--------|---------|:---:|
-| Toggle overlay | `Ctrl+Shift+O` | Yes |
-| Mark next objective | `Ctrl+Shift+M` | Yes |
-| Adjust level | `Ctrl+Shift+L` | Yes |
-| Next tab | `Ctrl+Shift+]` | Yes |
-| Previous tab | `Ctrl+Shift+[` | Yes |
-| Toggle pin | `Ctrl+Shift+P` | Yes |
+| Action | Default |
+|--------|---------|
+| Open or hide the overlay | `Ctrl+Shift+O` |
+| Mark next objective | `Ctrl+Shift+M` |
+| Raise the level by one | `Ctrl+Shift+L` |
+| Next tab | `Ctrl+Shift+]` |
+| Previous tab | `Ctrl+Shift+[` |
+| Pin or unpin the next objective | `Ctrl+Shift+P` |
+| Show or hide the next passive card | `Ctrl+Shift+N` |
+| Passive point taken | `Ctrl+Shift+.` |
+| Passive point back | `Ctrl+Shift+,` |
+| Copy the search text of the next passive | `Ctrl+Shift+K` |
+| Show the last item check again | `Ctrl+Shift+U` |
+| Copy the next search text | `Ctrl+Shift+J` |
+| Show or hide the zone card | `Ctrl+Shift+Z` |
 
-All hotkeys can be remapped in the settings panel (keyboard icon, top-right).
+All of them can be changed in the Hotkeys menu of the main window (keyboard icon, top right). Keys are named as on a US keyboard.
+
+- `Ctrl+C`, `Ctrl+F` and `Ctrl+V` belong to the game and are never taken.
+- Two actions cannot share a key; the app says which action already has it.
+- Windows gives a hotkey to the first program that asks. If another program holds one, the app cannot take it: a banner in the main window names it, and you can pick another.
+- While the item check window is open, `Esc` closes it.
+
+## Privacy and Limits
+
+- **Clipboard:** For the item check the app looks at the clipboard about four times a second, only while the check is switched on (it is by default). Only text that looks like a Path of Exile item is used; anything else is dropped at once. Nothing from the clipboard is saved to disk, logged or sent. In memory the app keeps a hash of the last text, to notice a new copy, and the result of the last check until the next one or until you quit. Switch it off in the gear tab under the item check settings ("Watch the clipboard for item texts").
+- **Writing to the clipboard:** Only when you copy a text by button or hotkey. You paste it yourself.
+- **Display only, no automation:** The app sends no keys or clicks to the game and reads neither its memory nor the screen. What it knows about the game comes from `Client.txt`, which is only read, and from what you copy.
+- **Network:** The app contacts the build sites listed above when you import a link, and GitHub to look for updates. Builds, settings and progress stay on your PC.
 
 ## Development
 
@@ -111,9 +135,16 @@ Contributions are welcome! Feel free to open issues, suggest features, or submit
 
 ## License
 
-[GNU General Public License v3.0](./LICENSE)
+This repository has two licences:
 
-This means you can freely use, modify, and distribute this software, but any derivative work must also be open source under the same license.
+| What | Licence |
+|------|---------|
+| Code, and everything not named below | [GNU General Public License v3.0](./LICENSE) (GPL-3.0-only) |
+| Community data in `data/community/` | Creative Commons BY-NC-SA, see [data/community/LICENSE](./data/community/LICENSE) (3.0) |
+
+You can freely use, modify and distribute the code, but any derivative work must be open source under the same licence.
+
+Community data comes from third parties, is for non-commercial use, and has to name its source; edited versions stay under the same licence. [SOURCES.md](./data/community/SOURCES.md) lists source, author, licence and date per file. No community data is included yet.
 
 ## Legal & Attribution
 
