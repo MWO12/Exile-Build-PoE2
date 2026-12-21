@@ -47,9 +47,19 @@ describe("normalizePobLink", () => {
     ["https://pastebin.com/AbC123", "https://pastebin.com/raw/AbC123"],
     ["https://www.pastebin.com/raw/AbC123", "https://pastebin.com/raw/AbC123"],
     ["https://rentry.co/abc", "https://rentry.co/paste/abc/raw"],
-    ["https://example.com/build.xml", "https://example.com/build.xml"],
   ])("%s", (link, expected) => {
     expect(normalizePobLink(link)).toBe(expected);
+  });
+
+  it("rejects hosts that are not build-sharing sites", () => {
+    expect(() => normalizePobLink("https://example.com/build.xml")).toThrow(/example\.com.*not supported/);
+    expect(() => normalizePobLink("https://pobb.in.evil.example/abc")).toThrow(/not supported/);
+  });
+
+  it("rejects every scheme but https", () => {
+    for (const link of ["http://pobb.in/abc", "ftp://pobb.in/abc", "file:///C:/build.xml"]) {
+      expect(() => normalizePobLink(link)).toThrow(/https/);
+    }
   });
 
   it("never turns a Maxroll link into a request", () => {

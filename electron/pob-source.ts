@@ -76,10 +76,27 @@ const POB_HOSTS: Array<{ hosts: string[]; path: RegExp; raw: (id: string) => str
   { hosts: ["rentry.co"], path: /^\/(?:paste\/)?([\w-]+)(?:\/raw)?$/, raw: (id) => `https://rentry.co/paste/${id}/raw` },
 ];
 
+/**
+ * Every host a link import may contact, directly or after a redirect: the sharing
+ * sites above plus the raw-code hosts they map to (e.g. api.pob.codes).
+ */
+export const POB_DOWNLOAD_HOSTS: ReadonlySet<string> = new Set([
+  ...POB_HOSTS.flatMap((entry) => entry.hosts),
+  ...POB_HOSTS.map((entry) => new URL(entry.raw("x")).hostname),
+]);
+
+export function isAllowedPobDownloadHost(hostname: string) {
+  return POB_DOWNLOAD_HOSTS.has(hostname.toLowerCase().replace(/^www\./, ""));
+}
+
 export function normalizePobLink(rawLink: string) {
   const trimmed = rawLink.trim();
-  const url = new URL(/^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+  const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
   const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+
+  if (url.protocol !== "https:") {
+    throw new Error(t("electron.unsupportedScheme"));
+  }
 
   if (hostname === "maxroll.gg" || hostname.endsWith(".maxroll.gg")) {
     throw new Error(t("electron.maxrollLink"));
@@ -88,7 +105,7 @@ export function normalizePobLink(rawLink: string) {
   const site = POB_HOSTS.find((entry) => entry.hosts.includes(hostname));
 
   if (!site) {
-    return url.toString();
+    throw new Error(t("electron.unsupportedHost", { host: hostname }));
   }
 
   const id = url.pathname.replace(/\/+$/, "").match(site.path)?.[1];

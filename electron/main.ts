@@ -17,6 +17,7 @@ import {
 import { ClientLogWatcher, findClientLog } from "./client-log";
 import { ITEM_POPUP_POSITIONS, ItemClipboardWatcher, type ItemPopupPosition, movedAway, placeItemPopup } from "./item-clipboard";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
+import { downloadPobText } from "./pob-download";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
 
 type ShortcutName =
@@ -491,31 +492,7 @@ async function resolvePobSource(sourceType: ImportSourceType, sourceValue: strin
     return isPobXml(trimmed) ? assertPobXml(trimmed) : decodePobCodeToXml(trimmed);
   }
 
-  const link = normalizePobLink(trimmed);
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
-
-  let response: Response;
-  try {
-    response = await fetch(link, {
-      redirect: "follow",
-      signal: controller.signal,
-    });
-  } catch (err: unknown) {
-    clearTimeout(timeout);
-    if (err instanceof Error && err.name === "AbortError") {
-      throw new Error(t("electron.networkTimeout"));
-    }
-    throw new Error(t("electron.networkError"));
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (!response.ok) {
-    throw new Error(t("electron.downloadFailed", { status: response.status }));
-  }
-
-  const downloaded = (await response.text()).trim();
+  const downloaded = await downloadPobText(normalizePobLink(trimmed));
 
   return isPobXml(downloaded)
     ? assertPobXml(downloaded)

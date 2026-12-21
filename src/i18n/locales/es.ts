@@ -273,6 +273,16 @@ const es: Partial<Record<TranslationKey, string>> = {
     "Error al descargar Path of Building ({{status}}).",
   "electron.networkTimeout": "La descarga expiró. Revisa tu conexión e intenta de nuevo, o pega el código de PoB directamente.",
   "electron.networkError": "No se pudo conectar al servidor. Revisa tu conexión, o pega el código exportado de PoB directamente.",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
   "electron.trayOpen": "Abrir Exile Build PoE2",
   "electron.trayShowOverlay": "Mostrar overlay",
   "electron.trayQuit": "Salir",

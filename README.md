@@ -53,7 +53,7 @@ Instead of alt-tabbing to Path of Building every few minutes, the overlay keeps 
 | XML file | Exported `.xml` from Path of Building 2 |
 | `.build` files | Files of the in-game Build Planner; the files of one build become one entry |
 
-Links to other sites are fetched as they are and have to return the Path of Building code as plain text.
+Link imports only contact the sites listed above, over https (also after redirects). Links to any other site are refused. A download has to finish within 30 seconds and may not be larger than 5 MB.
 
 ## Default Hotkeys
 
