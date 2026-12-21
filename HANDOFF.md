@@ -39,7 +39,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P5 `Client.txt` tracking | done; checked in the running app and in the game |
 | P6 Passive tree canvas | done; checked in the running app |
 | P7 Import `.build` | done; checked in the running app |
-| P8 Next passive point | built, 657 tests green; checked in the running app; in-game test open |
+| P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | open |
 | P10 Search texts for stash and vendors | open |
 | P11 Zone cards (campaign pathing) | open |
@@ -325,7 +325,7 @@ Decisions:
 
 Checked on 2026-12-17 in the built app (own profile, fake log, offscreen windows): card, copy, counter, suggestion, marks with and without reduced motion, all four hotkeys, log events incl. weapon set, ascendancy and restart, Next file (write, foreign file, delete), overlay. Known: with the card open, the default overlay (450×540) leaves little room for the mini map; holding a step hotkey down (key repeat, 20 ms) lost steps before the hydrate fix, unverified after it.
 
-Open for P8: in-game test by the owner (does the game reload a rewritten Next file and show the markup; do the search texts light up the right passives; are node names searched).
+In-game test by the owner on 2026-12-21 (Infernalist, level 34): the counter follows allocations and refunds from the log; quoted stat texts light up the right node, and every identical attribute node (expected; the card then names the neighbour); the game shows the Next file's markup and reloads the rewritten file by itself, without picking it again; all four hotkeys work over the game. Still unknown: whether the tree search matches node names. Another program on the owner's PC holds `Ctrl+Shift+O`, `M` and `L`, so those default hotkeys do not bind there (P12: configurable hotkeys).
 
 ### Markup and in-game search (research 2026-12-17)
 

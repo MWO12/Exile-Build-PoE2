@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist in Arbeit.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). Als Nächstes P9.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -28,7 +28,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P5 | Client.txt-Tracking | 6 / 6 | erledigt |
 | P6 | Passive-Tree-Canvas | 4 / 4 | erledigt |
 | P7 | Import .build | 6 / 6 | erledigt |
-| P8 | Nächster Passivpunkt | 9 / 10 | in Arbeit |
+| P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
 | P9 | Item-Check per Strg+C | 0 / 10 | offen |
 | P10 | Suchbegriffe für Stash und Händler | 0 / 7 | offen |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
@@ -140,7 +140,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Weg C: nächsten Knoten im Baum markieren | erledigt | Nächster Punkt pulsiert in Ember-Rot, die folgenden gestrichelt, neue des Loadouts dezent (schließt den Rest aus P6). „Pulsieren“ abschaltbar, bei reduzierter Bewegung ein ruhiger Doppelring. „Zum nächsten Punkt“, Mini-Ausschnitt im Overlay |
 | Tests | erledigt | 120 neue Tests, insgesamt 652 grün: Reihenfolge aller fünf Fixtures und erfundener .build-Builds, Zähler (weiter, zurück, Level-up, Neustart, Loadout-Wechsel, Log, erneuter Import), Next-Datei, Suchtext, Markierungen |
 | Prüfung in der laufenden App | erledigt | Gebaute App mit eigenem Profil und nachgebautem Log: Karte, Kopieren, Zähler, Vorschlag, Markierung mit und ohne reduzierte Bewegung, alle vier Hotkeys, Log (setzen, zurücknehmen, Waffenset, Ascendancy, Neustart), Next-Datei (schreiben, fremde Datei, löschen), Overlay. Zwei Kleinigkeiten behoben; offen: im kleinen Overlay passt die Karte neben den Mini-Ausschnitt kaum |
-| Prüfung im Spiel | offen | Maurice: lädt das Spiel die Next-Datei, auch geändert im laufenden Spiel? (Offener Punkt 9) |
+| Prüfung im Spiel | erledigt | Maurice, 21.12.2026, Infernalist Level 34: Zähler folgt dem Log beim Setzen und Zurücknehmen; Suchtext trifft bei eigenen Knoten den richtigen, bei Attributknoten alle gleichen (erwartet, die Karte nennt dann den Nachbarn); Next-Datei mit Markup, das Spiel lädt sie im laufenden Betrieb selbst neu; alle vier Hotkeys über dem Spiel. Nebenbei: Strg+Umschalt+O, M und L belegt ein anderes Programm |
 
 ### P9 Item-Check per Strg+C
 
@@ -215,11 +215,11 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 6 | Liefert poe.ninja PoE2-Icon-Daten? | Claude Code | beantwortet | Nur für Stapel-Items, nicht für geschliffene Gems, Uniques, Basetypen. Icons vorerst Platzhalter |
 | 7 | Zeigt das Spiel Charms aus Flask1 (slot_x 2 bis 4) an? | Maurice | beantwortet | Ja. Vergleich im Spiel: mit Flask1 erscheint der Charm, mit Trinket1 (so machen es andere Planner) nicht |
 | 8 | Protokolliert die Client.txt das Zuweisen von Passivpunkten? | Claude Code | beantwortet | Ja: „Successfully allocated/unallocated passive skill id: <id>, name: <Name>“ (88 bzw. 5 Mal), nur für den eigenen Charakter, nur Änderungen, kein Stand beim Einloggen |
-| 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | in Arbeit | Laut Log beobachtet das Spiel den Ordner und lädt bei jeder Änderung alle Dateien neu (auch ohne Fokus). Bearbeiten einer vorhandenen Datei noch nicht belegt |
+| 9 | Lädt das Spiel eine geänderte .build-Datei, während es läuft? | Claude Code baut, Maurice testet | beantwortet | Ja. Das Spiel beobachtet den Ordner und lädt bei jeder Änderung alle Dateien neu, auch ohne Fokus. Im Spiel geprüft am 21.12.2026: die neu geschriebene Next-Datei erscheint ohne neue Auswahl im Planner |
 | 10 | Farb-Markup in additional_text: genaue Syntax | Claude Code | beantwortet | `<b>{…}`, `<i>`, `<s>`, `<m>`, `<rgb(R, G, B)>{…}`; benannte Farben nur dokumentiert, in echten Dateien nicht gesehen |
 | 11 | Echte Strg+C-Texte verschiedener Item-Arten | Maurice | offen | Für P9: Rare, Unique, Magic, Gem, Charm, Flask, Jewel, verschiedene Slots |
 | 12 | Lizenz des Parsers von Exiled Exchange 2 | Claude Code | offen | Für P9, nur falls Code übernommen wird |
-| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Offen: Trifft die Baumsuche auch Knotennamen? Test im Spiel |
+| 13 | Längengrenze und Syntax der Suche in Stash, Händler und Passive Tree (1.0) | Maurice testet, Claude Code dokumentiert | in Arbeit | Dokumentiert: 250 Zeichen seit 0.5.0, keine Groß-/Kleinschreibung, `|`, `!`, Anführungszeichen, Teile von Regex. Im Spiel bestätigt (21.12.2026): Stat-Texte in Anführungszeichen treffen die richtigen Knoten. Offen: Trifft die Baumsuche auch Knotennamen? |
 | 14 | Erlaubnis vom Campaign Codex für Layout-Daten | Maurice | offen | Für P11 |
 | 15 | Echte areaIds der Akt-1-Zonen aus dem Log | Claude Code | beantwortet | Akt 1 vollständig, Akt 2 teilweise; Tabelle in HANDOFF.md |
 | 16 | Kostenloses Code-Signing für Open Source möglich? | Claude Code | offen | Für P12 |
@@ -274,3 +274,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 44 | P8 | Markup für .build-Texte und Syntax der Spielsuche recherchiert; fünf Agents bauen P8 parallel (Reihenfolge, Zähler, Next-Datei, Hinweiskarte, Markierung im Baum) |
 | 45 | P8 | P8 gebaut und zusammengeführt: Reihenfolge, Zähler mit Log, Next-Datei, Hinweiskarte, Markierung im Baum. Typecheck grün, 652 Tests grün; im Browser geprüft |
 | 46 | P8 | P8 in der gebauten App geprüft; Karte bleibt beim Aufklappen des minimierten Overlays sichtbar, Zustand aus dem anderen Fenster wird unverändert übernommen. Offen: Test im Spiel |
+| 47 | P8 | Maurice hat P8 im Spiel geprüft: Zähler, Suchtext, Next-Datei mit Markup und Neuladen, Hotkeys. P8 abgeschlossen |
