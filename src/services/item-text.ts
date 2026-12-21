@@ -438,7 +438,7 @@ function parseLaidOut(input: string): ItemTextResult {
 
   const rest = sections.slice(1);
   const levelIndex = rest.findIndex((section) => section.some((line) => /^Item Level:/i.test(line)));
-  const isStackable = /^(currency|gem)$/i.test(rarity) || /currency|gems?$/i.test(itemClass);
+  const isStackable = /^(currency|gem)$/i.test(rarity) || /(?:currency|gems?)$/i.test(itemClass);
   const modSections: Array<{ lines: string[]; marked?: ItemModKind }> = [];
   let group = 0;
 

@@ -45,14 +45,14 @@ describe("downloadPobText", () => {
   it("rejects an unknown host without fetching", async () => {
     const fetchImpl = vi.fn();
 
-    await expect(downloadPobText("https://example.com/build", { fetchImpl })).rejects.toThrow(/example\.com/);
+    await expect(downloadPobText("https://example.com/build", { fetchImpl })).rejects.toThrow("example.com");
     await expect(downloadPobText("https://127.0.0.1/build", { fetchImpl })).rejects.toThrow(/not supported/);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("stops a redirect to an unknown host or to http", async () => {
     const toUnknown = vi.fn().mockResolvedValue(redirect("https://evil.example/steal"));
-    await expect(downloadPobText(OK_URL, { fetchImpl: toUnknown })).rejects.toThrow(/evil\.example/);
+    await expect(downloadPobText(OK_URL, { fetchImpl: toUnknown })).rejects.toThrow("evil.example");
     expect(toUnknown).toHaveBeenCalledTimes(1);
 
     const toHttp = vi.fn().mockResolvedValue(redirect("http://pobb.in/abc/raw"));

@@ -52,7 +52,7 @@ describe("normalizePobLink", () => {
   });
 
   it("rejects hosts that are not build-sharing sites", () => {
-    expect(() => normalizePobLink("https://example.com/build.xml")).toThrow(/example\.com.*not supported/);
+    expect(() => normalizePobLink("https://example.com/build.xml")).toThrow(/^.*example\.com.*not supported.*$/);
     expect(() => normalizePobLink("https://pobb.in.evil.example/abc")).toThrow(/not supported/);
   });
 
