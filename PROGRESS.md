@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). Als Nächstes P11.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P11 ist gebaut und in der laufenden App geprüft; es fehlen echte Layout-Daten (Beobachtungen von Maurice) und der Test im Spiel. Als Nächstes P12.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 759 | 41 Dateien; Baseline war 343 |
+| Tests grün | 787 | 43 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -31,7 +31,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
-| P11 | Zonen-Karten (Kampagnen-Pathing) | 1 / 9 | offen |
+| P11 | Zonen-Karten (Kampagnen-Pathing) | 6 / 9 | in Arbeit |
 | P12 | Release und Lizenzen | 0 / 4 | offen |
 
 ## Aufgaben
@@ -175,13 +175,13 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 |---|---|---|
 | Echte areaIds der Akt-1-Zonen aus dem Log | erledigt | G1_1 bis G1_15 (ohne G1_10), Stadt G1_town; Akt 2 teilweise. Tabelle in HANDOFF.md |
 | Erlaubnis vom Campaign Codex | offen | Offener Punkt 14, fragt Maurice. Bis dahin nichts davon verwenden |
-| Datenformat und Schema-Test | offen | Eine JSON-Datei pro Akt; Pflichtfelder, gültige Richtungen, areaId eindeutig |
-| ZoneCard mit SVG | offen | Kompass, Mini-Schema pro Variante, Regeln, Erkennungsmerkmale, Verlässlichkeit, Quelle, Build-Bezug |
-| Auslöser | offen | Zonenwechsel (Standard 8 s), Hotkey Ctrl+Shift+Z, keine Karte in Stadt und Hideout |
-| 2–3 Beispielzonen aus Akt 1 | offen | In eigenen Worten, verified.inGame false; keine Inhalte von Mobalytics |
-| Button „Layout-Guide öffnen“ | offen | Öffnet die Seite im externen Browser, nicht eingebettet |
-| Prüfung in der laufenden App | offen | Nachgebautes Log: richtige Karte, unbekannte Zone „noch keine Daten“, Hotkey |
-| Prüfung im Spiel | offen | Maurice: Karte beim Betreten der Beispielzonen |
+| Datenformat und Schema-Test | erledigt | `src/domain/zones.ts`, Dateien `src/data/poe2/zones/actN.json` (eigen) und `data/community/zones/` (fremde Lizenz). Test über alle Zonendateien: Pflichtfelder, gültige Richtungen und Formen, areaId eindeutig, Lizenzregeln |
+| ZoneCard mit SVG | erledigt | `ZoneCard.tsx`: Kompass, Mini-Schema pro Variante, Regeln, Merkmale, Waypoint, Verlässlichkeit, Quelle, Plan-Loadout aus dem Level im Titel ("Level 45 · Campaign"); ohne Daten „Noch keine Daten“ |
+| Auslöser | erledigt | Zonenwechsel aus der Client.txt (Dauer einstellbar, 3 bis 60 s, Standard 8), Hotkey `Strg+Umschalt+Z` zeigt oder versteckt, keine Karte in Stadt und Hideout, Schalter im Gear-Tab. Ein verweigerter Hotkey wird im Hotkey-Menü und im Einstellungsfeld gemeldet. Die Einstellung „Position“ aus der Spezifikation fehlt (die Karte steht bei den anderen Karten) |
+| 2–3 Beispielzonen aus Akt 1 | offen | Keine verlässliche freie Quelle: das PoE2-Wiki (CC BY-NC-SA) sperrt Skripte mit einer Bot-Prüfung (nicht umgangen), Mobalytics, Maxroll und Campaign Codex sind tabu. `act1.json` hat deshalb alle 15 Zonen mit areaId, Name und Level aus dem Log, aber ohne Layout. Eine erfundene Testzone gibt es nur in den Test-Fixtures und in Builds mit `VITE_ZONE_FIXTURES=true`. Beobachtungen für Maurice: Liste in HANDOFF.md (P11) |
+| Button „Layout-Guide öffnen“ | erledigt | Link zur Mobalytics-Seite von Akt 1 (nur diese Adresse ist bekannt, für andere Akte kein geratener Link); öffnet im externen Browser, nichts eingebettet |
+| Prüfung in der laufenden App | erledigt | Eigenes Profil, eigener Vite-Server (Port 5174), nachgebautes Log, Fenster außerhalb des Bildschirms: bekannte Zone ohne Notizen, Testzone mit drei Varianten, unbekannte Zone „Noch keine Daten“, Stadt ohne Karte, Ausblenden nach 8 s, Hotkey zeigt und versteckt, Anzeigedauer 4 s, Schalter aus (Hotkey geht weiter), verweigerter Hotkey mit Warnung im Einstellungsfeld. 28 neue Tests, insgesamt 787 grün |
+| Prüfung im Spiel | offen | Maurice: Karte beim Betreten der Zonen; Beobachtungen zu Layouts aufschreiben (Liste in HANDOFF.md) |
 
 ### P12 Release und Lizenzen
 
@@ -281,3 +281,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 51 | P9 | Maurice hat P9 im Spiel geprüft: Popup, Farben, Position, Schließen, Filter und Slots in Ordnung. Strg+Umschalt+U belegt auf seinem PC ein anderes Programm. P9 abgeschlossen |
 | 52 | P10 | P10 gebaut: Generator für Suchtexte (Prioritäten, Basen nach Level, Leveling-Muster, eigene Texte), Liste im Gear-Tab, Overlay-Karte, Hotkey Strg+Umschalt+J reihum, Längengrenze als Einstellung (Standard 250). Typecheck grün, 756 Tests grün; in der gebauten App geprüft. Offen: Test im Spiel |
 | 53 | P10 | Maurice hat P10 im Spiel geprüft: Texte in Stash und bei Händlern treffen, ODER und 250 Zeichen funktionieren. Strg+Umschalt+J belegt auf seinem PC ein anderes Programm; der Hinweis im Gear-Tab zeigt das jetzt wie das Hotkey-Menü. P10 abgeschlossen. Typecheck grün, Tests grün |
+| 54 | P11 | P11 gebaut: Datenformat mit Schema-Test, ZoneCard mit SVG, Auslöser (Zonenwechsel, Hotkey Strg+Umschalt+Z, Anzeigedauer, Schalter), Link zum Layout-Guide von Akt 1. Layout-Daten fehlen noch: freie Quelle gesperrt (Wiki-Bot-Prüfung), Campaign Codex ohne Antwort; `act1.json` hat die 15 Zonen ohne Layout, die Karte sagt „Noch keine Daten“. Typecheck grün, 787 Tests grün; in der gebauten App geprüft. Offen: Beobachtungen und Test im Spiel |

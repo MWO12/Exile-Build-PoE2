@@ -23,6 +23,7 @@ const EMPTY: AppState = {
   nextPassive: { count: 1, writeNextFile: false, pulse: true },
   itemCheck: DEFAULT_ITEM_CHECK,
   searchTexts: { maxLength: 250, custom: [] },
+  zoneCards: { enabled: true, seconds: 8 },
 };
 
 const imported = async () => reducer(EMPTY, { type: "import-build", build: await createImportedBuild("code", XML) });

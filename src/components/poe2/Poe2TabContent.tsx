@@ -4,6 +4,7 @@ import { NoteSections } from "@/components/BuildTabContent";
 import { GearView, slotLabel } from "@/components/poe2/GearView";
 import { ItemCheckPanel } from "@/components/poe2/ItemCheckPanel";
 import { SearchTextsPanel } from "@/components/poe2/SearchTexts";
+import { ZoneCardSettingsPanel } from "@/components/poe2/ZoneCard";
 import { OverviewView } from "@/components/poe2/OverviewView";
 import { PassivesView } from "@/components/poe2/PassivesView";
 import { SkillsView } from "@/components/poe2/SkillsView";
@@ -89,6 +90,8 @@ export function Poe2TabContent({
           {!condensed && build && <ItemCheckPanel build={build} progress={progress} />}
           {/* P10: search texts for stash and vendors; in the overlay they come on the hotkey. */}
           {!condensed && build && <SearchTextsPanel build={build} progress={progress} />}
+          {/* P11: zone cards are settings of the app, not of the gear; they sit here beside the other hotkey panels. */}
+          {!condensed && <ZoneCardSettingsPanel />}
         </>
       );
 

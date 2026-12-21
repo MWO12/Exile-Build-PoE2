@@ -15,7 +15,9 @@ type ShortcutEventName =
   /** P9: show the last item check again. */
   | "item-check-again"
   /** P10: copy the next search text of the list (stash and vendors). */
-  | "copy-search-text";
+  | "copy-search-text"
+  /** P11: show or hide the zone card. */
+  | "zone-card";
 
 type ImportSourceType = "link" | "code" | "file";
 

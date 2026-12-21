@@ -2266,3 +2266,106 @@ body[data-view="item-check"] {
 .eb-search-panel .eb-meta.is-warning {
   color: var(--ic-missing);
 }
+
+/* ── P11: zone card ── */
+
+.eb-zone-card {
+  gap: 8px;
+}
+
+.eb-zone-card h4 {
+  margin: 4px 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-zone-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.eb-zone-nodata {
+  padding: 6px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  color: var(--bone-1);
+}
+
+.eb-zone-variants-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eb-zone-compass {
+  width: 44px;
+  height: 44px;
+}
+
+.eb-zone-variant-list {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-zone-card .eb-zone-variant-list {
+  padding-left: 0;
+}
+
+.eb-zone-variant-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eb-zone-schema {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.eb-zone-box {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.eb-zone-path,
+.eb-zone-head {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-zone-compass .eb-zone-head {
+  stroke: var(--bone-1);
+  stroke-width: 1;
+}
+
+.eb-zone-entry {
+  fill: var(--bone-0);
+}
+
+.eb-zone-letter {
+  fill: var(--bone-1);
+  font-size: 7px;
+}
+
+.eb-zone-settings {
+  display: grid;
+  gap: 8px;
+  max-width: 82ch;
+  margin-top: 18px;
+}
+
+.eb-zone-settings p {
+  margin: 0;
+}
+
+.eb-zone-settings .eb-meta.is-warning {
+  color: var(--ic-missing);
+}

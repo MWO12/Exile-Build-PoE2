@@ -58,6 +58,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Zone cards (P11): on entering a campaign zone the overlay shows a card with the layout variants (entry
+  and exit per variant, drawn as small SVG schemas with a compass), rules, recognition tells, the
+  waypoint and which loadout of your build fits the zone level. The zone comes from `Client.txt`
+  (the area id of `Generating level N area`). A zone without notes says "No data yet"; towns and
+  hideouts show no card. `Ctrl+Shift+Z` shows or hides the card (rebindable; a refused bind is
+  reported in the Hotkeys menu and in the zone card settings), and the gear tab has a switch and the
+  display time (default 8 s). Zone data lives in `src/data/poe2/zones/` (own facts, GPL) and
+  `data/community/zones/` (third-party data under its own licence); a schema test checks every
+  file. The act 1 file lists the 15 zones with id, name and level from the game log and no layout
+  yet. A button opens a layout guide in the external browser (link only).
+
 - Search texts for the game's stash and vendor search (Ctrl+F in game, then paste): the gear tab lists
   texts made from your stat priorities (one with every required stat, one that adds "any wanted stat"),
   from the bases of your planned weapons and armour that fit your level, and from general levelling

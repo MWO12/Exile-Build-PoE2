@@ -16,6 +16,7 @@ type ShortcutName =
   | "copy-passive-search"
   /** P10: copy the next search text of the list (stash and vendors); the player pastes it into the game. */
   | "copy-search-text"
+  | "zone-card"
   /** P9: show the last item check again. */
   | "item-check-again";
 

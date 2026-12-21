@@ -17,6 +17,7 @@ import {
   ItemCheckSettings,
   SearchTextSettings,
   NextPassiveSettings,
+  ZoneCardSettings,
   StatPriority,
   UserProgress,
 } from "@/domain/models";
@@ -69,6 +70,7 @@ interface AppActions {
   /** P8: set the passive step counter of a track (clamped to the plan). */
   setPassiveSteps: (buildId: string, track: PlanTrackId, steps: number) => void;
   setNextPassiveSettings: (settings: Partial<NextPassiveSettings>) => void;
+  setZoneCardSettings: (settings: Partial<ZoneCardSettings>) => void;
   /** P8: move the step counters of the builds linked to the character of each new log event. */
   applyPassiveEvents: (events: PassiveLogEvent[]) => void;
   /** P8: passive points from quests for the level suggestion; undefined to take them from the log. */
@@ -112,6 +114,7 @@ type Action =
   | { type: "step-passive"; buildId: string; track: PlanTrackId; delta: number }
   | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
   | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> }
+  | { type: "set-zone-card-settings"; settings: Partial<ZoneCardSettings> }
   | { type: "apply-passive-events"; events: PassiveLogEvent[] }
   | { type: "set-passive-quest-points"; buildId: string; points: number | undefined }
   | { type: "set-item-check-settings"; settings: Partial<ItemCheckSettings> }
@@ -126,6 +129,17 @@ export const DEFAULT_NEXT_PASSIVE: NextPassiveSettings = { count: 1, writeNextFi
 function normalizeNextPassive(candidate?: Partial<NextPassiveSettings>): NextPassiveSettings {
   const merged = { ...DEFAULT_NEXT_PASSIVE, ...candidate };
   return { ...merged, count: Math.max(1, Math.min(5, Math.round(merged.count) || 1)) };
+}
+
+export const DEFAULT_ZONE_CARDS: ZoneCardSettings = { enabled: true, seconds: 8 };
+
+export function normalizeZoneCards(candidate?: Partial<ZoneCardSettings>): ZoneCardSettings {
+  const merged = { ...DEFAULT_ZONE_CARDS, ...candidate };
+  const seconds = Math.round(Number(merged.seconds));
+  return {
+    enabled: merged.enabled !== false,
+    seconds: Number.isFinite(seconds) ? Math.max(3, Math.min(60, seconds)) : DEFAULT_ZONE_CARDS.seconds,
+  };
 }
 
 export const DEFAULT_ITEM_CHECK: ItemCheckSettings = {
@@ -201,6 +215,7 @@ const defaultState: AppState = {
   nextPassive: DEFAULT_NEXT_PASSIVE,
   itemCheck: DEFAULT_ITEM_CHECK,
   searchTexts: DEFAULT_SEARCH_SETTINGS,
+  zoneCards: DEFAULT_ZONE_CARDS,
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -224,6 +239,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     passiveLogSeq: candidate.passiveLogSeq,
     itemCheck: normalizeItemCheck(candidate.itemCheck),
     searchTexts: normalizeSearchSettings(candidate.searchTexts),
+    zoneCards: normalizeZoneCards(candidate.zoneCards),
   };
 }
 
@@ -516,6 +532,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return setPassiveSteps(state, action.buildId, action.track, (current) => current + action.delta);
     case "set-passive-steps":
       return setPassiveSteps(state, action.buildId, action.track, () => action.steps);
+    case "set-zone-card-settings":
+      return { ...state, zoneCards: normalizeZoneCards({ ...state.zoneCards, ...action.settings }) };
     case "set-next-passive-settings":
       return { ...state, nextPassive: normalizeNextPassive({ ...state.nextPassive, ...action.settings }) };
     case "apply-passive-events": {
@@ -679,6 +697,7 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       dispatch({ type: "set-overlay-opacity", opacity }),
     stepPassive: (buildId, track, delta) => dispatch({ type: "step-passive", buildId, track, delta }),
     setPassiveSteps: (buildId, track, steps) => dispatch({ type: "set-passive-steps", buildId, track, steps }),
+    setZoneCardSettings: (settings) => dispatch({ type: "set-zone-card-settings", settings }),
     setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
     applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
     setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),

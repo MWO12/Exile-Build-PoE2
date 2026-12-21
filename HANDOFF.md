@@ -42,12 +42,12 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
-| P11 Zone cards (campaign pathing) | open |
+| P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; the layout data is empty (see below), in-game test open |
 | P12 Release and licences | open; code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787.
 
 ## What exists (P1)
 
@@ -378,6 +378,30 @@ Checked on 2026-12-21 in the built app with an own profile (own `userData` and d
 In-game test by the owner on 2026-12-21: generated texts of every kind light up the right items in the stash and at vendors; `|` inside one quoted group works as OR; a 250-character text is accepted in full at the vendor (so the default of 250 is right). `Ctrl+Shift+J` did not bind on his PC (another program holds it, like O, M, L and U); he used the copy buttons. The hint in the gear tab did not say so while the Hotkeys menu did; it now reads the same bind status (`src/services/hotkey-state.ts`, published by the menu on every change, test `hotkey-hint.test.ts`). For P12: configurable hotkeys are there already, but the bind warning should be visible wherever a hotkey is named.
 
 Search-wording fact: a hand-written `"to Level of all Spell Skills"` missed a wand with `+1 to Level of all Chaos Spell Skills`, because the element sits in between. Stat phrases must stop before such variable words; the levelling pattern `"to Level of all"` covers it.
+
+### P11 Zone cards (built 2026-12-21)
+
+| File | Purpose |
+|---|---|
+| `src/domain/zones.ts` | the types and `validateZone` / `validateZoneFile` (required fields, directions, shapes, unique ids, licence rules) |
+| `src/data/poe2/zones/act1.json`, `index.ts` | own data; `index.ts` collects own files, `data/community/zones/*.json` and, with `VITE_ZONE_FIXTURES=true` at build time only, the invented test zone; invalid files are skipped with a warning |
+| `data/community/zones/README.md` | community data goes here with its own licence; empty (P12 adds `LICENSE` and `SOURCES.md`) |
+| `src/services/zones.ts` | lookup, `isSafeArea` (town, hideout), act from the id, the guide link, `plannedLoadoutFor` (loadout title level against zone level) |
+| `src/components/poe2/ZoneCard.tsx` | `ZoneCardView`, SVG schemas and compass, `useZoneCard` (trigger and timer), settings panel in the gear tab, hotkey hint |
+| `src/views/OverlayWindow.tsx`, `electron/main.ts` | hotkey `zone-card` (default `Ctrl+Shift+Z`, free as far as known; brings up a hidden overlay) |
+| `src/services/__tests__/zones.test.ts`, `zone-card.test.ts`, `fixtures/zones/test-fixture.json` | 28 tests: schema over all zone files, helpers, card, trigger, hotkey hint |
+
+Decisions:
+- **No layout data yet.** The PoE2 wiki (CC BY-NC-SA) is behind an Anubis bot check (`poe2wiki.net` answers with "Access Denied"), which is not bypassed; Mobalytics, Maxroll and the Campaign Codex are not used (open item 14 unanswered). So `act1.json` holds the 15 zones with `areaId`, name and level from the owner's log, `variants: []`, `confidence: "low"`, `verified: { by: "Client.txt", inGame: false }`, and the card says "No data yet". Unknown ids say the same. The invented test zone `TEST_FIXTURE_ZONE` is only in the test fixtures and in builds made with `VITE_ZONE_FIXTURES=true`.
+- Data format as in the spec, plus `level`, `sourceUrl`, `author` (community data must name them and must not use the GPL licence), directions N/NE/E/SE/S/SW/W/NW, shapes `straight`, `u`, `l`, `unknown`. Rules and tells are German and English text.
+- Trigger: the card appears on a change of the area id after the first status (so starting the overlay in a zone shows nothing), goes after `zoneCards.seconds` (3 to 60, default 8), a town or hideout removes it. Re-entering the very same id gives no change in the log status, so no card then; the hotkey shows it. The hotkey shows a card nobody could see (hidden or collapsed overlay) and otherwise toggles. With the switch off the hotkey still works. The position setting of the spec is not built (the card sits with the other cards).
+- Build link: the loadout with the highest level in its title that is not above the zone level, else the lowest; builds whose titles carry no level (PoB exports without "Level N") get "no plan". Titles like `Level 45 · Campaign` (P7) work.
+- Layout guide button: a plain link to `https://mobalytics.gg/poe-2/guides/campaign-layout-act-1` for act 1 only (the one address known to exist); the main process hands it to the external browser. No other act gets a guessed link.
+- The hotkey warning for a refused bind shows in the Hotkeys menu (generic) and in the zone card settings (`ZoneHotkeyHint`, test).
+
+Checked on 2026-12-21 in the app (own profile, own vite server on port 5174, fake `Client.txt`, offscreen windows, fake `globalShortcut`): known zone without notes, invented zone with three variants, unknown zone, town (no card), auto-hide after 8 s, hotkey show and hide, hotkey in a town, display time 4 s, switch off (no card by itself, hotkey works), refused bind (warning in the panel), English layout. German layout only by test.
+
+What Maurice should write down in game, per zone (G1_1 to G1_15, no G1_10; own words): entry and exit side as a compass direction (up is north on the map), for each different layout you meet: its shape (straight, L, U), how to tell it from the others in the first screen, where the waypoint is relative to the entry; and whether the exit is always opposite the entry. Start with G1_1, G1_2, G1_3.
 
 ### Markup and in-game search (research 2026-12-17)
 

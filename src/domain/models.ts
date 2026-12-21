@@ -287,6 +287,14 @@ export interface SearchTextSettings {
   lastId?: string;
 }
 
+/** P11: the zone card in the overlay. */
+export interface ZoneCardSettings {
+  /** Show the card by itself when a campaign zone is entered; the hotkey works either way. */
+  enabled: boolean;
+  /** How long the card stays after a zone change, 3 to 60. */
+  seconds: number;
+}
+
 /** P9: how much a stat matters on a slot. `ignore` also silences a suggestion from the PoB2 item. */
 export type StatPriorityLevel = "required" | "wanted" | "ignore";
 
@@ -347,6 +355,8 @@ export interface AppState {
   itemCheck: ItemCheckSettings;
   /** P10: search texts for stash and vendors. */
   searchTexts: SearchTextSettings;
+  /** P11: zone cards. */
+  zoneCards: ZoneCardSettings;
 }
 
 export interface PoeAssetsState {

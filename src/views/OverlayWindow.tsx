@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OverlayPanel } from "@/components/OverlayPanel";
 import { NextPassiveCard } from "@/components/poe2/NextPassiveCard";
 import { SearchTextsCard } from "@/components/poe2/SearchTexts";
+import { ZoneCard, useZoneCard } from "@/components/poe2/ZoneCard";
 import { useAppStore } from "@/store/app-store";
 import {
   getBuildProgress,
@@ -28,10 +29,13 @@ export function OverlayWindow() {
   const [showNextPassive, setShowNextPassive] = useState(false);
   const [copySignal, setCopySignal] = useState(0);
   const [showSearchTexts, setShowSearchTexts] = useState(false);
+  const zoneCard = useZoneCard(clientLog?.area?.id);
   const minibarRef = useRef<HTMLDivElement>(null);
   // Read by the hotkey listener, which is registered once.
   const minimizedRef = useRef(minimized);
   minimizedRef.current = minimized;
+  const zoneRef = useRef(zoneCard.toggle);
+  zoneRef.current = zoneCard.toggle;
   const hasBuild = Boolean(build && progress && currentStage);
   // The minibar only exists with a build: losing it while collapsed must give the
   // empty state a full-size window again.
@@ -68,6 +72,13 @@ export function OverlayWindow() {
     () =>
       window.desktop?.onShortcut((name, opened) => {
         // P10: the search texts come up on their hotkey (the main window copies the next one).
+        // P11: the zone card toggles on its hotkey; a card nobody could see (hidden or collapsed overlay) is shown.
+        if (name === "zone-card") {
+          const unseen = opened || minimizedRef.current;
+          setMinimized(false);
+          zoneRef.current(unseen);
+          return;
+        }
         if (name === "copy-search-text") {
           setMinimized(false);
           setShowSearchTexts(true);
@@ -129,10 +140,11 @@ export function OverlayWindow() {
       <OverlayPanel
         activeTab={state.activeTab}
         aside={
-          (showNextPassive || showSearchTexts) && (
+          (showNextPassive || showSearchTexts || zoneCard.visible) && (
             <>
               {showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />}
               {showSearchTexts && <SearchTextsCard onClose={() => setShowSearchTexts(false)} />}
+              {zoneCard.visible && <ZoneCard area={clientLog?.area} onClose={zoneCard.hide} />}
             </>
           )
         }

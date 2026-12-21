@@ -52,6 +52,7 @@ const HOTKEY_ACTIONS: Array<{ action: HotkeyAction; labelKey: TranslationKey }> 
   { action: "copy-passive-search", labelKey: "settings.hotkeyPassiveSearch" },
   { action: "item-check-again", labelKey: "settings.hotkeyItemCheckAgain" },
   { action: "copy-search-text", labelKey: "settings.hotkeyCopySearchText" },
+  { action: "zone-card", labelKey: "settings.hotkeyZoneCard" },
 ];
 
 /** Convert Electron accelerator string to a human-readable display. */

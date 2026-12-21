@@ -1,0 +1,299 @@
+import { useEffect, useRef, useState } from "react";
+import type { PobTreeSpec } from "@/domain/models";
+import type { Direction, ZoneData, ZoneShape, ZoneVariant } from "@/domain/zones";
+import { hotkeyStatus, useHotkeyState } from "@/services/hotkey-state";
+import { actOfArea, DIRECTION_VECTOR, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, plannedLoadoutFor } from "@/services/zones";
+import { useAppStore } from "@/store/app-store";
+import { getSelectedBuild } from "@/store/selectors";
+import { useI18n } from "@/i18n";
+import type { TranslationKey } from "@/i18n/locales/en";
+
+/* ── Pieces without state, so they can be tested alone ── */
+
+const BOX = 56;
+const HALF = BOX / 2;
+
+/** Where a direction meets the border of the schema box (centre is 0,0). */
+function edgePoint(direction: Direction): [number, number] {
+  const [x, y] = DIRECTION_VECTOR[direction];
+  const scale = HALF / Math.max(Math.abs(x), Math.abs(y));
+  return [x * scale, y * scale];
+}
+
+/** The path from entry to exit: a line, an L through the corner, or a U that turns back. */
+export function variantPath(entry: Direction, exit: Direction, shape: ZoneShape): Array<[number, number]> {
+  const from = edgePoint(entry);
+  const to = edgePoint(exit);
+  const inward = (point: [number, number], factor: number): [number, number] => [point[0] * factor, point[1] * factor];
+
+  // L: along one axis to the other's line, then on to the exit.
+  if (shape === "l") return [from, Math.abs(from[0]) === HALF ? [to[0], from[1]] : [from[0], to[1]], to];
+  if (shape === "u") return [from, inward(from, 0.35), inward(to, 0.35), to];
+  return [from, to];
+}
+
+export function VariantSchema({ variant, label }: { variant: ZoneVariant; label: string }) {
+  const points = variantPath(variant.entry, variant.exit, variant.shape);
+  const path = points.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const [ex, ey] = points[points.length - 1];
+  const [px, py] = points[points.length - 2];
+  const angle = Math.atan2(ey - py, ex - px);
+  const head = (side: number) => `${(ex - Math.cos(angle + side) * 7).toFixed(1)} ${(ey - Math.sin(angle + side) * 7).toFixed(1)}`;
+  const [sx, sy] = points[0];
+
+  return (
+    <svg aria-label={label} className="eb-zone-schema" role="img" viewBox={`${-HALF - 6} ${-HALF - 6} ${BOX + 12} ${BOX + 12}`}>
+      <title>{label}</title>
+      <rect className="eb-zone-box" height={BOX} rx="3" width={BOX} x={-HALF} y={-HALF} />
+      <path className="eb-zone-path" d={path} />
+      <path className="eb-zone-head" d={`M${head(-0.5)} L${ex.toFixed(1)} ${ey.toFixed(1)} L${head(0.5)}`} />
+      <circle className="eb-zone-entry" cx={sx} cy={sy} r="3.5" />
+    </svg>
+  );
+}
+
+function Compass({ label }: { label: string }) {
+  return (
+    <svg aria-label={label} className="eb-zone-compass" role="img" viewBox="-20 -20 40 40">
+      <title>{label}</title>
+      <circle className="eb-zone-box" cx="0" cy="0" r="12" />
+      <path className="eb-zone-head" d="M0 -9 L0 9 M-9 0 L9 0" />
+      <text className="eb-zone-letter" textAnchor="middle" x="0" y="-13.5">N</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="15.5" y="1.5">O</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="0" y="19">S</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="-15.5" y="1.5">W</text>
+    </svg>
+  );
+}
+
+/** What the card says; `area` is what the log reported, `zone` what the app knows about it. */
+export interface ZoneCardViewProps {
+  area?: { id: string; name?: string; level?: number };
+  zone?: ZoneData;
+  specs?: PobTreeSpec[];
+  locale: string;
+  onClose?: () => void;
+}
+
+const de = (locale: string) => locale === "de";
+
+export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardViewProps) {
+  const { t } = useI18n();
+  const pick = (german?: string, english?: string) => (de(locale) ? german || english : english || german) ?? "";
+  const name = zone?.name ?? area?.name ?? area?.id;
+  const level = area?.level ?? zone?.level;
+  const act = zone?.act ?? (area ? actOfArea(area.id) : undefined);
+  const guide = layoutGuideUrl(act);
+  const plan = plannedLoadoutFor(specs, level);
+  const safe = !!area && isSafeArea(area.id);
+  const hasData = hasLayoutData(zone);
+
+  return (
+    <section aria-label={t("zone.title")} className="eb-next eb-zone-card">
+      <header className="eb-next-head">
+        <h3>{area ? name : t("zone.title")}</h3>
+        {area && !safe && (
+          <span className="eb-meta">
+            {[act !== undefined && t("zone.act", { act }), level !== undefined && t("zone.level", { level })].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        {onClose && (
+          <button aria-label={t("zone.close")} className="eb-next-close" onClick={onClose} title={t("zone.close")} type="button">
+            <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round" strokeWidth="2.5" viewBox="0 0 24 24" width="14">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
+      </header>
+
+      {!area && <p className="eb-meta">{t("zone.noZone")}</p>}
+      {safe && <p className="eb-meta">{t("zone.safe")}</p>}
+
+      {area && !safe && (
+        <>
+          {plan ? (
+            <p>{t("zone.plan", { title: plan.title.replace(/^\s*level\s*\d+\s*[·-]?\s*/i, "") || plan.title, level: plan.level })}</p>
+          ) : (
+            <p className="eb-meta">{t("zone.planNone")}</p>
+          )}
+
+          {!hasData && (
+            <p className="eb-zone-nodata" role="status">
+              <strong>{t("zone.noData")}.</strong> {zone ? t("zone.noDataKnown") : t("zone.noDataUnknown", { id: area.id })}
+            </p>
+          )}
+
+          {zone && zone.variants.length > 0 && (
+            <div className="eb-zone-variants">
+              <div className="eb-zone-variants-head">
+                <Compass label={t("zone.compass")} />
+                <h4>{t("zone.variants")}</h4>
+              </div>
+              <ul className="eb-zone-variant-list">
+                {zone.variants.map((variant) => {
+                  const label = t("zone.variantLabel", { id: variant.id, entry: variant.entry, exit: variant.exit });
+                  const note = pick(variant.note_de, variant.note_en);
+                  return (
+                    <li key={variant.id}>
+                      <VariantSchema label={label} variant={variant} />
+                      <span>
+                        <strong>{variant.id}</strong> {variant.entry} → {variant.exit}, {t(`zone.shape.${variant.shape}` as TranslationKey)}
+                        {note && <em> {note}</em>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="eb-meta">{t("zone.variantsNote")}</p>
+            </div>
+          )}
+
+          {zone && zone.rules.length > 0 && (
+            <div>
+              <h4>{t("zone.rules")}</h4>
+              <ul>{zone.rules.map((rule, index) => <li key={index}>{pick(rule.text_de, rule.text_en)}</li>)}</ul>
+            </div>
+          )}
+          {zone && zone.tells.length > 0 && (
+            <div>
+              <h4>{t("zone.tells")}</h4>
+              <ul>{zone.tells.map((tell, index) => <li key={index}>{pick(tell.text_de, tell.text_en)}</li>)}</ul>
+            </div>
+          )}
+          {zone && zone.pois.length > 0 && (
+            <div>
+              <h4>{t("zone.pois")}</h4>
+              <ul>
+                {zone.pois.map((poi, index) => (
+                  <li key={index}>
+                    <strong>{poi.type === "waypoint" ? t("zone.poi.waypoint") : poi.type}</strong> {pick(poi.hint_de, poi.hint_en)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {zone && hasData && (
+            <p className="eb-meta">
+              {t(`zone.confidence.${zone.confidence}` as TranslationKey)} · {zone.source === "own" ? t("zone.source.own") : t("zone.source.community", { author: zone.author ?? "", license: zone.license })} ·{" "}
+              {zone.verified.inGame ? t("zone.inGame") : t("zone.notInGame")}
+            </p>
+          )}
+
+          {guide && (
+            <p>
+              {/* A link only: the main process hands https addresses to the external browser. */}
+              <a className="eb-button" href={guide} rel="noreferrer" target="_blank" title={t("zone.guideHint")}>
+                {t("zone.guide")}
+              </a>
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ── In the overlay: when the card comes and goes ── */
+
+/**
+ * The card follows the zone from the log: it appears after a change to a campaign zone, goes after the
+ * configured time, and the hotkey shows or hides it. `visible` starts false, so opening the overlay
+ * with the game already in a zone shows nothing by itself.
+ */
+export function useZoneCard(areaId: string | undefined) {
+  const { state } = useAppStore();
+  const { enabled, seconds } = state.zoneCards;
+  const [visible, setVisible] = useState(false);
+  const previous = useRef<{ id: string | undefined } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const show = () => {
+    clearTimeout(timer.current);
+    setVisible(true);
+    timer.current = setTimeout(() => setVisible(false), seconds * 1000);
+  };
+  const hide = () => {
+    clearTimeout(timer.current);
+    setVisible(false);
+  };
+  const latest = useRef({ show, hide, visible });
+  latest.current = { show, hide, visible };
+
+  useEffect(() => {
+    // The first status is where the game already is, not a zone change.
+    if (previous.current === null) {
+      previous.current = { id: areaId };
+      return;
+    }
+    if (previous.current.id === areaId) return;
+    previous.current = { id: areaId };
+    if (!areaId || isSafeArea(areaId)) return hide();
+    if (enabled) show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaId, enabled]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  /** The hotkey: `unseen` is true when the overlay was hidden or collapsed, so the card is shown, not toggled away. */
+  const toggle = (unseen: boolean) => (unseen || !latest.current.visible ? latest.current.show() : latest.current.hide());
+
+  return { visible, toggle, hide };
+}
+
+export function ZoneCard({ area, onClose }: { area?: ClientLogStatus["area"]; onClose: () => void }) {
+  const { state } = useAppStore();
+  const { locale } = useI18n();
+  const build = getSelectedBuild(state);
+
+  return (
+    <ZoneCardView
+      area={area}
+      locale={locale}
+      onClose={onClose}
+      specs={build?.pob?.treeSpecs}
+      zone={findZone(area?.id)}
+    />
+  );
+}
+
+/** Says the same as the Hotkeys menu about the hotkey of the card. */
+export function ZoneHotkeyHint() {
+  const { t } = useI18n();
+  const state = useHotkeyState();
+  if (!state) return null;
+
+  const hotkey = hotkeyStatus(state, "zone-card");
+  if (hotkey.status === "unset") return <p className="eb-meta">{t("zone.hotkeyUnset")}</p>;
+  if (hotkey.status === "failed") return <p className="eb-meta is-warning">{t("zone.hotkeyFailed", { key: hotkey.key })}</p>;
+  return <p className="eb-meta">{t("zone.hotkey", { key: hotkey.key })}</p>;
+}
+
+/** Settings, in the main window under the overview. */
+export function ZoneCardSettingsPanel() {
+  const { state, actions } = useAppStore();
+  const { t } = useI18n();
+  const { enabled, seconds } = state.zoneCards;
+
+  return (
+    <section className="eb-area eb-zone-settings">
+      <h3>{t("zone.settings")}</h3>
+      <p className="eb-meta">{t("zone.settings.intro")}</p>
+      <ZoneHotkeyHint />
+      <label className="eb-next-toggle">
+        <input checked={enabled} onChange={(event) => actions.setZoneCardSettings({ enabled: event.target.checked })} type="checkbox" />
+        <span>{t("zone.settings.enabled")}</span>
+      </label>
+      <label className="eb-next-count">
+        <span>{t("zone.settings.seconds")}</span>
+        <input
+          max={60}
+          min={3}
+          onChange={(event) => actions.setZoneCardSettings({ seconds: Number(event.target.value) })}
+          type="number"
+          value={seconds}
+        />
+      </label>
+    </section>
+  );
+}
