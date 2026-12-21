@@ -275,6 +275,16 @@ const th: Partial<Record<TranslationKey, string>> = {
     "ดาวน์โหลด Path of Building ไม่สำเร็จ ({{status}})",
   "electron.networkTimeout": "การดาวน์โหลดหมดเวลา ตรวจสอบการเชื่อมต่อแล้วลองใหม่ หรือวางโค้ด PoB โดยตรง",
   "electron.networkError": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ ตรวจสอบการเชื่อมต่อ หรือวางโค้ด PoB ที่ส่งออกมาโดยตรง",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
   "electron.trayOpen": "เปิด Exile Build PoE2",
   "electron.trayShowOverlay": "แสดงโอเวอร์เลย์",
   "electron.trayQuit": "ออก",

@@ -287,6 +287,16 @@ const en = {
     "The download timed out. Check your internet connection and try again, or paste the PoB code directly.",
   "electron.networkError":
     "Could not connect to the server. Check your internet connection, or paste the exported PoB code directly instead of a link.",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
   "electron.trayOpen": "Open Exile Build PoE2",
   "electron.trayShowOverlay": "Show overlay",
   "electron.trayQuit": "Quit",

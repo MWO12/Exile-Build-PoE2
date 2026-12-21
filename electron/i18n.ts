@@ -44,6 +44,16 @@ const en: Record<string, string> = {
     "The download timed out. Check your internet connection and try again, or paste the PoB code directly.",
   "electron.networkError":
     "Could not connect to the server. Check your internet connection, or paste the exported PoB code directly instead of a link.",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
   "electron.trayOpen": "Open Exile Build PoE2",
   "electron.trayShowOverlay": "Show overlay",
   "electron.trayQuit": "Quit",
@@ -190,6 +200,16 @@ const de: Record<string, string> = {
     "Der Download ist abgelaufen. Prüfe deine Verbindung und versuche es erneut, oder füge den PoB-Code direkt ein.",
   "electron.networkError":
     "Verbindung zum Server fehlgeschlagen. Prüfe deine Verbindung, oder füge den exportierten PoB-Code direkt ein.",
+  "electron.unsupportedScheme":
+    "Es werden nur sichere https://-Links unterstützt. Nutze bitte die https://-Adresse des Builds.",
+  "electron.unsupportedHost":
+    "Links von \"{{host}}\" werden nicht unterstützt. Nutze einen Link von pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin oder rentry.co, oder füge den PoB-Code direkt ein.",
+  "electron.redirectBlocked":
+    "Der Link wurde auf \"{{host}}\" umgeleitet, das keine unterstützte Build-Seite ist. Der Download wurde gestoppt.",
+  "electron.tooManyRedirects":
+    "Der Link wurde zu oft weitergeleitet. Der Download wurde gestoppt.",
+  "electron.downloadTooLarge":
+    "Der Download ist größer als {{limit}} MB und damit viel zu groß für einen Build. Er wurde gestoppt.",
   "electron.trayOpen": "Exile Build PoE2 öffnen",
   "electron.trayShowOverlay": "Overlay anzeigen",
   "electron.trayQuit": "Beenden",

@@ -284,6 +284,16 @@ const de: Record<TranslationKey, string> = {
     "Path of Building konnte nicht heruntergeladen werden ({{status}}).",
   "electron.networkTimeout": "Der Download ist abgelaufen. Prüfe deine Verbindung und versuche es erneut, oder füge den PoB-Code direkt ein.",
   "electron.networkError": "Verbindung zum Server fehlgeschlagen. Prüfe deine Verbindung, oder füge den exportierten PoB-Code direkt ein.",
+  "electron.unsupportedScheme":
+    "Es werden nur sichere https://-Links unterstützt. Nutze bitte die https://-Adresse des Builds.",
+  "electron.unsupportedHost":
+    "Links von \"{{host}}\" werden nicht unterstützt. Nutze einen Link von pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin oder rentry.co, oder füge den PoB-Code direkt ein.",
+  "electron.redirectBlocked":
+    "Der Link wurde auf \"{{host}}\" umgeleitet, das keine unterstützte Build-Seite ist. Der Download wurde gestoppt.",
+  "electron.tooManyRedirects":
+    "Der Link wurde zu oft weitergeleitet. Der Download wurde gestoppt.",
+  "electron.downloadTooLarge":
+    "Der Download ist größer als {{limit}} MB und damit viel zu groß für einen Build. Er wurde gestoppt.",
   "electron.trayOpen": "Exile Build PoE2 \u00f6ffnen",
   "electron.trayShowOverlay": "Overlay anzeigen",
   "electron.trayQuit": "Beenden",

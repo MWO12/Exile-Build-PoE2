@@ -283,6 +283,16 @@ const ja: Partial<Record<TranslationKey, string>> = {
     "Path of Buildingのダウンロードに失敗しました（{{status}}）。",
   "electron.networkTimeout": "ダウンロードがタイムアウトしました。接続を確認して再試行するか、PoBコードを直接貼り付けてください。",
   "electron.networkError": "サーバーに接続できません。接続を確認するか、エクスポートしたPoBコードを直接貼り付けてください。",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
   "electron.trayOpen": "Exile Build PoE2を開く",
   "electron.trayShowOverlay": "オーバーレイを表示",
   "electron.trayQuit": "終了",
