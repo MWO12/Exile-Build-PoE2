@@ -1,10 +1,20 @@
-import { publishHotkeys } from "@/services/hotkey-state";
+import {
+  acceleratorFromKey,
+  describeHotkeyProblem,
+  describeHotkeyRejection,
+  displayAccelerator,
+  HOTKEY_ACTIONS,
+  hotkeyStatus,
+  publishHotkeys,
+  useHotkeyState,
+} from "@/services/hotkey-state";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { BuildTabContent } from "@/components/BuildTabContent";
 import { LevelStepper, LoadoutTrack } from "@/components/poe2/BuildControls";
 import { ExportMenu } from "@/components/poe2/ExportMenu";
 import { GameLogMenu } from "@/components/poe2/GameLogMenu";
+import { HotkeyBanner, HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import { ImportForm } from "@/components/poe2/ImportForm";
 import { Poe2TabContent } from "@/components/poe2/Poe2TabContent";
 import { CHALLENGE_MODE_ENABLED } from "@/config/features";
@@ -39,29 +49,6 @@ const DIFFICULTY_HINT_KEYS: Record<ChallengeDifficulty, TranslationKey> = {
   extreme: "challenge.difficultyHint.extreme",
 };
 
-const HOTKEY_ACTIONS: Array<{ action: HotkeyAction; labelKey: TranslationKey }> = [
-  { action: "toggle-overlay", labelKey: "settings.hotkeyOverlay" },
-  { action: "mark-objective", labelKey: "settings.hotkeyMark" },
-  { action: "adjust-level", labelKey: "settings.hotkeyLevel" },
-  { action: "next-tab", labelKey: "settings.hotkeyNextTab" },
-  { action: "prev-tab", labelKey: "settings.hotkeyPrevTab" },
-  { action: "toggle-pin", labelKey: "settings.hotkeyPin" },
-  { action: "next-passive", labelKey: "settings.hotkeyNextPassive" },
-  { action: "passive-step-forward", labelKey: "settings.hotkeyPassiveForward" },
-  { action: "passive-step-back", labelKey: "settings.hotkeyPassiveBack" },
-  { action: "copy-passive-search", labelKey: "settings.hotkeyPassiveSearch" },
-  { action: "item-check-again", labelKey: "settings.hotkeyItemCheckAgain" },
-  { action: "copy-search-text", labelKey: "settings.hotkeyCopySearchText" },
-  { action: "zone-card", labelKey: "settings.hotkeyZoneCard" },
-];
-
-/** Convert Electron accelerator string to a human-readable display. */
-function displayAccelerator(acc: string): string {
-  return acc
-    .replace(/CommandOrControl/g, "Ctrl")
-    .replace(/\+/g, " + ");
-}
-
 export function MainShell() {
   const { state, actions } = useAppStore();
   const { t, locale, setLocale } = useI18n();
@@ -78,10 +65,10 @@ export function MainShell() {
   const [updateReady, setUpdateReady] = useState(false);
   const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate">("idle");
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
-  const [hotkeys, setHotkeysLocal] = useState<HotkeyState | null>(null);
-  // The gear tab's hint reads the same state, so it follows every change made here.
-  const setHotkeys = (next: HotkeyState | null) => {
-    setHotkeysLocal(next);
+  const hotkeys = useHotkeyState();
+  const [hotkeyRejected, setHotkeyRejected] = useState<HotkeyState["rejected"]>();
+  const applyHotkeys = ({ rejected, ...next }: HotkeyState) => {
+    setHotkeyRejected(rejected);
     publishHotkeys(next);
   };
   const [recordingAction, setRecordingAction] = useState<HotkeyAction | null>(null);
@@ -89,59 +76,43 @@ export function MainShell() {
   const [challengeSeed, setChallengeSeed] = useState("");
   const [challengeError, setChallengeError] = useState("");
 
-  // Load hotkeys when hotkeys panel opens
+  // A closed menu must not go on recording: the next key typed anywhere would become the hotkey.
   useEffect(() => {
-    if (openPanel === "hotkeys" && !hotkeys && window.desktop?.getHotkeys) {
-      window.desktop
-        .getHotkeys()
-        .then(setHotkeys)
-        .catch((err) => console.error("[Hotkeys] Could not read config:", err));
-    }
-  }, [openPanel, hotkeys]);
+    if (openPanel === "hotkeys") return;
+    setRecordingAction(null);
+    setHotkeyRejected(undefined);
+  }, [openPanel]);
 
   // Keyboard listener for recording mode
   useEffect(() => {
     if (!recordingAction) return;
+    void window.desktop?.recordHotkey?.(true);
+    const stop = () => setRecordingAction(null);
     function onKeyDown(e: KeyboardEvent) {
       e.preventDefault();
       e.stopPropagation();
-      if (e.key === "Escape") { setRecordingAction(null); return; }
-      // Ignore bare modifier presses
-      if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+      if (e.key === "Escape") { stop(); return; }
+      const accelerator = acceleratorFromKey(e);
+      // Bare modifier press, or a held key repeating
+      if (!accelerator || e.repeat) return;
 
-      const parts: string[] = [];
-      if (e.ctrlKey || e.metaKey) parts.push("CommandOrControl");
-      if (e.shiftKey) parts.push("Shift");
-      if (e.altKey) parts.push("Alt");
-
-      // Map special keys to Electron accelerator names
-      const keyMap: Record<string, string> = {
-        ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
-        " ": "Space", Enter: "Return", Backspace: "Backspace", Delete: "Delete",
-        Tab: "Tab", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
-        Insert: "Insert",
-      };
-      const key = keyMap[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-      parts.push(key);
-
-      const accelerator = parts.join("+");
       if (window.desktop?.setHotkey && recordingAction) {
         window.desktop
           .setHotkey(recordingAction, accelerator)
-          .then((next) => {
-            // `next.failed` drives the conflict badge below: the accelerator is
-            // saved either way, but the OS may have refused to bind it.
-            setHotkeys(next);
-            setRecordingAction(null);
-          })
-          .catch((err) => {
-            console.error("[Hotkeys] Could not save binding:", err);
-            setRecordingAction(null);
-          });
+          // `failed` drives the badges below: the accelerator is saved either way, but the OS may
+          // have refused to bind it. A reserved or doubled key is not saved and comes as `rejected`.
+          .then(applyHotkeys)
+          .catch((err) => console.error("[Hotkeys] Could not save binding:", err))
+          .finally(stop);
       }
     }
     window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("blur", stop);
+      void window.desktop?.recordHotkey?.(false);
+    };
   }, [recordingAction]);
 
   const build = getSelectedBuild(state);
@@ -494,16 +465,17 @@ export function MainShell() {
             <div className="header-tools" ref={panelRef}>
               {/* Shortcuts icon */}
               <button
-                className={`tool-trigger${openPanel === "hotkeys" ? " is-active" : ""}`}
+                className={`tool-trigger${openPanel === "hotkeys" ? " is-active" : ""}${hotkeys?.failed.length ? " has-badge" : ""}`}
                 onClick={() => setOpenPanel(openPanel === "hotkeys" ? null : "hotkeys")}
                 type="button"
-                aria-label={t("settings.hotkeys")}
-                title={t("settings.hotkeys")}
+                aria-label={hotkeys?.failed.length ? t("hotkeyProblem.menuLabel", { count: hotkeys.failed.length }) : t("settings.hotkeys")}
+                title={hotkeys?.failed.length ? t("hotkeyProblem.menuLabel", { count: hotkeys.failed.length }) : t("settings.hotkeys")}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                   <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8" />
                 </svg>
+                {!!hotkeys?.failed.length && <span className="tool-badge is-warning" />}
               </button>
 
               {/* Language icon */}
@@ -576,6 +548,8 @@ export function MainShell() {
             </div>
           </div>
 
+          <HotkeyBanner onOpenMenu={() => setOpenPanel("hotkeys")} />
+
           {build?.pob && (
             <LoadoutTrack onSelect={(specId) => actions.setPobTreeSpec(build.id, specId)} pob={build.pob} />
           )}
@@ -607,28 +581,44 @@ export function MainShell() {
               <>
                 <span className="settings-section-title">{t("settings.hotkeys")}</span>
                 <span className="settings-help">{t("settings.hotkeyHelp")}</span>
-                {hotkeys && HOTKEY_ACTIONS.map(({ action, labelKey }) => (
-                  <div className="settings-hotkey-row" key={action}>
-                    <span>{t(labelKey)}</span>
-                    <button
-                      className={`hotkey-btn${recordingAction === action ? " is-recording" : ""}${
-                        hotkeys.failed.includes(action) ? " is-conflicted" : ""
-                      }`}
-                      type="button"
-                      title={hotkeys.failed.includes(action) ? t("settings.hotkeyConflict") : undefined}
-                      onClick={() => setRecordingAction(recordingAction === action ? null : action)}
-                    >
-                      {recordingAction === action
-                        ? t("settings.hotkeyPress")
-                        : displayAccelerator(hotkeys.config[action] || "—")}
-                    </button>
-                  </div>
-                ))}
-                {hotkeys && hotkeys.failed.length > 0 && (
-                  <span className="settings-help settings-help--warning">
-                    {t("settings.hotkeyConflict")}
-                  </span>
-                )}
+                {hotkeys && HOTKEY_ACTIONS.map(({ action, labelKey }) => {
+                  const hotkey = hotkeyStatus(hotkeys, action);
+                  return (
+                    <div key={action}>
+                      <div className="settings-hotkey-row">
+                        <span>{t(labelKey)}</span>
+                        <button
+                          className={`hotkey-btn${recordingAction === action ? " is-recording" : ""}${
+                            hotkey.status === "failed" ? " is-conflicted" : ""
+                          }`}
+                          type="button"
+                          onClick={() => {
+                            setHotkeyRejected(undefined);
+                            setRecordingAction(recordingAction === action ? null : action);
+                          }}
+                        >
+                          {recordingAction === action
+                            ? t("settings.hotkeyPress")
+                            : displayAccelerator(hotkeys.config[action] || "—")}
+                        </button>
+                      </div>
+                      {hotkeyRejected?.action === action && (
+                        <span className="settings-help settings-help--warning settings-hotkey-note" role="alert">
+                          {describeHotkeyRejection(t, hotkeyRejected)}
+                        </span>
+                      )}
+                      {recordingAction === action ? (
+                        <span className="settings-help settings-hotkey-note">{t("hotkeyProblem.recordHint")}</span>
+                      ) : (
+                        hotkey.status === "failed" && (
+                          <span className="settings-help settings-help--warning settings-hotkey-note">
+                            {describeHotkeyProblem(t, hotkey.key, hotkey)}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  );
+                })}
                 {hotkeys && (
                   <button
                     className="hotkey-reset-btn"
@@ -636,7 +626,7 @@ export function MainShell() {
                     onClick={() => {
                       window.desktop
                         ?.resetHotkeys()
-                        .then(setHotkeys)
+                        .then(applyHotkeys)
                         .catch((err) => console.error("[Hotkeys] Could not reset:", err));
                     }}
                   >
@@ -706,6 +696,7 @@ export function MainShell() {
                   <div>
                     <strong>{t("help.step3Title")}</strong>
                     <p>{t("help.step3Desc")}</p>
+                    <HotkeyNote action="toggle-overlay" bound="hotkeyProblem.overlayKey" />
                   </div>
                 </div>
                 <hr className="settings-divider" />

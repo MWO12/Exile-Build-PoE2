@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PobTreeSpec } from "@/domain/models";
 import type { Direction, ZoneData, ZoneShape, ZoneVariant } from "@/domain/zones";
-import { hotkeyStatus, useHotkeyState } from "@/services/hotkey-state";
+import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import { actOfArea, DIRECTION_VECTOR, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, plannedLoadoutFor } from "@/services/zones";
 import { useAppStore } from "@/store/app-store";
 import { getSelectedBuild } from "@/store/selectors";
@@ -259,14 +259,7 @@ export function ZoneCard({ area, onClose }: { area?: ClientLogStatus["area"]; on
 
 /** Says the same as the Hotkeys menu about the hotkey of the card. */
 export function ZoneHotkeyHint() {
-  const { t } = useI18n();
-  const state = useHotkeyState();
-  if (!state) return null;
-
-  const hotkey = hotkeyStatus(state, "zone-card");
-  if (hotkey.status === "unset") return <p className="eb-meta">{t("zone.hotkeyUnset")}</p>;
-  if (hotkey.status === "failed") return <p className="eb-meta is-warning">{t("zone.hotkeyFailed", { key: hotkey.key })}</p>;
-  return <p className="eb-meta">{t("zone.hotkey", { key: hotkey.key })}</p>;
+  return <HotkeyNote action="zone-card" bound="zone.hotkey" refused="zone.hotkeyFailed" unset="zone.hotkeyUnset" />;
 }
 
 /** Settings, in the main window under the overview. */

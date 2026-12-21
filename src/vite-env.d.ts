@@ -57,10 +57,19 @@ declare global {
   }
   type HotkeyAction = ShortcutEventName | "toggle-overlay";
   type HotkeyConfig = Record<HotkeyAction, string>;
-  /** Config plus the actions the OS refused to bind (accelerator already taken). */
+  /** Mirrors electron/hotkeys.ts: why a hotkey does nothing. */
+  interface HotkeyProblem {
+    reason: "refused" | "invalid" | "reserved" | "duplicate";
+    /** Duplicate: the action that has the key. */
+    other?: HotkeyAction;
+  }
+  /** Config plus the actions without a working hotkey. */
   interface HotkeyState {
     config: HotkeyConfig;
     failed: HotkeyAction[];
+    problems?: Partial<Record<HotkeyAction, HotkeyProblem>>;
+    /** A change that was turned down; the action keeps the hotkey it had. */
+    rejected?: HotkeyProblem & { action: HotkeyAction; accelerator: string };
   }
   interface Window {
     desktop?: {
@@ -123,6 +132,9 @@ declare global {
       getHotkeys: () => Promise<HotkeyState>;
       setHotkey: (action: HotkeyAction, accelerator: string) => Promise<HotkeyState>;
       resetHotkeys: () => Promise<HotkeyState>;
+      /** Lets go of the app's hotkeys while one is recorded, so that their keys reach the window. */
+      recordHotkey: (recording: boolean) => Promise<void>;
+      onHotkeys: (handler: (state: HotkeyState) => void) => () => void;
     };
   }
 }

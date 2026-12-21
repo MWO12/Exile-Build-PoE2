@@ -1,0 +1,125 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  bindHotkeys,
+  canonicalAccelerator,
+  changeHotkey,
+  DEFAULT_HOTKEYS,
+  type HotkeyAction,
+  isReservedAccelerator,
+  parseSavedHotkeys,
+  planHotkeys,
+} from "../hotkeys";
+
+/** P12: keys the app never takes, two actions with one key, and what is reported for each. */
+
+const boundActions = (saved: Parameters<typeof planHotkeys>[0]) => planHotkeys(saved).bind.map(([action]) => action);
+
+describe("canonicalAccelerator", () => {
+  it("gives one spelling per key combination", () => {
+    for (const same of ["CommandOrControl+Shift+]", "shift+ctrl+]", "Control+Shift+}", "CmdOrCtrl+}"]) {
+      expect(canonicalAccelerator(same), same).toBe("ctrl+shift+]");
+    }
+    expect(canonicalAccelerator("Ctrl+Plus")).toBe(canonicalAccelerator("Ctrl+Shift+="));
+    expect(canonicalAccelerator("Alt+Enter")).toBe(canonicalAccelerator("Alt+Return"));
+  });
+
+  it("keeps different combinations apart and knows what is none", () => {
+    expect(canonicalAccelerator("Ctrl+C")).not.toBe(canonicalAccelerator("Ctrl+Shift+C"));
+    expect(canonicalAccelerator("Ctrl+C")).not.toBe(canonicalAccelerator("Alt+C"));
+    for (const none of ["", "Ctrl+Shift", "Ctrl+A+B"]) expect(canonicalAccelerator(none), none).toBeNull();
+  });
+});
+
+describe("reserved keys", () => {
+  it("are Ctrl+C, Ctrl+F and Ctrl+V in every spelling, and nothing else", () => {
+    for (const key of ["C", "F", "V"]) {
+      for (const modifier of ["CommandOrControl", "CmdOrCtrl", "Ctrl", "control"]) {
+        expect(isReservedAccelerator(`${modifier}+${key}`)).toBe(true);
+        expect(isReservedAccelerator(`${modifier}+${key.toLowerCase()}`)).toBe(true);
+      }
+      expect(isReservedAccelerator(`Ctrl+Shift+${key}`)).toBe(false);
+      expect(isReservedAccelerator(`Alt+${key}`)).toBe(false);
+    }
+    expect(isReservedAccelerator("Ctrl+X")).toBe(false);
+  });
+
+  it("are never bound, not even from an existing file, and the file's entry stays visible", () => {
+    const register = vi.fn(() => true);
+    const state = bindHotkeys(parseSavedHotkeys({ ...DEFAULT_HOTKEYS, "zone-card": "Ctrl+F", "toggle-pin": "CommandOrControl+V" }), register);
+
+    expect(register.mock.calls.some(([accelerator]: unknown[]) => isReservedAccelerator(accelerator as string))).toBe(false);
+    expect(state.failed.sort()).toEqual(["toggle-pin", "zone-card"]);
+    expect(state.problems).toEqual({ "zone-card": { reason: "reserved" }, "toggle-pin": { reason: "reserved" } });
+    expect(state.config["zone-card"]).toBe("Ctrl+F");
+  });
+
+  it("are turned down as a change", () => {
+    expect(changeHotkey({}, "zone-card", "CommandOrControl+C")).toEqual({
+      rejected: { action: "zone-card", accelerator: "CommandOrControl+C", reason: "reserved" },
+    });
+  });
+});
+
+describe("two actions with one key", () => {
+  it("turns the change down and names the action that has the key", () => {
+    // Also against a default that is not in the file, and in another spelling.
+    expect(changeHotkey({}, "zone-card", "Ctrl+Shift+n")).toEqual({
+      rejected: { action: "zone-card", accelerator: "Ctrl+Shift+n", reason: "duplicate", other: "next-passive" },
+    });
+  });
+
+  it("allows the same key again for the same action, a free key, and none", () => {
+    expect(changeHotkey({}, "zone-card", DEFAULT_HOTKEYS["zone-card"])).toHaveProperty("saved");
+    expect(changeHotkey({ "toggle-pin": "Alt+P" }, "zone-card", "Alt+Z")).toEqual({
+      saved: { "toggle-pin": "Alt+P", "zone-card": "Alt+Z" },
+    });
+    expect(changeHotkey({ "toggle-pin": "" }, "zone-card", "")).toHaveProperty("saved");
+  });
+
+  it("reports a double use in an existing file and keeps both entries", () => {
+    const saved = { "next-tab": "Alt+1", "zone-card": "Alt+1" };
+    const { config, problems } = planHotkeys(saved);
+
+    expect(problems).toEqual({ "zone-card": { reason: "duplicate", other: "next-tab" } });
+    expect(boundActions(saved)).toContain("next-tab");
+    expect(boundActions(saved)).not.toContain("zone-card");
+    expect(config).toMatchObject(saved);
+  });
+
+  it("lets the player's own key win over a default that came with an update", () => {
+    const { problems } = planHotkeys({ "zone-card": DEFAULT_HOTKEYS["next-tab"] });
+    expect(problems).toEqual({ "next-tab": { reason: "duplicate", other: "zone-card" } });
+  });
+});
+
+describe("bindHotkeys", () => {
+  it("binds all defaults without a problem", () => {
+    const register = vi.fn(() => true);
+    expect(bindHotkeys({}, register)).toEqual({ config: DEFAULT_HOTKEYS, failed: [], problems: {} });
+    expect(register).toHaveBeenCalledTimes(13);
+  });
+
+  it("tells keys of another program from impossible ones, and binds the rest", () => {
+    // The five that another program holds on the owner's PC.
+    const taken = ["O", "M", "L", "U", "J"].map((key) => `CommandOrControl+Shift+${key}`);
+    const bound: HotkeyAction[] = [];
+    const state = bindHotkeys({ "toggle-pin": "Ctrl+Nonsense" }, (accelerator, action) => {
+      if (accelerator.includes("Nonsense")) throw new TypeError("conversion failure");
+      if (taken.includes(accelerator)) return false;
+      bound.push(action);
+      return true;
+    });
+
+    expect(state.problems["toggle-pin"]).toEqual({ reason: "invalid" });
+    expect(state.failed.filter((action) => state.problems[action]?.reason === "refused").sort()).toEqual(
+      ["adjust-level", "copy-search-text", "item-check-again", "mark-objective", "toggle-overlay"],
+    );
+    expect(bound).toHaveLength(7);
+  });
+
+  it("ignores what does not belong into the file", () => {
+    expect(parseSavedHotkeys({ "zone-card": 5, "toggle-pin": "Alt+P", unknown: "Alt+X" })).toEqual({ "toggle-pin": "Alt+P" });
+    expect(parseSavedHotkeys(null)).toEqual({});
+    expect(() => changeHotkey({}, "unknown" as HotkeyAction, "Alt+X")).toThrow();
+  });
+});

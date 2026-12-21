@@ -798,6 +798,20 @@ const en = {
   "zone.settings.enabled": "Show the card when I enter a campaign zone",
   "zone.settings.seconds": "Show for (seconds)",
   "zone.settings.intro": "The card appears in the overlay after a zone change from Client.txt. The hotkey works either way.",
+
+  // ── P12: hotkeys that do nothing ──
+  "hotkeyProblem.refused": "{{key}} could not be bound: another program already holds it.",
+  "hotkeyProblem.invalid": "{{key}} is no key combination the app can bind.",
+  "hotkeyProblem.reserved": "{{key}} is never taken: the game needs it to copy, search or paste.",
+  "hotkeyProblem.duplicate": "{{key}} is already the hotkey for \"{{other}}\".",
+  "hotkeyProblem.kept": "The hotkey for \"{{action}}\" was not changed.",
+  "hotkeyProblem.pickOther": "Pick another key in the Hotkeys menu.",
+  "hotkeyProblem.banner": "These hotkeys do nothing right now:",
+  "hotkeyProblem.openMenu": "Change hotkeys",
+  "hotkeyProblem.hide": "Hide",
+  "hotkeyProblem.menuLabel": "Hotkeys ({{count}} without effect)",
+  "hotkeyProblem.recordHint": "Nothing happens when you press the keys? Then another program holds them; try others.",
+  "hotkeyProblem.overlayKey": "The hotkey is {{key}}.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

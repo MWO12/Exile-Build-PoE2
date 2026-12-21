@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Hotkeys: Ctrl+C, Ctrl+F and Ctrl+V are never bound, also when an existing `hotkeys.json` asks for it. A
+  key that another action already has is turned down with a message, and both actions keep their
+  hotkeys; before, the second one silently did nothing or was blamed on another app.
+- Recording a hotkey no longer triggers the app's own hotkeys, stops when the menu closes or the window
+  loses the focus, and takes digits and punctuation by key, not by the character of the keyboard layout.
 - Removing the game's markup from `.build` texts now repeats until nothing changes, also for
   tags that were cut off. Removing one open tag could leave another one behind. CodeQL reported
   this as "incomplete multi-character sanitization"; the text is only ever shown as plain text.
@@ -58,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Hotkeys that do nothing are named in a banner in the main window, with a dot on the keyboard icon, and
+  wherever the app mentions a hotkey (search texts, zone cards, item check, help). The Hotkeys menu
+  gives the reason per action: held by another program, used twice, reserved for the game, or not a
+  valid combination.
 - `data/community/` has its own licence (CC BY-NC-SA 3.0) and a `SOURCES.md` that names source,
   author, licence and date of every third-party data file. There is no such file yet.
 - Zone cards (P11): on entering a campaign zone the overlay shows a card with the layout variants (entry

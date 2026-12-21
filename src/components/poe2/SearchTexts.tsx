@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Build, UserProgress } from "@/domain/models";
 import { slotLabelWithSwap } from "@/components/poe2/GearView";
 import { writeClipboardText } from "@/services/clipboard";
-import { hotkeyStatus, useHotkeyState } from "@/services/hotkey-state";
+import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import {
   clampSearchLength,
   generateSearchEntries,
@@ -206,14 +206,9 @@ export function SearchTextList(props: ListProps) {
 
 /** The hint under the heading; says so when the OS refused the hotkey, as the Hotkeys menu does. */
 export function HotkeyHint() {
-  const { t } = useI18n();
-  const state = useHotkeyState();
-  if (!state) return null;
-
-  const hotkey = hotkeyStatus(state, "copy-search-text");
-  if (hotkey.status === "unset") return <p className="eb-meta">{t("search.hotkeyUnset")}</p>;
-  if (hotkey.status === "failed") return <p className="eb-meta is-warning">{t("search.hotkeyFailed", { key: hotkey.key })}</p>;
-  return <p className="eb-meta">{t("search.hotkey", { key: hotkey.key })}</p>;
+  return (
+    <HotkeyNote action="copy-search-text" bound="search.hotkey" refused="search.hotkeyFailed" unset="search.hotkeyUnset" />
+  );
 }
 
 function CustomForm({
@@ -365,6 +360,8 @@ export function SearchTextsCard({ onClose }: CardProps) {
           {t("search.copiedText", { text: last.text })}
         </p>
       )}
+      {/* The list marks the text that is "next on hotkey"; that is no help when the hotkey does nothing. */}
+      <HotkeyNote action="copy-search-text" refused="search.hotkeyFailed" />
       <SearchTextList
         condensed
         entries={entries}

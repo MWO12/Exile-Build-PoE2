@@ -1,33 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { NextFileResult, RemoveNextResult } from "./build-planner";
 import type { ClientLogStatus } from "./client-log";
-
-type ShortcutName =
-  | "next-tab"
-  | "prev-tab"
-  | "mark-objective"
-  | "toggle-pin"
-  | "adjust-level"
-  /** P8: show or hide the card of the next passive. */
-  | "next-passive"
-  | "passive-step-forward"
-  | "passive-step-back"
-  /** P8: copy a search text for the next passive; the player pastes it into the game. */
-  | "copy-passive-search"
-  /** P10: copy the next search text of the list (stash and vendors); the player pastes it into the game. */
-  | "copy-search-text"
-  | "zone-card"
-  /** P9: show the last item check again. */
-  | "item-check-again";
-
-type HotkeyAction = ShortcutName | "toggle-overlay";
-type HotkeyConfig = Record<HotkeyAction, string>;
-
-/** Mirrors the main process: config plus the actions the OS refused to bind. */
-interface HotkeyState {
-  config: HotkeyConfig;
-  failed: HotkeyAction[];
-}
+import type { HotkeyAction, HotkeyState, ShortcutName } from "./hotkeys";
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -118,4 +92,10 @@ contextBridge.exposeInMainWorld("desktop", {
   setHotkey: (action: HotkeyAction, accelerator: string) =>
     ipcRenderer.invoke("hotkeys:set", action, accelerator) as Promise<HotkeyState>,
   resetHotkeys: () => ipcRenderer.invoke("hotkeys:reset") as Promise<HotkeyState>,
+  recordHotkey: (recording: boolean) => ipcRenderer.invoke("hotkeys:record", recording) as Promise<void>,
+  onHotkeys: (handler: (state: HotkeyState) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: HotkeyState) => handler(state);
+    ipcRenderer.on("hotkeys:changed", listener);
+    return () => { ipcRenderer.removeListener("hotkeys:changed", listener); };
+  },
 });

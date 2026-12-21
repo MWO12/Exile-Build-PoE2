@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 787 | 43 Dateien; Baseline war 343 |
+| Tests grün | 810 | 46 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -32,7 +32,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
 | P11 | Zonen-Karten (Kampagnen-Pathing) | 6 / 9 | in Arbeit |
-| P12 | Release und Lizenzen | 2 / 4 | in Arbeit |
+| P12 | Release und Lizenzen | 3 / 5 | in Arbeit |
 
 ## Aufgaben
 
@@ -190,7 +190,8 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Kostenloses Code-Signing prüfen | erledigt | Recherche 21.12.2026: kostenlos nur über die SignPath Foundation, und die verlangt ein schon veröffentlichtes Projekt. Also v0.1.0 unsigniert (SmartScreen-Hinweis steht in der README), danach bewerben. Entscheidung in HANDOFF.md |
 | Ordner data/community mit LICENSE und SOURCES.md | erledigt | `LICENSE` ist der unveränderte Text der CC BY-NC-SA 3.0 (Unported) von creativecommons.org, `SOURCES.md` hat die Tabelle (Quelle, Autor, Lizenz, Datum, Änderungen pro Datei) noch ohne Einträge, weil es keine Community-Daten gibt. Ein Test schlägt an, wenn eine Datendatei dort fehlt |
 | README | offen | Neue Funktionen, Hotkeys, Datenschutz zur Zwischenablage, nur Anzeige, keine Automation |
-| Hotkeys einstellbar und auf Konflikte geprüft | offen | Nie Strg+F, Strg+C, Strg+V belegen. Auf Maurices PC hält ein anderes Programm Strg+Umschalt+O, M, L und U; die App sollte melden, welches Kürzel sie nicht belegen konnte |
+| Hotkeys einstellbar und auf Konflikte geprüft | erledigt | Strg+C, Strg+F und Strg+V belegt die App nie, durchgesetzt im Main-Prozess, auch wenn eine vorhandene `hotkeys.json` sie enthält. Doppelbelegung: eine Änderung wird abgelehnt und nennt die andere Aktion; steht sie schon in der Datei, bleiben beide Einträge stehen und der zweite wird gemeldet. Während der Aufnahme gibt die App ihre eigenen Hotkeys frei (vorher löste ein belegtes Kürzel seine Aktion aus und kam nie in der Aufnahme an). Grund je Aktion im Hotkey-Menü, Hinweisleiste im Hauptfenster und Punkt am Tastatur-Symbol ohne Öffnen des Menüs, Hinweise bei Suchtexten (auch im Overlay), Zonenkarte, Item-Check und Hilfe. Geprüft in der echten App unter Linux (virtuelles Display, zweites Programm hielt O, M, L, U und J) |
+| Endtest der Hotkeys unter Windows | offen | Maurice auf seinem PC: Leiste nennt O, M, L, U und J; neue Kürzel aufnehmen (auch mit Umschalt+Ziffer und Satzzeichen auf der deutschen Tastatur) und im Spiel auslösen; Strg+C, Strg+F, Strg+V und ein schon belegtes Kürzel werden mit Meldung abgelehnt |
 
 ## Erzeugte Dateien
 
@@ -283,3 +284,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 53 | P10 | Maurice hat P10 im Spiel geprüft: Texte in Stash und bei Händlern treffen, ODER und 250 Zeichen funktionieren. Strg+Umschalt+J belegt auf seinem PC ein anderes Programm; der Hinweis im Gear-Tab zeigt das jetzt wie das Hotkey-Menü. P10 abgeschlossen. Typecheck grün, Tests grün |
 | 54 | P11 | P11 gebaut: Datenformat mit Schema-Test, ZoneCard mit SVG, Auslöser (Zonenwechsel, Hotkey Strg+Umschalt+Z, Anzeigedauer, Schalter), Link zum Layout-Guide von Akt 1. Layout-Daten fehlen noch: freie Quelle gesperrt (Wiki-Bot-Prüfung), Campaign Codex ohne Antwort; `act1.json` hat die 15 Zonen ohne Layout, die Karte sagt „Noch keine Daten“. Typecheck grün, 787 Tests grün; in der gebauten App geprüft. Offen: Beobachtungen und Test im Spiel |
 | 55 | P12 | `data/community/` mit LICENSE (CC BY-NC-SA 3.0) und SOURCES.md, dazu ein Test, der jede Datendatei in SOURCES.md verlangt. Keine Daten übernommen |
+| 56 | P12 | Hotkeys: Strg+C, Strg+F, Strg+V gesperrt, Doppelbelegung erkannt, Warnung überall wo ein Hotkey genannt wird und als Leiste im Hauptfenster. In der App unter Linux geprüft. Offen: Endtest unter Windows |

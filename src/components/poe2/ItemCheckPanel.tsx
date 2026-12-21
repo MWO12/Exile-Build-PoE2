@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { Build, ItemCheckPosition, StatPriority, StatPriorityLevel, UserProgress } from "@/domain/models";
 import { slotLabelWithSwap } from "@/components/poe2/GearView";
+import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import { ALL_LOADOUTS, COMMON_STATS, ITEM_CHECK_SLOTS, pobSuggestions, priorityScopeOf } from "@/services/item-check";
 import { normalizeStat } from "@/services/item-text";
 import { sanitizePobInlineText, sanitizePobNotes } from "@/services/pob-display";
@@ -37,13 +38,6 @@ function ItemCheckSettingsForm() {
   const { state, actions } = useAppStore();
   const { t } = useI18n();
   const settings = state.itemCheck;
-  const [againKey, setAgainKey] = useState("");
-
-  useEffect(() => {
-    void window.desktop?.getHotkeys().then((hotkeys) => {
-      setAgainKey((hotkeys.config["item-check-again"] ?? "").replace(/CommandOrControl/g, "Ctrl").replace(/\+/g, " + "));
-    });
-  }, []);
 
   return (
     <details className="eb-ic-settings">
@@ -96,7 +90,7 @@ function ItemCheckSettingsForm() {
           value={settings.seconds}
         />
       </label>
-      {againKey && <p className="eb-meta">{t("itemCheck.again", { key: againKey })}</p>}
+      <HotkeyNote action="item-check-again" bound="itemCheck.again" />
     </details>
   );
 }

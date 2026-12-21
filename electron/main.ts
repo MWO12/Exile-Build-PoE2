@@ -15,57 +15,20 @@ import {
   writePlannerFiles,
 } from "./build-planner";
 import { ClientLogWatcher, findClientLog } from "./client-log";
+import {
+  bindHotkeys,
+  changeHotkey,
+  DEFAULT_HOTKEYS,
+  type HotkeyAction,
+  type HotkeyConfig,
+  type HotkeyState,
+  parseSavedHotkeys,
+  type ShortcutName,
+} from "./hotkeys";
 import { ITEM_POPUP_POSITIONS, ItemClipboardWatcher, type ItemPopupPosition, movedAway, placeItemPopup } from "./item-clipboard";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { downloadPobText } from "./pob-download";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
-
-type ShortcutName =
-  | "next-tab"
-  | "prev-tab"
-  | "mark-objective"
-  | "toggle-pin"
-  | "adjust-level"
-  /** P8: show or hide the card of the next passive. */
-  | "next-passive"
-  | "passive-step-forward"
-  | "passive-step-back"
-  /** P8: copy a search text for the next passive; the player pastes it into the game. */
-  | "copy-passive-search"
-  /** P10: copy the next search text of the list (stash and vendors); the player pastes it into the game. */
-  | "copy-search-text"
-  /** P11: show or hide the card of the current zone. */
-  | "zone-card"
-  /** P9: show the last item check again (copying the same item twice changes nothing on the clipboard). */
-  | "item-check-again";
-
-type HotkeyAction = ShortcutName | "toggle-overlay";
-
-type HotkeyConfig = Record<HotkeyAction, string>;
-
-/** Config plus the actions the OS refused to bind, so the renderer can flag them. */
-interface HotkeyState {
-  config: HotkeyConfig;
-  failed: HotkeyAction[];
-}
-
-const DEFAULT_HOTKEYS: HotkeyConfig = {
-  "toggle-overlay": "CommandOrControl+Shift+O",
-  "next-tab": "CommandOrControl+Shift+]",
-  "prev-tab": "CommandOrControl+Shift+[",
-  "mark-objective": "CommandOrControl+Shift+M",
-  "toggle-pin": "CommandOrControl+Shift+P",
-  "adjust-level": "CommandOrControl+Shift+L",
-  "next-passive": "CommandOrControl+Shift+N",
-  "passive-step-forward": "CommandOrControl+Shift+.",
-  "passive-step-back": "CommandOrControl+Shift+,",
-  "copy-passive-search": "CommandOrControl+Shift+K",
-  "item-check-again": "CommandOrControl+Shift+U",
-  // Not the spec's Ctrl+Shift+F (editors and browsers use it; it sits next to the game's Ctrl+F). J is unused so far.
-  "copy-search-text": "CommandOrControl+Shift+J",
-  // P11: the spec suggests Z. Taken so far: N, K, ., ,, U, J, [, ], P, O, M, L. Z is free as far as known.
-  "zone-card": "CommandOrControl+Shift+Z",
-};
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -124,7 +87,7 @@ let overlayExpandedBounds: Rectangle | null = null;
  * only the hotkey, the tray and the main window's button show it.
  */
 let overlayRequestedVisible = false;
-let hotkeyState: HotkeyState = { config: { ...DEFAULT_HOTKEYS }, failed: [] };
+let hotkeyState: HotkeyState = { config: { ...DEFAULT_HOTKEYS }, failed: [], problems: {} };
 
 const devServerUrl = process.env.VITE_DEV_SERVER_URL ?? "http://127.0.0.1:5173";
 
@@ -136,16 +99,16 @@ function hotkeysFilePath() {
   return path.join(app.getPath("userData"), "hotkeys.json");
 }
 
-function readHotkeys(): HotkeyConfig {
+/** Only what the file holds; the defaults are added when binding. */
+function readHotkeys(): Partial<HotkeyConfig> {
   try {
-    const data = JSON.parse(fs.readFileSync(hotkeysFilePath(), "utf8"));
-    return { ...DEFAULT_HOTKEYS, ...data };
+    return parseSavedHotkeys(JSON.parse(fs.readFileSync(hotkeysFilePath(), "utf8")));
   } catch {
-    return { ...DEFAULT_HOTKEYS };
+    return {};
   }
 }
 
-function saveHotkeys(config: HotkeyConfig) {
+function saveHotkeys(config: Partial<HotkeyConfig>) {
   fs.writeFileSync(hotkeysFilePath(), JSON.stringify(config, null, 2));
 }
 
@@ -963,7 +926,11 @@ function createMainWindow() {
     minimizeMainWindowToTray();
   });
 
+  // Back to the game: the hotkeys work again even when a recording was left open.
+  mainWindow.on("blur", () => suspendShortcuts(false));
+
   mainWindow.on("closed", () => {
+    suspendShortcuts(false);
     mainWindow = null;
 
     if (process.platform !== "darwin") {
@@ -1134,47 +1101,49 @@ function setupAutoUpdater() {
 }
 
 /**
- * Reports which actions could not be bound, so the UI can say so instead of
- * pretending the rebind worked. globalShortcut.register() signals "another app
- * already owns this accelerator" by returning false, not by throwing, so the
- * return value has to be checked as well as the throw caught.
+ * Reports which actions could not be bound and why, so the UI can say so instead of
+ * pretending the rebind worked. The rules (reserved keys, double use) are in hotkeys.ts.
  */
 function registerShortcuts(): HotkeyState {
+  // Electron refuses every registration while the shortcuts are suspended for a recording.
+  suspendShortcuts(false);
   globalShortcut.unregisterAll();
-  const config = readHotkeys();
-  const failed: HotkeyAction[] = [];
 
-  for (const [action, accelerator] of Object.entries(config) as Array<[HotkeyAction, string]>) {
-    if (!accelerator) continue;
+  hotkeyState = bindHotkeys(readHotkeys(), (accelerator, action) =>
+    globalShortcut.register(accelerator, () => {
+      if (action === "toggle-overlay") {
+        toggleOverlayVisibility();
+        return;
+      }
+      // P8, P10: the cards of the next passive and of the search texts live in the overlay, so their hotkeys bring a hidden overlay up.
+      const opened =
+        (action === "next-passive" || action === "copy-passive-search" || action === "copy-search-text" || action === "zone-card") &&
+        !!overlayWindow &&
+        !overlayWindow.isVisible();
+      if (opened) showOverlayWindow();
+      emitShortcut(action, opened);
+    }),
+  );
 
-    let registered = false;
-
-    try {
-      registered = globalShortcut.register(accelerator, () => {
-        if (action === "toggle-overlay") {
-          toggleOverlayVisibility();
-          return;
-        }
-        // P8, P10: the cards of the next passive and of the search texts live in the overlay, so their hotkeys bring a hidden overlay up.
-        const opened =
-          (action === "next-passive" || action === "copy-passive-search" || action === "copy-search-text" || action === "zone-card") &&
-          !!overlayWindow &&
-          !overlayWindow.isVisible();
-        if (opened) showOverlayWindow();
-        emitShortcut(action, opened);
-      });
-    } catch (err) {
-      console.warn(`[Hotkeys] Invalid accelerator for ${action} → ${accelerator}:`, err);
-    }
-
-    if (!registered) {
-      console.warn(`[Hotkeys] Could not bind ${action} → ${accelerator}`);
-      failed.push(action);
-    }
+  for (const action of hotkeyState.failed) {
+    console.warn(`[Hotkeys] Not bound (${hotkeyState.problems[action]?.reason}): ${action} → ${hotkeyState.config[action]}`);
   }
 
-  hotkeyState = { config, failed };
+  for (const target of [mainWindow, overlayWindow]) {
+    if (target && !target.isDestroyed()) target.webContents.send("hotkeys:changed", hotkeyState);
+  }
   return hotkeyState;
+}
+
+/**
+ * While the player records a hotkey the app lets go of its own ones. Otherwise pressing one that
+ * is in use would trigger its action and never reach the window that records.
+ */
+function suspendShortcuts(suspended: boolean) {
+  if (suspended === globalShortcut.isSuspended()) return;
+  // The popup's Escape must not be left behind when the popup closes during the recording.
+  if (suspended) hideItemPopup();
+  globalShortcut.setSuspended(suspended);
 }
 
 /** Returns the names of the written files, or null when the user cancelled. */
@@ -1583,8 +1552,15 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("hotkeys:set", async (_event, action: HotkeyAction, accelerator: string) => {
-    saveHotkeys({ ...readHotkeys(), [action]: accelerator });
+    const change = changeHotkey(readHotkeys(), action, accelerator);
+    if ("rejected" in change) return { ...registerShortcuts(), rejected: change.rejected };
+    saveHotkeys(change.saved);
     return registerShortcuts();
+  });
+
+  ipcMain.handle("hotkeys:record", async (_event, recording: boolean) => {
+    // Only while the window has the focus; its blur ends the recording.
+    suspendShortcuts(recording === true && !!mainWindow?.isFocused());
   });
 
   ipcMain.handle("hotkeys:reset", async () => {

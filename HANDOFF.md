@@ -47,7 +47,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787. With P12: 810.
 
 ## What exists (P1)
 
@@ -419,6 +419,26 @@ Free signing is possible only through the SignPath Foundation open-source progra
 ### P12 community data and licences (built 2026-12-21)
 
 `data/community/LICENSE` is the unchanged text of CC BY-NC-SA 3.0 Unported, downloaded from `https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode.txt`. `data/community/SOURCES.md` has one row per data file (source, author, licence, date, changes) and is still empty, because no third-party data is used. A source under another version than 3.0 brings its own licence text as `LICENSE-<name>`. `src/services/__tests__/community-data.test.ts` fails when a data file has no row.
+
+### P12 hotkeys (built 2026-12-21)
+
+| File | Purpose |
+|---|---|
+| `electron/hotkeys.ts` | the rules, free of Electron: actions, `DEFAULT_HOTKEYS` (moved out of `main.ts`), one spelling per combination, reserved keys, double use, `bindHotkeys`. Tests: `electron/__tests__/hotkeys.test.ts` |
+| `electron/main.ts`, `preload.ts` | `registerShortcuts`, IPC `hotkeys:set` (may answer with `rejected`), `hotkeys:record`, event `hotkeys:changed` to both windows |
+| `src/services/hotkey-state.ts` | shared state of the window, texts for a problem, `acceleratorFromKey` for the recording |
+| `src/components/poe2/HotkeyNotes.tsx` | `HotkeyNote` (names a hotkey or says why it does nothing) and `HotkeyBanner`. Tests: `src/services/__tests__/hotkey-problems.test.ts` |
+
+Decisions:
+- `HotkeyState.failed` still lists every action without a working hotkey; `problems` adds the reason: `refused` (another program), `invalid`, `reserved`, `duplicate` (with the other action).
+- Ctrl+C, Ctrl+F and Ctrl+V (only these, not with Shift) are never bound. A change to one is turned down; an entry in an existing `hotkeys.json` stays in the file, is not bound and is reported.
+- Double use: a change is turned down and nothing is lost. In an existing file the first action keeps the key; one from the file goes before a default, because an update may bring a default the player already uses. For that reason `hotkeys:set` saves only what was in the file plus the change, not all defaults.
+- A key another program holds is still saved (as before) and reported.
+- While recording, `globalShortcut.setSuspended(true)`: otherwise pressing one of the app's own hotkeys triggers its action and never reaches the window, so double use could not even be tried. The recording ends on Escape, when the menu closes and when the window loses the focus; main also resumes on `blur` by itself.
+- The recording uses the key code for digits and punctuation, because `key` is the character of the layout (German Shift+2 is `"`, which Electron binds to another key). The menu shows such keys by their US name, as the defaults do (`[` is the ß key).
+- A program that holds a key usually swallows it, so nothing happens while recording; the menu says so.
+
+Checked on 2026-12-21 in the built app on Linux (Electron 45.7.0, Xvfb, own profile, keys sent by `xdotool`, a second Electron app holding Ctrl+Shift+O, M, L, U and J): banner and reasons, reserved and doubled entries from the file, both kinds of rejected change, recording of an own hotkey without triggering it, a new key works at once and reaches the overlay window, losing the focus ends the recording. **Open: the final test on the owner's Windows PC** (list in PROGRESS.md), above all the recording of punctuation on a German keyboard.
 
 ## Do not
 

@@ -795,6 +795,20 @@ const de: Record<TranslationKey, string> = {
   "zone.settings.enabled": "Karte zeigen, wenn ich eine Kampagnenzone betrete",
   "zone.settings.seconds": "Anzeigedauer (Sekunden)",
   "zone.settings.intro": "Die Karte erscheint im Overlay nach einem Zonenwechsel aus der Client.txt. Der Hotkey funktioniert in jedem Fall.",
+
+  // ── P12: hotkeys that do nothing ──
+  "hotkeyProblem.refused": "{{key}} ließ sich nicht belegen: ein anderes Programm hält es schon.",
+  "hotkeyProblem.invalid": "{{key}} ist keine Kombination, die die App belegen kann.",
+  "hotkeyProblem.reserved": "{{key}} wird nie belegt: das Spiel braucht es zum Kopieren, Suchen oder Einfügen.",
+  "hotkeyProblem.duplicate": "{{key}} ist schon der Hotkey für „{{other}}“.",
+  "hotkeyProblem.kept": "Der Hotkey für „{{action}}“ wurde nicht geändert.",
+  "hotkeyProblem.pickOther": "Wähle im Hotkey-Menü eine andere Taste.",
+  "hotkeyProblem.banner": "Diese Hotkeys tun gerade nichts:",
+  "hotkeyProblem.openMenu": "Hotkeys ändern",
+  "hotkeyProblem.hide": "Ausblenden",
+  "hotkeyProblem.menuLabel": "Tastenkürzel ({{count}} ohne Wirkung)",
+  "hotkeyProblem.recordHint": "Beim Drücken passiert nichts? Dann hält ein anderes Programm die Kombination; nimm eine andere.",
+  "hotkeyProblem.overlayKey": "Der Hotkey ist {{key}}.",
 };
 
 export default de;
