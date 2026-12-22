@@ -84,6 +84,7 @@ const ja: Partial<Record<TranslationKey, string>> = {
   "update.check": "アップデートを確認",
   "update.checking": "確認中…",
   "update.upToDate": "最新の状態です！",
+  "update.failed": "アップデートを確認できませんでした。",
   "update.currentVersion": "現在のバージョン：v{{version}}",
 
   // ── Header / workspace ──

@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 811 | 46 Dateien; Baseline war 343 |
+| Tests grün | 816 | 46 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -286,3 +286,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 55 | P12 | `data/community/` mit LICENSE (CC BY-NC-SA 3.0) und SOURCES.md, dazu ein Test, der jede Datendatei in SOURCES.md verlangt. Keine Daten übernommen |
 | 56 | P12 | Hotkeys: Strg+C, Strg+F, Strg+V gesperrt, Doppelbelegung erkannt, Warnung überall wo ein Hotkey genannt wird und als Leiste im Hauptfenster. In der App unter Linux geprüft. Offen: Endtest unter Windows |
 | 57 | P12 | README auf den Stand von P11 gebracht: Funktionen, 13 Hotkeys, Datenschutz, zwei Lizenzen. Typecheck, Build und 811 Tests grün |
+| 58 | P12 | Ganze App unter Windows in einer getrennten Kopie durchgetestet (eigenes Profil, simulierte Client.txt und Zwischenablage, echte Tastendrücke auf der deutschen Tastatur, gepackte App). Fünf Fehler behoben: Ausrüstungs-Tab scrollte ins Leere; Ziffernblock und `<` wurden als andere Taste aufgenommen; Zeichenfehler im Passive-Baum beim Tabwechsel; Update-Menü meldete „aktuell“ trotz fehlgeschlagener Prüfung; ungültige Einträge in `hotkeys.json` belegten eine einzelne Taste. Typecheck und 816 Tests grün, in der App nachgeprüft. Offen: Test im Spiel |

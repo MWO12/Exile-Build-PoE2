@@ -79,6 +79,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "update.check": "Проверить обновления",
   "update.checking": "Проверка…",
   "update.upToDate": "У вас последняя версия!",
+  "update.failed": "Не удалось проверить обновления.",
   "update.currentVersion": "Текущая версия: v{{version}}",
 
   // ── Header / workspace ──

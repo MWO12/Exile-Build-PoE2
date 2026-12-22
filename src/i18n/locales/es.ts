@@ -79,6 +79,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   "update.check": "Buscar actualizaciones",
   "update.checking": "Comprobando…",
   "update.upToDate": "¡Estás actualizado!",
+  "update.failed": "No se pudo buscar actualizaciones.",
   "update.currentVersion": "Versión actual: v{{version}}",
 
   // ── Header / workspace ──

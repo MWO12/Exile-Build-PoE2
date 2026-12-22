@@ -1569,7 +1569,8 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("updater:check", async () => {
-    return autoUpdater.checkForUpdates().catch(() => null);
+    // False when the check failed or the app cannot update itself (null: not packaged).
+    return autoUpdater.checkForUpdates().then((result) => result !== null, () => false);
   });
 
   ipcMain.handle("updater:download", async () => {

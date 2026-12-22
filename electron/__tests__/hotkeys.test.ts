@@ -7,6 +7,7 @@ import {
   changeHotkey,
   DEFAULT_HOTKEYS,
   type HotkeyAction,
+  isBindableAccelerator,
   isReservedAccelerator,
   parseSavedHotkeys,
   planHotkeys,
@@ -58,6 +59,31 @@ describe("reserved keys", () => {
   it("are turned down as a change", () => {
     expect(changeHotkey({}, "zone-card", "CommandOrControl+C")).toEqual({
       rejected: { action: "zone-card", accelerator: "CommandOrControl+C", reason: "reserved" },
+    });
+  });
+});
+
+describe("impossible keys", () => {
+  it("are told apart from every key Electron can bind", () => {
+    for (const key of [...Object.values(DEFAULT_HOTKEYS), "F20", "Ctrl+num5", "Ctrl+PageUp", "Alt+Plus", "Ctrl+\\"]) {
+      expect(isBindableAccelerator(key), key).toBe(true);
+    }
+    for (const key of ["Ctrl", "Ctrl+<>", "Ctrl+Nonsense", "Nonsense+X", "Ctrl+A+B", "F25"]) {
+      expect(isBindableAccelerator(key), key).toBe(false);
+    }
+  });
+
+  it("in the file are reported and never handed to Electron, which would bind the bare X", () => {
+    const register = vi.fn(() => true);
+    const state = bindHotkeys({ "prev-tab": "Nonsense+Key+X" }, register);
+
+    expect(state.problems).toEqual({ "prev-tab": { reason: "invalid" } });
+    expect(register).toHaveBeenCalledTimes(12);
+  });
+
+  it("are turned down as a change", () => {
+    expect(changeHotkey({}, "zone-card", "Ctrl+<>")).toEqual({
+      rejected: { action: "zone-card", accelerator: "Ctrl+<>", reason: "invalid" },
     });
   });
 });

@@ -83,6 +83,7 @@ const ptBR: Partial<Record<TranslationKey, string>> = {
   "update.check": "Verificar atualizações",
   "update.checking": "Verificando…",
   "update.upToDate": "Você está atualizado!",
+  "update.failed": "Não foi possível procurar atualizações.",
   "update.currentVersion": "Versão atual: v{{version}}",
 
   // ── Header / workspace ──

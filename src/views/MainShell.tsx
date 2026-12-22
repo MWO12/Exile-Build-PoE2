@@ -63,7 +63,7 @@ export function MainShell() {
   const [updateVersion, setUpdateVersion] = useState<string | null>(null);
   const [updateProgress, setUpdateProgress] = useState<number | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
-  const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate">("idle");
+  const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate" | "failed">("idle");
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
   const hotkeys = useHotkeyState();
   const [hotkeyRejected, setHotkeyRejected] = useState<HotkeyState["rejected"]>();
@@ -132,7 +132,7 @@ export function MainShell() {
     const unsub2 = d.onDownloadProgress((percent) => setUpdateProgress(percent));
     const unsub3 = d.onUpdateDownloaded(() => { setUpdateReady(true); setUpdateProgress(null); });
     const unsub4 = d.onUpToDate(() => setUpdateCheckState("upToDate"));
-    const unsub5 = d.onUpdateError(() => setUpdateCheckState("upToDate"));
+    const unsub5 = d.onUpdateError(() => setUpdateCheckState("failed"));
     return () => { unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); };
   }, []);
 
@@ -515,7 +515,8 @@ export function MainShell() {
                   setUpdateCheckState("checking");
                   window.desktop?.updaterGetVersion().then(setCurrentVersion).catch(() => {});
                   window.desktop?.updaterCheck()
-                    .catch(() => setUpdateCheckState("upToDate"));
+                    .then((checked) => { if (!checked) setUpdateCheckState("failed"); })
+                    .catch(() => setUpdateCheckState("failed"));
                 }}
                 type="button"
                 aria-label={t("update.check")}
@@ -743,6 +744,8 @@ export function MainShell() {
                     <p className="update-status is-checking">{t("update.checking")}</p>
                   ) : updateCheckState === "upToDate" ? (
                     <p className="update-status is-ok">{t("update.upToDate")}</p>
+                  ) : updateCheckState === "failed" ? (
+                    <p className="update-status">{t("update.failed")}</p>
                   ) : (
                     <p className="update-status">{t("update.check")}</p>
                   )}

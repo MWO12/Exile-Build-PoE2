@@ -120,7 +120,7 @@ declare global {
       closeItemCheck: () => Promise<void>;
       /** `opened`: the shortcut has just shown the hidden overlay. */
       onShortcut: (handler: (name: ShortcutEventName, opened: boolean) => void) => () => void;
-      updaterCheck: () => Promise<unknown>;
+      updaterCheck: () => Promise<boolean>;
       updaterDownload: () => Promise<unknown>;
       updaterInstall: () => Promise<void>;
       updaterGetVersion: () => Promise<string>;

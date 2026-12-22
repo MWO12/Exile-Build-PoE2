@@ -105,11 +105,14 @@ const NAMED_KEYS: Record<string, string> = {
 };
 
 /**
- * Digits and punctuation by key code, which is the key Electron binds. `key` is the character of the
+ * Letters, digits, the number pad and punctuation by key code, which is the key Electron binds. `key` is the character of the
  * layout: on a German keyboard Shift+2 is `"`, and Electron would bind that to another key.
  */
 const KEY_CODES: Record<number, string> = {
   186: ";", 187: "=", 188: ",", 189: "-", 190: ".", 191: "/", 192: "`", 219: "[", 220: "\\", 221: "]", 222: "'",
+  106: "nummult", 107: "numadd", 109: "numsub", 110: "numdec", 111: "numdiv",
+  // The key beside the left Shift on European keyboards. Electron cannot bind it, so main turns it down.
+  226: "<>",
 };
 
 type KeyPress = Pick<KeyboardEvent, "key" | "keyCode" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">;
@@ -118,9 +121,12 @@ type KeyPress = Pick<KeyboardEvent, "key" | "keyCode" | "ctrlKey" | "metaKey" | 
 export function acceleratorFromKey(event: KeyPress): string | null {
   if (["Control", "Shift", "Alt", "AltGraph", "Meta"].includes(event.key)) return null;
 
-  const digit = event.keyCode >= 48 && event.keyCode <= 57 ? String.fromCharCode(event.keyCode) : undefined;
+  const { keyCode } = event;
+  const isLetterOrDigit = (keyCode >= 48 && keyCode <= 57) || (keyCode >= 65 && keyCode <= 90);
+  const character = isLetterOrDigit ? String.fromCharCode(keyCode) : undefined;
+  const numpadDigit = keyCode >= 96 && keyCode <= 105 ? `num${keyCode - 96}` : undefined;
   const key =
-    digit ?? KEY_CODES[event.keyCode] ?? NAMED_KEYS[event.key] ?? (event.key.length === 1 ? event.key.toUpperCase() : event.key);
+    character ?? numpadDigit ?? KEY_CODES[keyCode] ?? NAMED_KEYS[event.key] ?? (event.key.length === 1 ? event.key.toUpperCase() : event.key);
 
   return [
     (event.ctrlKey || event.metaKey) && "CommandOrControl",

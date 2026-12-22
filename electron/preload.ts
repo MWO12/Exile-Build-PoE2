@@ -57,7 +57,7 @@ contextBridge.exposeInMainWorld("desktop", {
   },
 
   // Auto-updater
-  updaterCheck: () => ipcRenderer.invoke("updater:check"),
+  updaterCheck: () => ipcRenderer.invoke("updater:check") as Promise<boolean>,
   updaterDownload: () => ipcRenderer.invoke("updater:download"),
   updaterInstall: () => ipcRenderer.invoke("updater:install"),
   updaterGetVersion: () => ipcRenderer.invoke("updater:get-version") as Promise<string>,

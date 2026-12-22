@@ -81,6 +81,7 @@ const th: Partial<Record<TranslationKey, string>> = {
   "update.check": "ตรวจสอบการอัปเดต",
   "update.checking": "กำลังตรวจสอบ…",
   "update.upToDate": "คุณใช้เวอร์ชันล่าสุดแล้ว!",
+  "update.failed": "ตรวจสอบอัปเดตไม่สำเร็จ",
   "update.currentVersion": "เวอร์ชันปัจจุบัน: v{{version}}",
 
   // ── Header / workspace ──

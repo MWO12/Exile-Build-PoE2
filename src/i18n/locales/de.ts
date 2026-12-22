@@ -79,6 +79,7 @@ const de: Record<TranslationKey, string> = {
   "update.check": "Nach Updates suchen",
   "update.checking": "Überprüfung…",
   "update.upToDate": "Du bist auf dem neuesten Stand.",
+  "update.failed": "Die Suche nach Updates ist fehlgeschlagen.",
   "update.currentVersion": "Aktuelle Version: v{{version}}",
 
   // ── Header / workspace ──

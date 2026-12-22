@@ -39,7 +39,7 @@ export interface HotkeyProblem {
 export interface HotkeyRejection {
   action: HotkeyAction;
   accelerator: string;
-  reason: "reserved" | "duplicate";
+  reason: "invalid" | "reserved" | "duplicate";
   other?: HotkeyAction;
 }
 
@@ -119,6 +119,26 @@ export function canonicalAccelerator(accelerator: string): string | null {
   return [...[...modifiers].sort(), key].join("+");
 }
 
+/** The keys Electron can bind, in the spelling of `canonicalAccelerator`. */
+const KEYS = new Set([
+  ..."abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./",
+  ...Array.from({ length: 24 }, (_, index) => `f${index + 1}`),
+  ...Array.from({ length: 10 }, (_, index) => `num${index}`),
+  "numdec", "numadd", "numsub", "nummult", "numdiv",
+  "space", "tab", "capslock", "numlock", "scrolllock", "backspace", "delete", "insert", "return", "escape",
+  "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "printscreen",
+  "volumeup", "volumedown", "volumemute", "medianexttrack", "mediaprevioustrack", "mediastop", "mediaplaypause",
+]);
+
+/**
+ * Electron skips words it does not know and binds the rest: `Nonsense+X` would take the bare X away
+ * from the game. So the app checks the combination itself.
+ */
+export function isBindableAccelerator(accelerator: string) {
+  const canonical = canonicalAccelerator(accelerator);
+  return canonical !== null && KEYS.has(canonical.split("+").at(-1)!);
+}
+
 /** The game's own copy, search and paste. The item check and the search texts depend on them. */
 const RESERVED = new Set(["ctrl+c", "ctrl+f", "ctrl+v"]);
 
@@ -140,7 +160,7 @@ export function parseSavedHotkeys(data: unknown): Partial<HotkeyConfig> {
 
 export interface HotkeyPlan {
   config: HotkeyConfig;
-  /** What to bind. Reserved keys and the second use of a key are not in here. */
+  /** What to bind. Impossible and reserved keys and the second use of a key are not in here. */
   bind: Array<[HotkeyAction, string]>;
   problems: HotkeyState["problems"];
 }
@@ -163,7 +183,8 @@ export function planHotkeys(saved: Partial<HotkeyConfig>): HotkeyPlan {
     const canonical = canonicalAccelerator(accelerator);
     const owner = canonical === null ? undefined : owners.get(canonical);
 
-    if (isReservedAccelerator(accelerator)) plan.problems[action] = { reason: "reserved" };
+    if (!isBindableAccelerator(accelerator)) plan.problems[action] = { reason: "invalid" };
+    else if (isReservedAccelerator(accelerator)) plan.problems[action] = { reason: "reserved" };
     else if (owner) plan.problems[action] = { reason: "duplicate", other: owner };
     else {
       if (canonical !== null) owners.set(canonical, action);
@@ -175,8 +196,8 @@ export function planHotkeys(saved: Partial<HotkeyConfig>): HotkeyPlan {
 }
 
 /**
- * The player's change to one hotkey. A key the game needs, or one another action has, is turned
- * down and everything stays as it was.
+ * The player's change to one hotkey. A key that cannot be bound, one the game needs, or one another
+ * action has, is turned down and everything stays as it was.
  */
 export function changeHotkey(
   saved: Partial<HotkeyConfig>,
@@ -184,6 +205,7 @@ export function changeHotkey(
   accelerator: string,
 ): { saved: Partial<HotkeyConfig> } | { rejected: HotkeyRejection } {
   if (!ACTIONS.includes(action) || typeof accelerator !== "string") throw new Error("Unknown hotkey");
+  if (accelerator && !isBindableAccelerator(accelerator)) return { rejected: { action, accelerator, reason: "invalid" } };
   if (isReservedAccelerator(accelerator)) return { rejected: { action, accelerator, reason: "reserved" } };
 
   const config = { ...DEFAULT_HOTKEYS, ...saved };

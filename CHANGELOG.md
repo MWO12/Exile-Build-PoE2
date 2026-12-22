@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gear tab: the whole window could be scrolled into empty space.
+- Hotkeys: the number pad and the `<` key were recorded as another key; an invalid entry in `hotkeys.json`
+  could take a single key away from the game. Both are now bound correctly or reported.
+- The passive tree no longer throws an error when its tab closes while the next passive pulses.
+- The update menu says when the check failed instead of "You're up to date!".
 - Hotkeys: Ctrl+C, Ctrl+F and Ctrl+V are never bound, also when an existing `hotkeys.json` asks for it. A
   key that another action already has is turned down with a message, and both actions keep their
   hotkeys; before, the second one silently did nothing or was blamed on another app.

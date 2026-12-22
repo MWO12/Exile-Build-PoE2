@@ -473,7 +473,8 @@ export function PassiveTree({ spec, previous, next, compact = false }: PassiveTr
   const latest = useRef({ size, view, marks });
   latest.current = { size, view, marks };
 
-  useEffect(() => {
+  // A layout effect, because its cleanup runs before the canvas is gone; a passive one can leave a frame behind.
+  useLayoutEffect(() => {
     if (!pulsing) return;
     let frame = requestAnimationFrame(function draw(time) {
       const { size: now, view: at, marks: current } = latest.current;

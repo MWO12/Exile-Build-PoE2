@@ -3,7 +3,7 @@ import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HotkeyBanner, HotkeyNote } from "@/components/poe2/HotkeyNotes";
-import { canonicalAccelerator, DEFAULT_HOTKEYS } from "../../../electron/hotkeys";
+import { canonicalAccelerator, DEFAULT_HOTKEYS, isBindableAccelerator } from "../../../electron/hotkeys";
 import { acceleratorFromKey, describeHotkeyRejection, HOTKEY_ACTIONS, publishHotkeys } from "@/services/hotkey-state";
 import { I18nProvider, t } from "@/i18n";
 import de from "@/i18n/locales/de";
@@ -30,6 +30,20 @@ describe("acceleratorFromKey", () => {
     // The key of the default "Passive point taken" gives ":" with Shift there.
     expect(press(":", 190)).toBe(DEFAULT_HOTKEYS["passive-step-forward"]);
     expect(press("Ü", 186)).toBe("CommandOrControl+Shift+;");
+  });
+
+  it("keeps the number pad apart from the digits above the letters", () => {
+    expect(press("5", 101)).toBe("CommandOrControl+Shift+num5");
+    expect(press("+", 107)).toBe("CommandOrControl+Shift+numadd");
+    for (let keyCode = 96; keyCode <= 111; keyCode += 1) {
+      if (keyCode !== 108) expect(isBindableAccelerator(press("x", keyCode)!), String(keyCode)).toBe(true);
+    }
+  });
+
+  it("takes letters by key on other alphabets, and gives the key beside Shift so that main can turn it down", () => {
+    expect(press("Й", 81)).toBe("CommandOrControl+Shift+Q");
+    expect(isBindableAccelerator(press("<", 226, { shiftKey: false })!)).toBe(false);
+    expect(isBindableAccelerator(press(">", 226)!)).toBe(false);
   });
 
   it("gives combinations the main process recognises as reserved", () => {
