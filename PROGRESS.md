@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 867 | 46 Dateien; Baseline war 343 |
+| Tests grün | 881 | 52 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -31,7 +31,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
-| P11 | Zonen-Karten (Kampagnen-Pathing) | 7 / 9 | in Arbeit |
+| P11 | Zonen-Karten (Kampagnen-Pathing) | 9 / 10 | in Arbeit |
 | P12 | Release und Lizenzen | 5 / 5 | erledigt |
 
 ## Aufgaben
@@ -178,7 +178,8 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Datenformat und Schema-Test | erledigt | `src/domain/zones.ts`, Dateien `src/data/poe2/zones/actN.json` (eigen) und `data/community/zones/` (fremde Lizenz). Test über alle Zonendateien: Pflichtfelder, gültige Richtungen und Formen, areaId eindeutig, Lizenzregeln |
 | ZoneCard mit SVG | erledigt | `ZoneCard.tsx`: Kompass, Mini-Schema pro Variante, Regeln, Merkmale, Waypoint, Verlässlichkeit, Quelle, Plan-Loadout aus dem Level im Titel ("Level 45 · Campaign"); ohne Daten „Noch keine Daten“ |
 | Auslöser | erledigt | Zonenwechsel aus der Client.txt (Dauer einstellbar, 3 bis 60 s, Standard 8), Hotkey `Strg+Umschalt+Z` zeigt oder versteckt, keine Karte in Stadt und Hideout, Schalter im Gear-Tab. Ein verweigerter Hotkey wird im Hotkey-Menü und im Einstellungsfeld gemeldet. Die Einstellung „Position“ aus der Spezifikation fehlt (die Karte steht bei den anderen Karten) |
-| 2–3 Beispielzonen aus Akt 1 | offen | Keine verlässliche freie Quelle: das PoE2-Wiki (CC BY-NC-SA) sperrt Skripte mit einer Bot-Prüfung (nicht umgangen), Mobalytics, Maxroll und Campaign Codex sind tabu. `act1.json` hat deshalb alle 15 Zonen mit areaId, Name und Level aus dem Log, aber ohne Layout. Eine erfundene Testzone gibt es nur in den Test-Fixtures und in Builds mit `VITE_ZONE_FIXTURES=true`. Beobachtungen für Maurice: Liste in HANDOFF.md (P11) |
+| 2–3 Beispielzonen aus Akt 1 | erledigt | 8 Zonen mit 10 Karten (Clearfell, The Grelwood, The Grim Tangle, Cemetery of the Eternals, beide Gräber, Hunting Grounds, Freythorn) aus den freien Läufen von Alzucard (MIT-0), von Hand auf ein Raster von 10 × 7 Kästchen übertragen. Meist nur ein Lauf pro Zone, nicht im Spiel bestätigt, Verlässlichkeit niedrig. 7 Akt-1-Zonen sind noch leer. Nichts von Mobalytics, Maxroll oder Campaign Codex |
+| Gezeichnete Karten und Formular | erledigt | Karte mit Weg und Zeichen in der ZoneCard, drehen und spiegeln, Auswahl bei mehreren Karten, bleibt stehen, solange die Maus darauf ist. Formular im Tab Ausrüstung: Fläche malen, Punkte, Weg und Namen setzen, speichern, bearbeiten, löschen, als Text kopieren (bis 6 eigene pro Zone). In einer Testkopie geprüft, noch nicht im Spiel. Texte auf Deutsch und Englisch, andere Sprachen zeigen Englisch |
 | Button „Layout-Guide öffnen“ | erledigt | Link zur Mobalytics-Seite von Akt 1 (nur diese Adresse ist bekannt, für andere Akte kein geratener Link); öffnet im externen Browser, nichts eingebettet |
 | Prüfung in der laufenden App | erledigt | Eigenes Profil, eigener Vite-Server (Port 5174), nachgebautes Log, Fenster außerhalb des Bildschirms: bekannte Zone ohne Notizen, Testzone mit drei Varianten, unbekannte Zone „Noch keine Daten“, Stadt ohne Karte, Ausblenden nach 8 s, Hotkey zeigt und versteckt, Anzeigedauer 4 s, Schalter aus (Hotkey geht weiter), verweigerter Hotkey mit Warnung im Einstellungsfeld. 28 neue Tests, insgesamt 787 grün |
 | Prüfung im Spiel | erledigt | Maurice, 22.12.2026: Karte erscheint in Akt-1-Zonen, nicht in der Stadt, der Hotkey öffnet und schließt sie. Die Beobachtungen zu Layouts gehören zur Zeile „2–3 Beispielzonen“ |
@@ -289,3 +290,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 58 | P12 | Ganze App unter Windows in einer getrennten Kopie durchgetestet (eigenes Profil, simulierte Client.txt und Zwischenablage, echte Tastendrücke auf der deutschen Tastatur, gepackte App). Fünf Fehler behoben: Ausrüstungs-Tab scrollte ins Leere; Ziffernblock und `<` wurden als andere Taste aufgenommen; Zeichenfehler im Passive-Baum beim Tabwechsel; Update-Menü meldete „aktuell“ trotz fehlgeschlagener Prüfung; ungültige Einträge in `hotkeys.json` belegten eine einzelne Taste. Typecheck und 816 Tests grün, in der App nachgeprüft. Offen: Test im Spiel |
 | 59 | P11, P12 | Maurice hat Zonenkarte und neue Hotkeys im Spiel geprüft, alles bestanden. P12 abgeschlossen. Bei P11 fehlen nur noch Layout-Daten |
 | 60 | P12 | Code-Review und Security-Review vor dem Release: nichts Kritisches oder Hohes, 4 mittlere und 9 niedrige Befunde, alle behoben. Wichtigste: Ein präparierter Build konnte die App dauerhaft leer lassen, ein defekter Build alle gespeicherten Builds löschen (jetzt Einzelprüfung, Sicherungskopie, Absturzseite). Außerdem Basis-Suchtexte bei hohem Level, Quarterstaff und Zauberstab getrennt, einzelne Tasten als Hotkey gesperrt, Win-Taste richtig aufgenommen. Typecheck, 867 Tests und Build grün, in einer Testkopie der App nachgeprüft |
+| 61 | P11 | Zonenkarten gebaut (Branch `claude/zone-maps`): gezeichnete Karten mit Drehen und Spiegeln, Formular für eigene Karten, 8 Akt-1-Zonen aus freien Läufen (MIT-0). 881 Tests grün, in der Testkopie geprüft, im Spiel noch nicht |

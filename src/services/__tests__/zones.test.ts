@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { validateZone, validateZoneFile, type ZoneData } from "@/domain/zones";
 import { collectZones } from "@/data/poe2/zones";
 import { actOfArea, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, oppositeDirection, plannedLoadoutFor } from "@/services/zones";
+import { directionOf } from "@/services/zone-map";
 import { variantPath } from "@/components/poe2/ZoneCard";
 
 /** P11: the zone files and the rules around them. */
@@ -39,8 +40,8 @@ describe("zone files", () => {
     });
   }
 
-  it("uses every areaId once across all files", () => {
-    const ids = files.flatMap((file) => parse(file).zones.map((zone: ZoneData) => zone.areaId));
+  it("describes the layout of a zone in one file only", () => {
+    const ids = files.flatMap((file) => parse(file).zones.filter(hasLayoutData).map((zone: ZoneData) => zone.areaId));
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -58,6 +59,29 @@ describe("zone files", () => {
     const shipped = collectZones(Object.fromEntries(files.filter((file) => !file.includes("fixtures")).map((file) => [file, parse(file)])));
     expect(shipped.has("TEST_FIXTURE_ZONE")).toBe(false);
     expect(shipped.get("G1_2")?.name).toBe("Clearfell");
+  });
+
+  it("draws act 1 zones from the recorded runs, marked as unconfirmed, with directions that fit the map", () => {
+    const zones = (parse(path.join(ROOT, "data", "community", "zones", "act1-runs.json")) as { zones: ZoneData[] }).zones;
+    expect(zones).toHaveLength(8);
+    for (const zone of zones) {
+      expect(zone.confidence).toBe("low");
+      expect(zone.verified.inGame).toBe(false);
+      for (const { map, entry, exit, id } of zone.variants) {
+        const at = (types: string[]) => map!.points.find((point) => types.includes(point.type))!;
+        const from = at(["entry"]);
+        const to = at(["exit"]) ?? at(["boss"]);
+        expect([directionOf([from.x, from.y]), directionOf([to.x, to.y])], `${zone.name} ${id}`).toEqual([entry, exit]);
+        const way = map!.paths.find((entry) => entry.main)!.points;
+        expect(way[0], zone.name).toEqual([from.x, from.y]);
+        expect(way.at(-1), zone.name).toEqual([to.x, to.y]);
+        // Every point and every bend stands on the drawn area.
+        for (const [x, y] of [...map!.points.map((point) => [point.x, point.y]), ...map!.paths.flatMap((entry) => entry.points)]) {
+          const near = map!.area.some((row, r) => [...row].some((cell, c) => cell === "#" && Math.abs(c + 0.5 - x) <= 0.85 && Math.abs(r + 0.5 - y) <= 0.85));
+          expect(near, `${zone.name} ${id} ${x}/${y}`).toBe(true);
+        }
+      }
+    }
   });
 
   it("holds no invented layout in the shipped act 1 file (variants stay empty until observed in game)", () => {
@@ -102,6 +126,14 @@ describe("validateZone", () => {
     expect(validateZoneFile({})).toHaveLength(1);
   });
 
+  it("collectZones lets an entry with a layout replace one without, whatever the order", () => {
+    const empty = { ...valid(), name: "Empty", variants: [], rules: [], tells: [], pois: [] };
+    for (const [first, second] of [[empty, valid()], [valid(), empty]]) {
+      const zones = collectZones({ "a.json": { zones: [first] }, "b.json": { zones: [second] } });
+      expect(zones.get("TEST_FIXTURE_ZONE")?.variants).toHaveLength(3);
+    }
+  });
+
   it("collectZones skips an invalid file and keeps the first of a repeated id", () => {
     const zones = collectZones({ "a.json": { zones: [valid()] }, "b.json": { zones: [{ ...valid(), name: "Other" }] }, "c.json": { nope: 1 } });
     expect(zones.size).toBe(1);
@@ -128,7 +160,8 @@ describe("zone helpers", () => {
 
   it("tells a zone without notes from one with notes", () => {
     expect(hasLayoutData(undefined)).toBe(false);
-    expect(hasLayoutData(findZone("G1_2"))).toBe(false);
+    expect(hasLayoutData(findZone("G1_1"))).toBe(false);
+    expect(hasLayoutData(findZone("G1_2"))).toBe(true);
     expect(hasLayoutData(valid())).toBe(true);
   });
 

@@ -42,7 +42,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
-| P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; in game 2026-12-22; the layout data is empty (see below) |
+| P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; in game 2026-12-22; maps for 8 act 1 zones and a form for own maps since 2026-12-22 on `claude/zone-maps`, 881 tests green, not checked in game (see below) |
 | P12 Release and licences | built 2026-12-21, 811 tests green; 816 after the app test; hotkeys checked on Linux, on the owner's Windows PC and in game (2026-12-22); code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
@@ -385,14 +385,18 @@ Search-wording fact: a hand-written `"to Level of all Spell Skills"` missed a wa
 |---|---|
 | `src/domain/zones.ts` | the types and `validateZone` / `validateZoneFile` (required fields, directions, shapes, unique ids, licence rules) |
 | `src/data/poe2/zones/act1.json`, `index.ts` | own data; `index.ts` collects own files, `data/community/zones/*.json` and, with `VITE_ZONE_FIXTURES=true` at build time only, the invented test zone; invalid files are skipped with a warning |
-| `data/community/zones/README.md` | community data goes here with its own licence; empty (`LICENSE` and `SOURCES.md` one level up, see P12) |
+| `data/community/zones/README.md` | community data goes here with its own licence; `act1-runs.json` holds 8 zones (`LICENSE` and `SOURCES.md` one level up, see P12) |
 | `src/services/zones.ts` | lookup, `isSafeArea` (town, hideout), act from the id, the guide link, `plannedLoadoutFor` (loadout title level against zone level) |
 | `src/components/poe2/ZoneCard.tsx` | `ZoneCardView`, SVG schemas and compass, `useZoneCard` (trigger and timer), settings panel in the gear tab, hotkey hint |
+| `src/services/zone-map.ts` | map geometry without React: turning, outline, label places, directions; `normalizeZoneNotes` for the player's own maps |
+| `src/components/poe2/ZoneMap.tsx`, `ZoneRecorder.tsx` | the drawn map with legend and choice; the form in the gear tab |
 | `src/views/OverlayWindow.tsx`, `electron/main.ts` | hotkey `zone-card` (default `Ctrl+Shift+Z`, free as far as known; brings up a hidden overlay) |
 | `src/services/__tests__/zones.test.ts`, `zone-card.test.ts`, `fixtures/zones/test-fixture.json` | 28 tests: schema over all zone files, helpers, card, trigger, hotkey hint |
 
 Decisions:
-- **No layout data yet.** The PoE2 wiki (CC BY-NC-SA) is behind an Anubis bot check (`poe2wiki.net` answers with "Access Denied"), which is not bypassed; Mobalytics, Maxroll and the Campaign Codex are not used (open item 14 unanswered). So `act1.json` holds the 15 zones with `areaId`, name and level from the owner's log, `variants: []`, `confidence: "low"`, `verified: { by: "Client.txt", inGame: false }`, and the card says "No data yet". Unknown ids say the same. The invented test zone `TEST_FIXTURE_ZONE` is only in the test fixtures and in builds made with `VITE_ZONE_FIXTURES=true`.
+- **Maps (2026-12-22).** A variant can carry `map`: `area` (7 rows of 10 cells), `points` (entry, exit, side, boss, waypoint, landmark) and `paths`, north up. Direction and goal come from the points; a dead end has a `boss` instead of an exit. Turning applies after mirroring and changes the display only.
+- **Layout data.** `data/community/zones/act1-runs.json` was read by hand from 11 recorded runs of `Alzucard/poe2-layout-runs` (MIT-0): mostly one run per zone, no game version stated, so `confidence: "low"` and `inGame: false`. Whether zones really turn or mirror per instance is unknown except for Freythorn. The boss in Freythorn is presumed from a round arena. Seven act 1 zones stay empty in `act1.json`; `collectZones` lets an entry with data replace an empty one. The PoE2 wiki is behind a bot check, which is not bypassed; Mobalytics (redrawing included), Maxroll and the Campaign Codex are not used without written permission.
+- **Own maps** live in the app state as `zoneNotes` (area id to variants, at most 6 per zone), are validated on load and come before the shipped ones. Export is JSON to the clipboard; there is no import yet. The new texts are German and English, the other languages fall back to English.
 - Data format as in the spec, plus `level`, `sourceUrl`, `author` (community data must name them and must not use the GPL licence), directions N/NE/E/SE/S/SW/W/NW, shapes `straight`, `u`, `l`, `unknown`. Rules and tells are German and English text.
 - Trigger: the card appears on a change of the area id after the first status (so starting the overlay in a zone shows nothing), goes after `zoneCards.seconds` (3 to 60, default 8), a town or hideout removes it. Re-entering the very same id gives no change in the log status, so no card then; the hotkey shows it. The hotkey shows a card nobody could see (hidden or collapsed overlay) and otherwise toggles. With the switch off the hotkey still works. The position setting of the spec is not built (the card sits with the other cards).
 - Build link: the loadout with the highest level in its title that is not above the zone level, else the lowest; builds whose titles carry no level (PoB exports without "Level N") get "no plan". Titles like `Level 45 · Campaign` (P7) work.

@@ -2,6 +2,8 @@ import type { PobTreeSpec } from "@/domain/models";
 import type { Direction, ZoneData } from "@/domain/zones";
 import { ZONES } from "@/data/poe2/zones";
 
+export { hasLayoutData } from "@/domain/zones";
+
 /** Town and hideout ids (`G1_town`, `HideoutFelled`): no card there. */
 export function isSafeArea(areaId: string) {
   return /(^|_)town$|hideout/i.test(areaId);
@@ -23,11 +25,6 @@ export function actOfArea(areaId: string): number | undefined {
  */
 export function layoutGuideUrl(act: number | undefined): string | undefined {
   return act === 1 ? "https://mobalytics.gg/poe-2/guides/campaign-layout-act-1" : undefined;
-}
-
-/** True when the zone has anything to say about its layout. */
-export function hasLayoutData(zone: ZoneData | undefined) {
-  return !!zone && (zone.variants.length > 0 || zone.rules.length > 0 || zone.tells.length > 0 || zone.pois.length > 0);
 }
 
 export interface PlannedLoadout {

@@ -2283,6 +2283,7 @@ body[data-view="item-check"] {
   font-size: 0.85rem;
 }
 
+.eb-zone-names input,
 .eb-search-form input,
 .eb-search-form select {
   padding: 4px 8px;
@@ -2406,6 +2407,229 @@ body[data-view="item-check"] {
 
 .eb-zone-settings p {
   margin: 0;
+}
+
+/* ── P11: drawn zone maps ── */
+
+.eb-map {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  max-height: 340px;
+}
+
+.eb-map-edge,
+.eb-map-area {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 11.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-map-edge {
+  stroke: #566176;
+}
+
+.eb-map-area {
+  stroke: #262c37;
+  stroke-width: 10;
+}
+
+.eb-map-way {
+  fill: none;
+  stroke: var(--bone-2);
+  stroke-width: 1.1;
+  stroke-dasharray: 2.4 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-map-way.is-main {
+  stroke: var(--ember);
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+
+.eb-map-symbol {
+  fill: var(--bone-0);
+  stroke: var(--ground);
+  stroke-width: 0.6;
+}
+
+.eb-map-symbol.is-entry,
+.eb-map-symbol.is-side {
+  fill: var(--ground);
+  stroke: var(--bone-0);
+  stroke-width: 1.2;
+}
+
+.eb-map-symbol.is-side {
+  stroke: var(--bone-2);
+}
+
+.eb-map-symbol .eb-map-dot {
+  fill: var(--bone-0);
+  stroke: none;
+}
+
+.eb-map-symbol.is-exit {
+  fill: var(--ember);
+}
+
+.eb-map-symbol.is-boss {
+  fill: var(--ember);
+  stroke: var(--ground);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.eb-map-symbol.is-waypoint {
+  fill: #6f9ef0;
+}
+
+.eb-map-label {
+  fill: var(--bone-0);
+  stroke: var(--ground);
+  stroke-width: 1.2;
+  paint-order: stroke;
+  font-size: 4.4px;
+}
+
+.eb-map-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.eb-map-head h4 {
+  margin-right: auto;
+}
+
+.eb-zone-card .eb-map-legend,
+.eb-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+  padding: 0;
+  color: var(--bone-1);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.eb-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eb-map-legend svg,
+.eb-zone-tools svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.eb-map-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eb-map-choice button {
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+}
+
+.eb-map-choice button[aria-pressed="true"],
+.eb-zone-tools button[aria-pressed="true"] {
+  border-color: var(--ember);
+}
+
+.eb-map.is-small {
+  width: 84px;
+  height: 60px;
+}
+
+.eb-zone-recorder > * + * {
+  margin-top: 10px;
+}
+
+.eb-zone-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eb-zone-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eb-zone-drawing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: center;
+}
+
+.eb-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+}
+
+.eb-zone-grid button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+}
+
+.eb-zone-grid button[aria-pressed="true"] {
+  background: #465069;
+}
+
+.eb-zone-grid button:hover {
+  border-color: var(--bone-1);
+}
+
+.eb-zone-grid svg {
+  width: 80%;
+  height: 80%;
+}
+
+.eb-zone-names {
+  display: grid;
+  gap: 6px;
+}
+
+.eb-zone-names label {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 280px);
+  align-items: center;
+  gap: 8px;
+}
+
+.eb-zone-notes {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-zone-notes li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* ── P12: hotkeys that do nothing ── */

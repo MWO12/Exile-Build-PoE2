@@ -39,6 +39,8 @@ import { getBuildTabs, resolveBuildTab } from "@/services/build-tabs";
 import { createChallengeBuild } from "@/services/challenge/challenge-build";
 import { createImportedBuild, createInitialProgress, rehydrateImportedBuild } from "@/services/importer";
 import { getSuggestedPobTreeSpecForLevel } from "@/services/pob-selectors";
+import { normalizeZoneNotes } from "@/services/zone-map";
+import type { ZoneVariant } from "@/domain/zones";
 import { findStageForLevel, getCurrentStage, getNextObjectives, getSelectedBuild } from "@/store/selectors";
 
 export const STORAGE_KEY = "exile-build-poe.state.v1";
@@ -74,6 +76,9 @@ interface AppActions {
   setPassiveSteps: (buildId: string, track: PlanTrackId, steps: number) => void;
   setNextPassiveSettings: (settings: Partial<NextPassiveSettings>) => void;
   setZoneCardSettings: (settings: Partial<ZoneCardSettings>) => void;
+  /** P11: adds the player's own map of a zone, or replaces the one with the same id. */
+  saveZoneNote: (areaId: string, variant: ZoneVariant) => void;
+  deleteZoneNote: (areaId: string, id: string) => void;
   /** P8: move the step counters of the builds linked to the character of each new log event. */
   applyPassiveEvents: (events: PassiveLogEvent[]) => void;
   /** P8: passive points from quests for the level suggestion; undefined to take them from the log. */
@@ -118,6 +123,8 @@ type Action =
   | { type: "set-passive-steps"; buildId: string; track: PlanTrackId; steps: number }
   | { type: "set-next-passive-settings"; settings: Partial<NextPassiveSettings> }
   | { type: "set-zone-card-settings"; settings: Partial<ZoneCardSettings> }
+  | { type: "save-zone-note"; areaId: string; variant: ZoneVariant }
+  | { type: "delete-zone-note"; areaId: string; id: string }
   | { type: "apply-passive-events"; events: PassiveLogEvent[] }
   | { type: "set-passive-quest-points"; buildId: string; points: number | undefined }
   | { type: "set-item-check-settings"; settings: Partial<ItemCheckSettings> }
@@ -219,6 +226,7 @@ const defaultState: AppState = {
   itemCheck: DEFAULT_ITEM_CHECK,
   searchTexts: DEFAULT_SEARCH_SETTINGS,
   zoneCards: DEFAULT_ZONE_CARDS,
+  zoneNotes: {},
 };
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -292,6 +300,7 @@ function normalizeState(candidate: Partial<AppState>): AppState {
     itemCheck: normalizeItemCheck(candidate.itemCheck),
     searchTexts: normalizeSearchSettings(candidate.searchTexts),
     zoneCards: normalizeZoneCards(candidate.zoneCards),
+    zoneNotes: normalizeZoneNotes(candidate.zoneNotes),
   };
 }
 
@@ -648,6 +657,16 @@ export function reducer(state: AppState, action: Action): AppState {
       return setPassiveSteps(state, action.buildId, action.track, () => action.steps);
     case "set-zone-card-settings":
       return { ...state, zoneCards: normalizeZoneCards({ ...state.zoneCards, ...action.settings }) };
+    case "save-zone-note": {
+      const notes = state.zoneNotes[action.areaId] ?? [];
+      const isKnown = notes.some((note) => note.id === action.variant.id);
+      const next = isKnown ? notes.map((note) => (note.id === action.variant.id ? action.variant : note)) : [...notes, action.variant];
+      return { ...state, zoneNotes: normalizeZoneNotes({ ...state.zoneNotes, [action.areaId]: next }) };
+    }
+    case "delete-zone-note": {
+      const next = (state.zoneNotes[action.areaId] ?? []).filter((note) => note.id !== action.id);
+      return { ...state, zoneNotes: normalizeZoneNotes({ ...state.zoneNotes, [action.areaId]: next }) };
+    }
     case "set-next-passive-settings":
       return { ...state, nextPassive: normalizeNextPassive({ ...state.nextPassive, ...action.settings }) };
     case "apply-passive-events": {
@@ -821,6 +840,8 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     stepPassive: (buildId, track, delta) => dispatch({ type: "step-passive", buildId, track, delta }),
     setPassiveSteps: (buildId, track, steps) => dispatch({ type: "set-passive-steps", buildId, track, steps }),
     setZoneCardSettings: (settings) => dispatch({ type: "set-zone-card-settings", settings }),
+    saveZoneNote: (areaId, variant) => dispatch({ type: "save-zone-note", areaId, variant }),
+    deleteZoneNote: (areaId, id) => dispatch({ type: "delete-zone-note", areaId, id }),
     setNextPassiveSettings: (settings) => dispatch({ type: "set-next-passive-settings", settings }),
     applyPassiveEvents: (events) => dispatch({ type: "apply-passive-events", events }),
     setPassiveQuestPoints: (buildId, points) => dispatch({ type: "set-passive-quest-points", buildId, points }),

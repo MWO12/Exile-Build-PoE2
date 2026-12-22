@@ -1,3 +1,5 @@
+import type { ZoneVariant } from "@/domain/zones";
+
 export const BUILD_TABS = ["overview", "tree", "gems", "gear", "labs", "notes"] as const;
 
 export type BuildTab = (typeof BUILD_TABS)[number];
@@ -357,6 +359,8 @@ export interface AppState {
   searchTexts: SearchTextSettings;
   /** P11: zone cards. */
   zoneCards: ZoneCardSettings;
+  /** P11: zone maps the player drew, by area id. */
+  zoneNotes: Record<string, ZoneVariant[]>;
 }
 
 export interface PoeAssetsState {

@@ -144,7 +144,7 @@ export function OverlayWindow() {
             <>
               {showNextPassive && <NextPassiveCard copySignal={copySignal} onClose={() => setShowNextPassive(false)} />}
               {showSearchTexts && <SearchTextsCard onClose={() => setShowSearchTexts(false)} />}
-              {zoneCard.visible && <ZoneCard area={clientLog?.area} onClose={zoneCard.hide} />}
+              {zoneCard.visible && <ZoneCard area={clientLog?.area} onClose={zoneCard.hide} onHold={zoneCard.hold} />}
             </>
           )
         }

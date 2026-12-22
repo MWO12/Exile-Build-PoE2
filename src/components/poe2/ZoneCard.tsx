@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { NumberField } from "@/components/poe2/NumberField";
 import type { PobTreeSpec } from "@/domain/models";
 import type { Direction, ZoneData, ZoneShape, ZoneVariant } from "@/domain/zones";
+import { type ZoneMapEntry, ZoneMaps } from "@/components/poe2/ZoneMap";
+import { ZoneRecorder } from "@/components/poe2/ZoneRecorder";
 import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import { actOfArea, DIRECTION_VECTOR, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, plannedLoadoutFor } from "@/services/zones";
 import { useAppStore } from "@/store/app-store";
@@ -73,13 +75,17 @@ export interface ZoneCardViewProps {
   area?: { id: string; name?: string; level?: number };
   zone?: ZoneData;
   specs?: PobTreeSpec[];
+  /** Maps the player drew of this zone; they come before the shipped ones. */
+  notes?: ZoneVariant[];
   locale: string;
   onClose?: () => void;
+  /** The pointer is on the card, so it should stay. */
+  onHold?: (isHeld: boolean) => void;
 }
 
 const de = (locale: string) => locale === "de";
 
-export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardViewProps) {
+export function ZoneCardView({ area, zone, specs, notes = [], locale, onClose, onHold }: ZoneCardViewProps) {
   const { t } = useI18n();
   const pick = (german?: string, english?: string) => (de(locale) ? german || english : english || german) ?? "";
   const name = zone?.name ?? area?.name ?? area?.id;
@@ -88,10 +94,21 @@ export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardVie
   const guide = layoutGuideUrl(act);
   const plan = plannedLoadoutFor(specs, level);
   const safe = !!area && isSafeArea(area.id);
-  const hasData = hasLayoutData(zone);
+  const maps = [
+    ...notes.map((variant) => ({ variant, isOwn: true })),
+    ...(zone?.variants ?? []).map((variant) => ({ variant, isOwn: false })),
+  ].filter((entry): entry is ZoneMapEntry => !!entry.variant.map);
+  const undrawn = zone?.variants.filter((variant) => !variant.map) ?? [];
+  const hasShippedData = hasLayoutData(zone);
+  const hasData = hasShippedData || maps.length > 0;
 
   return (
-    <section aria-label={t("zone.title")} className="eb-next eb-zone-card">
+    <section
+      aria-label={t("zone.title")}
+      className="eb-next eb-zone-card"
+      onPointerEnter={() => onHold?.(true)}
+      onPointerLeave={() => onHold?.(false)}
+    >
       <header className="eb-next-head">
         <h3>{area ? name : t("zone.title")}</h3>
         {area && !safe && (
@@ -125,14 +142,17 @@ export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardVie
             </p>
           )}
 
-          {zone && zone.variants.length > 0 && (
+          {/* The key drops the choice and the turn of the zone before. */}
+          {maps.length > 0 && <ZoneMaps entries={maps} key={area.id} locale={locale} />}
+
+          {undrawn.length > 0 && (
             <div className="eb-zone-variants">
               <div className="eb-zone-variants-head">
                 <Compass label={t("zone.compass")} />
                 <h4>{t("zone.variants")}</h4>
               </div>
               <ul className="eb-zone-variant-list">
-                {zone.variants.map((variant) => {
+                {undrawn.map((variant) => {
                   // The same letters as on the compass.
                   const entry = t(`zone.direction.${variant.entry}`);
                   const exit = t(`zone.direction.${variant.exit}`);
@@ -178,7 +198,7 @@ export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardVie
             </div>
           )}
 
-          {zone && hasData && (
+          {zone && hasShippedData && (
             <p className="eb-meta">
               {t(`zone.confidence.${zone.confidence}` as TranslationKey)} · {zone.source === "own" ? t("zone.source.own") : t("zone.source.community", { author: zone.author ?? "", license: zone.license })} ·{" "}
               {zone.verified.inGame ? t("zone.inGame") : t("zone.notInGame")}
@@ -242,13 +262,16 @@ export function useZoneCard(areaId: string | undefined, hasStatus: boolean) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  /** Stays while the pointer is on it, then the time starts again. */
+  const hold = (isHeld: boolean) => (isHeld ? clearTimeout(timer.current) : latest.current.visible && latest.current.show());
+
   /** The hotkey: `unseen` is true when the overlay was hidden or collapsed, so the card is shown, not toggled away. */
   const toggle = (unseen: boolean) => (unseen || !latest.current.visible ? latest.current.show() : latest.current.hide());
 
-  return { visible, toggle, hide };
+  return { visible, toggle, hide, hold };
 }
 
-export function ZoneCard({ area, onClose }: { area?: ClientLogStatus["area"]; onClose: () => void }) {
+export function ZoneCard({ area, onClose, onHold }: { area?: ClientLogStatus["area"]; onClose: () => void; onHold?: (isHeld: boolean) => void }) {
   const { state } = useAppStore();
   const { locale } = useI18n();
   const build = getSelectedBuild(state);
@@ -257,7 +280,9 @@ export function ZoneCard({ area, onClose }: { area?: ClientLogStatus["area"]; on
     <ZoneCardView
       area={area}
       locale={locale}
+      notes={area && state.zoneNotes[area.id]}
       onClose={onClose}
+      onHold={onHold}
       specs={build?.pob?.treeSpecs}
       zone={findZone(area?.id)}
     />
@@ -288,6 +313,7 @@ export function ZoneCardSettingsPanel() {
         <span>{t("zone.settings.seconds")}</span>
         <NumberField max={60} min={3} onChange={(value) => actions.setZoneCardSettings({ seconds: value })} value={seconds} />
       </label>
+      <ZoneRecorder />
     </section>
   );
 }
