@@ -58,7 +58,7 @@ describe("zone files", () => {
   });
 
   it("holds the redrawn layouts of acts 1 to 4 with directions that fit the map", () => {
-    const zones = [1, 2, 3, 4].flatMap((act) => parse(path.join(ROOT, "data", "community", "zones", `act${act}-codex.json`)).zones as ZoneData[]);
+    const zones = [1, 2, 3, 4].flatMap((act) => parse(path.join(ROOT, "data", "community", "zones", `act${act}-layouts.json`)).zones as ZoneData[]);
     expect(zones).toHaveLength(60);
     for (const { variants, name, license, verified } of zones) {
       expect([license, verified.inGame]).toEqual([BY_PERMISSION, false]);

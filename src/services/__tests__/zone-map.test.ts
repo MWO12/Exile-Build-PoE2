@@ -148,7 +148,7 @@ describe("the card with maps", () => {
     expect(host.querySelectorAll(".eb-map:not(.is-small)")).toHaveLength(1);
     expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(3);
     expect(host.textContent).toContain("The Red Vale");
-    expect(host.textContent).toContain("Campaign Codex, used with permission");
+    expect(host.textContent).toContain("Community, used with permission");
     expect(host.textContent).toContain("Possible place");
     expect(host.textContent).not.toContain("Alzucard");
     expect(host.textContent).not.toContain("No data yet");
