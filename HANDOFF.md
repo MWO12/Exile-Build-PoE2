@@ -43,7 +43,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
 | P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; in game 2026-12-22; maps for 8 act 1 zones and a form for own maps since 2026-12-22 on `claude/zone-maps`, plus the redrawn community layouts of acts 1 to 4; 889 tests green, tested by the owner (see below) |
-| P12 Release and licences | built 2026-12-21, 811 tests green; 816 after the app test; hotkeys checked on Linux, on the owner's Windows PC and in game (2026-12-22); code signing decided (unsigned v0.1.0, then SignPath) |
+| P12 Release and licences | built 2026-12-21, 811 tests green; 816 after the app test; hotkeys checked on Linux, on the owner's Windows PC and in game (2026-12-22); code signing decided (unsigned v0.1.0, then SignPath); **v0.1.0 published 2026-12-22**. Every push to `main` deletes and rebuilds the release of the version in `package.json`, so raise the version before the next merge |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
