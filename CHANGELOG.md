@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Code signing policy with team roles and a privacy policy (`CODE_SIGNING.md`).
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
