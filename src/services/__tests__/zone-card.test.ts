@@ -6,7 +6,7 @@ import { ZoneCardSettingsPanel, ZoneCardView, ZoneHotkeyHint, useZoneCard } from
 import { hotkeyStatus, publishHotkeys } from "@/services/hotkey-state";
 import { AppStoreProvider } from "@/store/app-store";
 import { normalizeZoneCards } from "@/store/app-store";
-import { I18nProvider, setLocale } from "@/i18n";
+import { I18nProvider, setLocale, SUPPORTED_LOCALES } from "@/i18n";
 import type { ZoneData } from "@/domain/zones";
 import fixture from "./fixtures/zones/test-fixture.json";
 
@@ -48,6 +48,30 @@ describe("ZoneCardView", () => {
     await render(createElement(ZoneCardView, { area: { id: "TEST_FIXTURE_ZONE", level: 3 }, zone, locale: "de" }));
     expect(host.textContent).toContain("Testregel: Ausgang gegenüber dem Eingang");
     expect(host.textContent).toContain("Noch nicht im Spiel geprüft.");
+  });
+
+  it("names the directions in the language of the interface, on the compass and in the variants", async () => {
+    const letters = async (locale: (typeof SUPPORTED_LOCALES)[number]["value"]) => {
+      setLocale(locale);
+      const { host, render, unmount } = mount();
+      const variants = [{ ...zone.variants[0], entry: "E", exit: "SW" } as ZoneData["variants"][number]];
+      await render(createElement(ZoneCardView, { area: { id: "TEST_FIXTURE_ZONE", level: 3 }, zone: { ...zone, variants }, locale }));
+      const compass = [...host.querySelectorAll(".eb-zone-letter")].map((letter) => letter.textContent).join(" ");
+      const variant = host.querySelector(".eb-zone-variant-list span")?.textContent;
+      await unmount();
+      return { compass, variant };
+    };
+
+    // North, east, south, west.
+    const english = await letters("en");
+    expect(english.compass).toBe("N E S W");
+    expect(english.variant).toContain("E → SW");
+    const german = await letters("de");
+    expect(german.compass).toBe("N O S W");
+    expect(german.variant).toContain("O → SW");
+    expect((await letters("pt-BR")).compass).toBe("N L S O");
+    expect((await letters("ru")).variant).toContain("В → ЮЗ");
+    for (const { value } of SUPPORTED_LOCALES) expect(new Set((await letters(value)).compass.split(" ")).size, value).toBe(4);
   });
 
   it("says 'no data yet' for an unknown zone and for a known one without notes", async () => {
@@ -121,17 +145,17 @@ describe("useZoneCard", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  function Probe({ areaId, expose }: { areaId?: string; expose: (api: ReturnType<typeof useZoneCard>) => void }) {
-    expose(useZoneCard(areaId));
+  function Probe({ areaId, hasStatus, expose }: { areaId?: string; hasStatus: boolean; expose: (api: ReturnType<typeof useZoneCard>) => void }) {
+    expose(useZoneCard(areaId, hasStatus));
     return null;
   }
 
-  async function setup() {
+  async function setup(hasStatus = true) {
     let api!: ReturnType<typeof useZoneCard>;
     const { render } = mount();
-    const rerender = (areaId?: string) =>
-      render(createElement(AppStoreProvider, null, createElement(Probe, { areaId, expose: (next: typeof api) => (api = next) })));
-    await rerender("G1_1");
+    const rerender = (areaId?: string, hasStatus = true) =>
+      render(createElement(AppStoreProvider, null, createElement(Probe, { areaId, hasStatus, expose: (next: typeof api) => (api = next) })));
+    await rerender(hasStatus ? "G1_1" : undefined, hasStatus);
     return { rerender, get: () => api };
   }
 
@@ -144,6 +168,23 @@ describe("useZoneCard", () => {
     expect(get().visible).toBe(true);
     await act(async () => void vi.advanceTimersByTime(200));
     expect(get().visible).toBe(false);
+  });
+
+  it("does not take the first status of the log for a zone change", async () => {
+    // As in the overlay: no zone while the log is being read, then the zone the game is already in.
+    const { rerender, get } = await setup(false);
+    await rerender("G1_1");
+    expect(get().visible).toBe(false);
+    await rerender("G1_2");
+    expect(get().visible).toBe(true);
+  });
+
+  it("shows the card for the first zone after a status that had none", async () => {
+    const { rerender, get } = await setup(false);
+    await rerender(undefined);
+    expect(get().visible).toBe(false);
+    await rerender("G1_1");
+    expect(get().visible).toBe(true);
   });
 
   it("shows no card when entering a town and removes one that is open", async () => {

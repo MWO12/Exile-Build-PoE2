@@ -430,6 +430,23 @@ const es: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "Maldición",
   "challenge.group.optional": "Opcional",
   "challenge.gemGroupSlotNotes": "Sugerido para {{slot}} — reorganiza libremente",
+  "search.custom.full": "No se ha guardado: aquí ya hay {{max}} textos guardados. Borra uno primero o elige otro lugar.",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "E",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SO",
+  "zone.direction.W": "O",
+  "zone.direction.NW": "NO",
+  "hotkeyProblem.bare": "{{key}} necesita además Ctrl, Alt o Win: si no, la tecla dejaría de funcionar en el juego y en todos los demás programas.",
+
+  // ── Crash screen ──
+  "crash.heading": "Algo ha salido mal",
+  "crash.text": "No se pudo mostrar esta ventana. Vuelve a cargarla. Si no sirve, la causa puede ser una build guardada; elimínala aquí.",
+  "crash.reload": "Recargar",
+  "crash.unnamedBuild": "Build sin nombre",
+  "crash.overlay": "No se pudo mostrar el overlay. Mira la ventana principal.",
 };
 
 export default es;

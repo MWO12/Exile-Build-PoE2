@@ -430,6 +430,23 @@ const zhCN: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "诅咒",
   "challenge.group.optional": "可选",
   "challenge.gemGroupSlotNotes": "建议放在 {{slot}} — 可自由调整",
+  "search.custom.full": "未保存：这里已有 {{max}} 条已保存的文本。请先删除一条，或选择其他位置。",
+  "zone.direction.N": "北",
+  "zone.direction.NE": "东北",
+  "zone.direction.E": "东",
+  "zone.direction.SE": "东南",
+  "zone.direction.S": "南",
+  "zone.direction.SW": "西南",
+  "zone.direction.W": "西",
+  "zone.direction.NW": "西北",
+  "hotkeyProblem.bare": "{{key}} 还需要搭配 Ctrl、Alt 或 Win：否则该按键在游戏和其他所有程序中都会失效。",
+
+  // ── Crash screen ──
+  "crash.heading": "出了点问题",
+  "crash.text": "无法显示此窗口。请重新加载。如果仍然不行，原因可能是某个已保存的构筑，可在此处删除。",
+  "crash.reload": "重新加载",
+  "crash.unnamedBuild": "未命名构筑",
+  "crash.overlay": "无法显示悬浮窗。请查看主窗口。",
 };
 
 export default zhCN;

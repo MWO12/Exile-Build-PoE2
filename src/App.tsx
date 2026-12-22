@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
 import { I18nProvider } from "@/i18n";
 import { useClientLog } from "@/services/client-log";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ItemCheckBridge } from "@/components/poe2/ItemCheckBridge";
 import { PassiveSearchHotkey } from "@/components/poe2/NextPassiveCard";
 import { SearchTextsHotkey } from "@/components/poe2/SearchTexts";
@@ -90,7 +91,7 @@ function RoutedApp() {
   );
 }
 
-export default function App() {
+function AppContent() {
   // The popup only shows what the main window sends; without the store it never writes app state.
   if (isItemCheckWindow()) {
     return (
@@ -107,5 +108,14 @@ export default function App() {
         <RoutedApp />
       </AppStoreProvider>
     </I18nProvider>
+  );
+}
+
+export default function App() {
+  // Outside the store: after a crash the store is gone and cannot write a deleted build back.
+  return (
+    <ErrorBoundary windowKind={isItemCheckWindow() ? "item-check" : isOverlayWindow() ? "overlay" : "main"}>
+      <AppContent />
+    </ErrorBoundary>
   );
 }

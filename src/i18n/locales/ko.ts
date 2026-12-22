@@ -432,6 +432,23 @@ const ko: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "저주",
   "challenge.group.optional": "선택",
   "challenge.gemGroupSlotNotes": "{{slot}} 추천 — 자유롭게 재배치",
+  "search.custom.full": "저장되지 않았습니다. 이곳에는 이미 텍스트가 {{max}}개 저장되어 있습니다. 먼저 하나를 삭제하거나 다른 위치를 선택하세요.",
+  "zone.direction.N": "북",
+  "zone.direction.NE": "북동",
+  "zone.direction.E": "동",
+  "zone.direction.SE": "남동",
+  "zone.direction.S": "남",
+  "zone.direction.SW": "남서",
+  "zone.direction.W": "서",
+  "zone.direction.NW": "북서",
+  "hotkeyProblem.bare": "{{key}}에는 Ctrl, Alt 또는 Win이 함께 필요합니다. 그렇지 않으면 게임과 다른 모든 프로그램에서 이 키가 작동하지 않게 됩니다.",
+
+  // ── Crash screen ──
+  "crash.heading": "문제가 발생했습니다",
+  "crash.text": "이 창을 표시할 수 없습니다. 다시 불러오세요. 그래도 안 되면 저장된 빌드가 원인일 수 있으니 여기에서 삭제하세요.",
+  "crash.reload": "다시 불러오기",
+  "crash.unnamedBuild": "이름 없는 빌드",
+  "crash.overlay": "오버레이를 표시할 수 없습니다. 기본 창을 확인하세요.",
 };
 
 export default ko;

@@ -1,16 +1,35 @@
 const POB_COLOR_CODE_PATTERN = /\^(?:x[0-9a-fA-F]{6}|[0-9])/g;
 const POB_META_TAG_PATTERN = /\{[^}]+\}/g;
+/** Characters kept of a text from PoB, about 40 pages. Stored builds share a few MB of localStorage. */
+export const MAX_NOTES_LENGTH = 100_000;
 
 function normalizeLineBreaks(value: string) {
   return value.replace(/\r\n?/g, "\n");
 }
 
+/** Without a "}" behind it every "{" would search to the end of the line, so the rest is left out. */
+export function stripMetaTags(line: string) {
+  const end = line.lastIndexOf("}") + 1;
+  return line.slice(0, end).replace(POB_META_TAG_PATTERN, "") + line.slice(end);
+}
+
+/** A regex like `/[ \t]+$/` takes quadratic time on a long run of spaces. */
+function trimLineEnd(line: string) {
+  let end = line.length;
+  while (end > 0 && (line[end - 1] === " " || line[end - 1] === "\t")) end -= 1;
+  return line.slice(0, end);
+}
+
 export function sanitizePobNotes(value: string) {
   return normalizeLineBreaks(value)
     .replace(POB_COLOR_CODE_PATTERN, "")
-    .replace(/[ \t]+\n/g, "\n")
+    .split("\n")
+    .map(trimLineEnd)
+    .join("\n")
     .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .trim()
+    .slice(0, MAX_NOTES_LENGTH)
+    .trimEnd();
 }
 
 export function sanitizePobInlineText(value: string) {
@@ -181,7 +200,7 @@ export function parsePobItemDetailed(rawText: string): ParsedPobItemDetailed {
   let headerSkipped = 0;
 
   for (const raw of beforeImplicits) {
-    const clean = raw.replace(POB_META_TAG_PATTERN, "").replace(POB_COLOR_CODE_PATTERN, "").trim();
+    const clean = stripMetaTags(raw).replace(POB_COLOR_CODE_PATTERN, "").trim();
     if (!clean) continue;
     if (isMetaLine(clean)) continue;
 
@@ -207,7 +226,7 @@ export function parsePobItemDetailed(rawText: string): ParsedPobItemDetailed {
       return [];
     }
 
-    const text = rawLine.replace(POB_META_TAG_PATTERN, "").replace(POB_COLOR_CODE_PATTERN, "").trim();
+    const text = stripMetaTags(rawLine).replace(POB_COLOR_CODE_PATTERN, "").trim();
 
     if (!text || isMetaLine(text)) {
       return [];

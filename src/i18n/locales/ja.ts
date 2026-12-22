@@ -439,6 +439,23 @@ const ja: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "カース",
   "challenge.group.optional": "任意",
   "challenge.gemGroupSlotNotes": "{{slot}} 用の推奨 — 自由に組み替え可",
+  "search.custom.full": "保存されませんでした。ここにはすでに{{max}}件のテキストが保存されています。先に1件削除するか、別の保存先を選んでください。",
+  "zone.direction.N": "北",
+  "zone.direction.NE": "北東",
+  "zone.direction.E": "東",
+  "zone.direction.SE": "南東",
+  "zone.direction.S": "南",
+  "zone.direction.SW": "南西",
+  "zone.direction.W": "西",
+  "zone.direction.NW": "北西",
+  "hotkeyProblem.bare": "{{key}} には Ctrl、Alt、Win のいずれかも必要です。ないと、ゲームや他のすべてのプログラムでこのキーが使えなくなります。",
+
+  // ── Crash screen ──
+  "crash.heading": "問題が発生しました",
+  "crash.text": "このウィンドウを表示できませんでした。再読み込みしてください。直らない場合は保存済みのビルドが原因の可能性があります。ここで削除できます。",
+  "crash.reload": "再読み込み",
+  "crash.unnamedBuild": "名前のないビルド",
+  "crash.overlay": "オーバーレイを表示できませんでした。メインウィンドウを確認してください。",
 };
 
 export default ja;

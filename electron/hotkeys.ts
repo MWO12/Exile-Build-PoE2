@@ -28,10 +28,11 @@ export type HotkeyConfig = Record<HotkeyAction, string>;
 
 /**
  * Why a hotkey does nothing: `refused` by the OS (another program holds it), `invalid` as a key
- * combination, `reserved` for the game, or a `duplicate` of the hotkey of `other`.
+ * combination, `bare` without the modifier the key needs, `reserved` for the game, or a `duplicate`
+ * of the hotkey of `other`.
  */
 export interface HotkeyProblem {
-  reason: "refused" | "invalid" | "reserved" | "duplicate";
+  reason: "refused" | "invalid" | "bare" | "reserved" | "duplicate";
   other?: HotkeyAction;
 }
 
@@ -39,7 +40,7 @@ export interface HotkeyProblem {
 export interface HotkeyRejection {
   action: HotkeyAction;
   accelerator: string;
-  reason: "invalid" | "reserved" | "duplicate";
+  reason: "invalid" | "bare" | "reserved" | "duplicate";
   other?: HotkeyAction;
 }
 
@@ -139,6 +140,19 @@ export function isBindableAccelerator(accelerator: string) {
   return canonical !== null && KEYS.has(canonical.split("+").at(-1)!);
 }
 
+/** The keys that type and steer nothing, so taking them from the game and other programs does no harm. */
+const SAFE_ALONE = /^(f\d+|volume\w+|media\w+)$/;
+
+/**
+ * A global hotkey takes its key from every program, so a bare A or Enter could no longer be typed
+ * anywhere. Shift alone still types. AltGr does not count either: Electron drops it and would bind the bare key.
+ */
+export function needsModifier(accelerator: string) {
+  const parts = canonicalAccelerator(accelerator)?.split("+");
+  if (!parts) return false;
+  return !SAFE_ALONE.test(parts.at(-1)!) && !["ctrl", "alt", "super"].some((modifier) => parts.includes(modifier));
+}
+
 /** The game's own copy, search and paste. The item check and the search texts depend on them. */
 const RESERVED = new Set(["ctrl+c", "ctrl+f", "ctrl+v"]);
 
@@ -160,7 +174,7 @@ export function parseSavedHotkeys(data: unknown): Partial<HotkeyConfig> {
 
 export interface HotkeyPlan {
   config: HotkeyConfig;
-  /** What to bind. Impossible and reserved keys and the second use of a key are not in here. */
+  /** What to bind. Impossible, bare and reserved keys and the second use of a key are not in here. */
   bind: Array<[HotkeyAction, string]>;
   problems: HotkeyState["problems"];
 }
@@ -184,6 +198,7 @@ export function planHotkeys(saved: Partial<HotkeyConfig>): HotkeyPlan {
     const owner = canonical === null ? undefined : owners.get(canonical);
 
     if (!isBindableAccelerator(accelerator)) plan.problems[action] = { reason: "invalid" };
+    else if (needsModifier(accelerator)) plan.problems[action] = { reason: "bare" };
     else if (isReservedAccelerator(accelerator)) plan.problems[action] = { reason: "reserved" };
     else if (owner) plan.problems[action] = { reason: "duplicate", other: owner };
     else {
@@ -196,8 +211,8 @@ export function planHotkeys(saved: Partial<HotkeyConfig>): HotkeyPlan {
 }
 
 /**
- * The player's change to one hotkey. A key that cannot be bound, one the game needs, or one another
- * action has, is turned down and everything stays as it was.
+ * The player's change to one hotkey. A key that cannot be bound, one that needs a modifier, one the
+ * game needs, or one another action has, is turned down and everything stays as it was.
  */
 export function changeHotkey(
   saved: Partial<HotkeyConfig>,
@@ -206,6 +221,7 @@ export function changeHotkey(
 ): { saved: Partial<HotkeyConfig> } | { rejected: HotkeyRejection } {
   if (!ACTIONS.includes(action) || typeof accelerator !== "string") throw new Error("Unknown hotkey");
   if (accelerator && !isBindableAccelerator(accelerator)) return { rejected: { action, accelerator, reason: "invalid" } };
+  if (needsModifier(accelerator)) return { rejected: { action, accelerator, reason: "bare" } };
   if (isReservedAccelerator(accelerator)) return { rejected: { action, accelerator, reason: "reserved" } };
 
   const config = { ...DEFAULT_HOTKEYS, ...saved };

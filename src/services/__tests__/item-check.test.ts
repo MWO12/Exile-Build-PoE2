@@ -16,6 +16,7 @@ import {
   statMatches,
 } from "@/services/item-check";
 import { normalizeStat } from "@/services/item-text";
+import { baseNames } from "@/services/search-texts";
 
 /** The item check of P9: real item texts against priorities and PoB2 builds. */
 
@@ -209,6 +210,42 @@ describe("checking an item", () => {
     const result = check("rare-sceptre", lich, createInitialProgress(lich));
     expect(result.slot).toBe("Weapon 1");
     expect(result.typeCheck).toEqual({ planned: "Wand", item: "Sceptre", ok: false });
+  });
+
+  describe("staves", () => {
+    const staff = (base: string) =>
+      ["Item Class: Staves", "Rarity: Rare", "Doom Pillar", base, "--------", "Item Level: 60", "--------", "+20 to maximum Mana"].join("\r\n");
+    const planning = (bySlot: Record<string, string>): Build => {
+      const pob = lich.pob!;
+      const template = pob.items.find((entry) => entry.slot === "Weapon 1")!;
+      const items = Object.entries(bySlot).map(([slot, baseType]) => ({ ...template, slot, title: "Test", baseType, rawText: "" }));
+      return { ...lich, pob: { ...pob, items } };
+    };
+
+    it("are not the same type as quarterstaves", () => {
+      const build = planning({ "Weapon 1": "Hefty Quarterstaff" });
+      expect(checkItemText(staff("Dark Staff"), { build })?.typeCheck).toEqual({ planned: "Quarterstaff", item: "Staff", ok: false });
+      expect(checkItemText(staff("Gothic Quarterstaff"), { build })?.typeCheck?.ok).toBe(true);
+    });
+
+    it("go to the slot that plans the same kind", () => {
+      const build = planning({ "Weapon 1": "Hefty Quarterstaff", "Weapon 1 Swap": "Dark Staff" });
+      expect(checkItemText(staff("Roaring Staff"), { build })?.slot).toBe("Weapon 1 Swap");
+      expect(checkItemText(staff("Gothic Quarterstaff"), { build })?.slot).toBe("Weapon 1");
+    });
+
+    it("leave armour as it was: one shared defence is enough", () => {
+      const build = planning({ Helmet: baseNames("Helmet", "Armour/Evasion", 60)[0] });
+      const helmet = (subType: string) => staff(baseNames("Helmet", subType, 60)[0]);
+      expect(checkItemText(helmet("Armour"), { build })?.typeCheck?.ok).toBe(true);
+      expect(checkItemText(helmet("Energy Shield"), { build })?.typeCheck?.ok).toBe(false);
+    });
+  });
+
+  it("counts both resistances of a double line, chaos included", () => {
+    const ring = ["Item Class: Rings", "Rarity: Rare", "Doom Loop", "Iron Ring", "--------", "Item Level: 60", "--------"];
+    const lines = ["+13% to Fire and Chaos Resistances", "+10% to Cold and Lightning Resistances", "+5% to Chaos Resistance"];
+    expect(checkItemText([...ring, ...lines].join("\r\n"), {})?.resistances).toEqual({ fire: 13, chaos: 18, cold: 10, lightning: 10 });
   });
 
   it("compares the level requirement with the character's level", () => {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { execFile } from "node:child_process";
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
@@ -29,6 +30,7 @@ import { ITEM_POPUP_POSITIONS, ItemClipboardWatcher, type ItemPopupPosition, mov
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
 import { downloadPobText } from "./pob-download";
 import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
+import { isExternalHttpUrl, isSamePage, reachableBounds } from "./window-guard";
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -406,6 +408,15 @@ function queueAutomaticPoeAssetSync(force = false) {
   return poeAssetsSyncPromise;
 }
 
+function rendererIndexPath() {
+  return path.join(__dirname, "../dist/index.html");
+}
+
+/** The only page the app's windows may show. */
+function rendererUrl() {
+  return app.isPackaged ? pathToFileURL(rendererIndexPath()).href : devServerUrl;
+}
+
 function loadRendererWindow(window: BrowserWindow, hash = "") {
   if (!app.isPackaged) {
     const url = hash ? `${devServerUrl}/#${hash}` : devServerUrl;
@@ -413,8 +424,7 @@ function loadRendererWindow(window: BrowserWindow, hash = "") {
     return;
   }
 
-  const indexPath = path.join(__dirname, "../dist/index.html");
-  void window.loadFile(indexPath, { hash });
+  void window.loadFile(rendererIndexPath(), { hash });
 }
 
 function trayIconPath() {
@@ -423,10 +433,6 @@ function trayIconPath() {
   }
 
   return path.join(app.getAppPath(), "build/icon.ico");
-}
-
-function isExternalHttpUrl(value: string) {
-  return /^https?:\/\//i.test(value);
 }
 
 function attachExternalLinkHandlers(window: BrowserWindow) {
@@ -439,12 +445,16 @@ function attachExternalLinkHandlers(window: BrowserWindow) {
   });
 
   window.webContents.on("will-navigate", (event, url) => {
-    if (!isExternalHttpUrl(url)) {
+    // A reload, by the app or by Vite's hot reload. Hash routes do not get here.
+    if (isSamePage(url, rendererUrl())) {
       return;
     }
 
     event.preventDefault();
-    void shell.openExternal(url);
+
+    if (isExternalHttpUrl(url)) {
+      void shell.openExternal(url);
+    }
   });
 }
 
@@ -865,13 +875,16 @@ function rebuildTrayMenu() {
 }
 
 function createMainWindow() {
-  const persisted = readWindowState();
+  const savedBounds = reachableBounds(
+    readWindowState().mainBounds,
+    screen.getAllDisplays().map((display) => display.workArea),
+  );
 
   mainWindow = new BrowserWindow({
-    width: persisted.mainBounds?.width ?? 1460,
-    height: persisted.mainBounds?.height ?? 920,
-    x: persisted.mainBounds?.x,
-    y: persisted.mainBounds?.y,
+    width: savedBounds?.width ?? 1460,
+    height: savedBounds?.height ?? 920,
+    x: savedBounds?.x,
+    y: savedBounds?.y,
     minWidth: 1180,
     minHeight: 780,
     backgroundColor: "#14110f",

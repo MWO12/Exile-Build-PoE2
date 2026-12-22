@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { NumberField } from "@/components/poe2/NumberField";
 import type { PobTreeSpec } from "@/domain/models";
 import type { Direction, ZoneData, ZoneShape, ZoneVariant } from "@/domain/zones";
 import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
@@ -53,15 +54,16 @@ export function VariantSchema({ variant, label }: { variant: ZoneVariant; label:
 }
 
 function Compass({ label }: { label: string }) {
+  const { t } = useI18n();
   return (
     <svg aria-label={label} className="eb-zone-compass" role="img" viewBox="-20 -20 40 40">
       <title>{label}</title>
       <circle className="eb-zone-box" cx="0" cy="0" r="12" />
       <path className="eb-zone-head" d="M0 -9 L0 9 M-9 0 L9 0" />
-      <text className="eb-zone-letter" textAnchor="middle" x="0" y="-13.5">N</text>
-      <text className="eb-zone-letter" textAnchor="middle" x="15.5" y="1.5">O</text>
-      <text className="eb-zone-letter" textAnchor="middle" x="0" y="19">S</text>
-      <text className="eb-zone-letter" textAnchor="middle" x="-15.5" y="1.5">W</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="0" y="-13.5">{t("zone.direction.N")}</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="15.5" y="1.5">{t("zone.direction.E")}</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="0" y="19">{t("zone.direction.S")}</text>
+      <text className="eb-zone-letter" textAnchor="middle" x="-15.5" y="1.5">{t("zone.direction.W")}</text>
     </svg>
   );
 }
@@ -131,13 +133,16 @@ export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardVie
               </div>
               <ul className="eb-zone-variant-list">
                 {zone.variants.map((variant) => {
-                  const label = t("zone.variantLabel", { id: variant.id, entry: variant.entry, exit: variant.exit });
+                  // The same letters as on the compass.
+                  const entry = t(`zone.direction.${variant.entry}`);
+                  const exit = t(`zone.direction.${variant.exit}`);
+                  const label = t("zone.variantLabel", { id: variant.id, entry, exit });
                   const note = pick(variant.note_de, variant.note_en);
                   return (
                     <li key={variant.id}>
                       <VariantSchema label={label} variant={variant} />
                       <span>
-                        <strong>{variant.id}</strong> {variant.entry} → {variant.exit}, {t(`zone.shape.${variant.shape}` as TranslationKey)}
+                        <strong>{variant.id}</strong> {entry} → {exit}, {t(`zone.shape.${variant.shape}` as TranslationKey)}
                         {note && <em> {note}</em>}
                       </span>
                     </li>
@@ -199,9 +204,10 @@ export function ZoneCardView({ area, zone, specs, locale, onClose }: ZoneCardVie
 /**
  * The card follows the zone from the log: it appears after a change to a campaign zone, goes after the
  * configured time, and the hotkey shows or hides it. `visible` starts false, so opening the overlay
- * with the game already in a zone shows nothing by itself.
+ * with the game already in a zone shows nothing by itself. `hasStatus` is false until the log has been
+ * read; the zone is unknown before that.
  */
-export function useZoneCard(areaId: string | undefined) {
+export function useZoneCard(areaId: string | undefined, hasStatus: boolean) {
   const { state } = useAppStore();
   const { enabled, seconds } = state.zoneCards;
   const [visible, setVisible] = useState(false);
@@ -221,6 +227,7 @@ export function useZoneCard(areaId: string | undefined) {
   latest.current = { show, hide, visible };
 
   useEffect(() => {
+    if (!hasStatus) return;
     // The first status is where the game already is, not a zone change.
     if (previous.current === null) {
       previous.current = { id: areaId };
@@ -231,7 +238,7 @@ export function useZoneCard(areaId: string | undefined) {
     if (!areaId || isSafeArea(areaId)) return hide();
     if (enabled) show();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [areaId, enabled]);
+  }, [areaId, hasStatus, enabled]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -279,13 +286,7 @@ export function ZoneCardSettingsPanel() {
       </label>
       <label className="eb-next-count">
         <span>{t("zone.settings.seconds")}</span>
-        <input
-          max={60}
-          min={3}
-          onChange={(event) => actions.setZoneCardSettings({ seconds: Number(event.target.value) })}
-          type="number"
-          value={seconds}
-        />
+        <NumberField max={60} min={3} onChange={(value) => actions.setZoneCardSettings({ seconds: value })} value={seconds} />
       </label>
     </section>
   );

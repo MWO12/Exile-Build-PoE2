@@ -17,6 +17,12 @@ const press = (key: string, keyCode: number, modifiers: Partial<KeyboardEvent> =
   acceleratorFromKey({ key, keyCode, ctrlKey: true, shiftKey: true, altKey: false, metaKey: false, ...modifiers });
 
 describe("acceleratorFromKey", () => {
+  it("records the Windows key as itself, and Cmd as Ctrl on a Mac", () => {
+    const press = { key: "k", keyCode: 75, ctrlKey: false, shiftKey: false, altKey: false, metaKey: true };
+    expect(acceleratorFromKey(press, false)).toBe("Super+K");
+    expect(acceleratorFromKey(press, true)).toBe("CommandOrControl+K");
+  });
+
   it("spells letters, named keys and modifiers as Electron does", () => {
     expect(press("Y", 89)).toBe("CommandOrControl+Shift+Y");
     expect(press("ArrowUp", 38, { shiftKey: false, altKey: true })).toBe("CommandOrControl+Alt+Up");
@@ -69,6 +75,9 @@ describe("texts", () => {
     );
     expect(describeHotkeyRejection(t, { action: "zone-card", accelerator: "CommandOrControl+C", reason: "reserved" })).toContain(
       "Ctrl + C is never taken",
+    );
+    expect(describeHotkeyRejection(t, { action: "zone-card", accelerator: "A", reason: "bare" })).toBe(
+      'A needs Ctrl, Alt or Win as well: otherwise the key would stop working in the game and in every other program. The hotkey for "Zone card" was not changed.',
     );
   });
 });

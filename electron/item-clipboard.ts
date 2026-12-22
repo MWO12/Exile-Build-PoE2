@@ -59,8 +59,8 @@ export class ItemClipboardWatcher {
     if (this.handle !== null) return;
     const generation = ++this.generation;
     this.lastFingerprint = null;
-    void this.read().then(({ fingerprint: current }) => {
-      if (generation === this.generation && this.lastFingerprint === null) this.lastFingerprint = current;
+    void this.read().then((content) => {
+      if (content && generation === this.generation && this.lastFingerprint === null) this.lastFingerprint = content.fingerprint;
     });
     const schedule = this.options.setInterval ?? ((handler, ms) => setInterval(handler, ms));
     this.handle = schedule(() => void this.poll(), this.options.intervalMs ?? ITEM_CLIPBOARD_POLL_MS);
@@ -86,7 +86,10 @@ export class ItemClipboardWatcher {
     const generation = this.generation;
     this.reading = true;
     try {
-      const { text, fingerprint: current } = await this.read();
+      const content = await this.read();
+      // Another program holds the clipboard: nothing is known about it, so the last text stays the last one.
+      if (!content) return;
+      const { text, fingerprint: current } = content;
       // Not yet primed: the first read after the start only learns what was there before.
       if (generation !== this.generation || this.lastFingerprint === null) {
         if (generation === this.generation) this.lastFingerprint = current;
@@ -100,12 +103,13 @@ export class ItemClipboardWatcher {
     }
   }
 
-  private async read(): Promise<{ text: string; fingerprint: string }> {
+  /** Null when the clipboard could not be read, which is not the same as empty. */
+  private async read(): Promise<{ text: string; fingerprint: string } | null> {
     let text = "";
     try {
       text = (await this.options.readText()) ?? "";
     } catch {
-      text = "";
+      return null;
     }
     if (typeof text !== "string") text = "";
     // Long content is neither hashed in full nor passed on.

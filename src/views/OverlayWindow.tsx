@@ -29,7 +29,7 @@ export function OverlayWindow() {
   const [showNextPassive, setShowNextPassive] = useState(false);
   const [copySignal, setCopySignal] = useState(0);
   const [showSearchTexts, setShowSearchTexts] = useState(false);
-  const zoneCard = useZoneCard(clientLog?.area?.id);
+  const zoneCard = useZoneCard(clientLog?.area?.id, !!clientLog?.isFound);
   const minibarRef = useRef<HTMLDivElement>(null);
   // Read by the hotkey listener, which is registered once.
   const minimizedRef = useRef(minimized);

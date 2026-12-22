@@ -217,7 +217,11 @@ export function effectivePriorities(
  * without numbers ("maximum Life") matches every line that contains it.
  */
 export function statMatches(key: string, template: string): boolean {
-  const line = normalizeStat(template);
+  return matchesNormalized(key, normalizeStat(template));
+}
+
+/** `statMatches` for a line that is normalized already. */
+function matchesNormalized(key: string, line: string): boolean {
   if (key === line) return true;
   return !key.includes("#") && key.length >= 3 && line.includes(key);
 }
@@ -287,11 +291,26 @@ export interface ItemCheckContext {
   progress?: UserProgress;
 }
 
-function describeBase(base: ItemBase | undefined, itemClass: string) {
-  if (!base) return itemClass;
+type BaseKind = Pick<ItemBase, "type" | "subType">;
+
+/** The data gives quarterstaves the type of caster staves; only the subtype tells them apart. */
+const isQuarterstaff = (base: BaseKind) => base.type === "Staff" && base.subType === "Warstaff";
+
+/** Same type of item. Defences of armour and kinds of flasks do not count here. */
+export function isSameType(a: BaseKind, b: BaseKind): boolean {
+  return a.type === b.type && isQuarterstaff(a) === isQuarterstaff(b);
+}
+
+/** The name of a base type, with the defences of armour. */
+export function baseTypeLabel(base: BaseKind): string {
+  if (isQuarterstaff(base)) return "Quarterstaff";
   return base.subType && !["Life", "Mana"].includes(base.subType) && base.subType !== "Radius"
     ? `${base.type} (${base.subType})`
     : base.type;
+}
+
+function describeBase(base: ItemBase | undefined, itemClass: string) {
+  return base ? baseTypeLabel(base) : itemClass;
 }
 
 const DEFENCES = ["Armour", "Evasion", "Energy Shield"];
@@ -300,7 +319,7 @@ const DEFENCES = ["Armour", "Evasion", "Energy Shield"];
 function compareTypes(planned: ItemBase | undefined, item: ParsedItem): ItemCheckResult["typeCheck"] {
   if (!planned || !item.base) return undefined;
 
-  let ok = planned.type === item.base.type;
+  let ok = isSameType(planned, item.base);
   if (ok && planned.subType && item.base.subType) {
     const plannedDefences = DEFENCES.filter((defence) => planned.subType!.split("/").includes(defence));
     const itemDefences = DEFENCES.filter((defence) => item.base!.subType!.split("/").includes(defence));
@@ -318,7 +337,7 @@ function plannedBase(item: PobItem | undefined): ItemBase | undefined {
 }
 
 const RESISTANCE = /^\+?#% to (Fire|Cold|Lightning|Chaos) Resistance$/i;
-const TWO_RESISTANCES = /^\+?#% to (Fire|Cold|Lightning) and (Fire|Cold|Lightning) Resistances$/i;
+const TWO_RESISTANCES = /^\+?#% to (Fire|Cold|Lightning|Chaos) and (Fire|Cold|Lightning|Chaos) Resistances$/i;
 const ALL_ELEMENTAL = /^\+?#% to all Elemental Resistances$/i;
 
 function sumResistances(mods: ItemMod[]): ItemCheckResult["resistances"] {
@@ -359,7 +378,9 @@ function evaluateSlot(item: ParsedItem, priorities: EffectivePriority[]) {
   }));
 
   const lines: ItemCheckLine[] = item.mods.map((mod) => {
-    const index = priorities.findIndex((priority) => statMatches(priority.key, mod.template));
+    // Once per line, not per priority: a made-up text can have thousands of lines.
+    const normalized = normalizeStat(mod.template);
+    const index = priorities.findIndex((priority) => matchesNormalized(priority.key, normalized));
     const line: ItemCheckLine = {
       text: mod.text,
       kind: mod.kind,
@@ -419,7 +440,7 @@ export function checkItem(item: ParsedItem, { build, progress }: ItemCheckContex
     const { counts } = evaluation;
     // A wand belongs where the build plans a wand, even if the focus slot has more matching stats.
     const planned = plannedBase(pobItemInSlot(build?.pob, slot));
-    const typeScore = planned && item.base && planned.type === item.base.type ? 5000 : 0;
+    const typeScore = planned && item.base && isSameType(planned, item.base) ? 5000 : 0;
     const score =
       typeScore +
       counts.requiredMet * 1000 +

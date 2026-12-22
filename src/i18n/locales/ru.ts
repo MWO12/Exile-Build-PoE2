@@ -430,6 +430,23 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "Проклятие",
   "challenge.group.optional": "Необязательно",
   "challenge.gemGroupSlotNotes": "Предложено для слота {{slot}} — меняй свободно",
+  "search.custom.full": "Не сохранено: здесь уже максимум текстов ({{max}}). Сначала удали один или выбери другое место.",
+  "zone.direction.N": "С",
+  "zone.direction.NE": "СВ",
+  "zone.direction.E": "В",
+  "zone.direction.SE": "ЮВ",
+  "zone.direction.S": "Ю",
+  "zone.direction.SW": "ЮЗ",
+  "zone.direction.W": "З",
+  "zone.direction.NW": "СЗ",
+  "hotkeyProblem.bare": "Для {{key}} нужен ещё Ctrl, Alt или Win: иначе клавиша перестанет работать в игре и во всех других программах.",
+
+  // ── Crash screen ──
+  "crash.heading": "Что-то пошло не так",
+  "crash.text": "Не удалось показать это окно. Перезагрузите его. Если не поможет, причиной может быть сохранённый билд; удалите его здесь.",
+  "crash.reload": "Перезагрузить",
+  "crash.unnamedBuild": "Билд без названия",
+  "crash.overlay": "Не удалось показать оверлей. Проверьте главное окно.",
 };
 
 export default ru;

@@ -437,6 +437,23 @@ const ptBR: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "Curse",
   "challenge.group.optional": "Opcional",
   "challenge.gemGroupSlotNotes": "Sugerido para {{slot}} — reorganiza à vontade",
+  "search.custom.full": "Não foi salvo: já há {{max}} textos salvos aqui. Exclua um primeiro ou escolha outro lugar.",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "L",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SO",
+  "zone.direction.W": "O",
+  "zone.direction.NW": "NO",
+  "hotkeyProblem.bare": "{{key}} também precisa de Ctrl, Alt ou Win: sem isso, a tecla deixaria de funcionar no jogo e em todos os outros programas.",
+
+  // ── Crash screen ──
+  "crash.heading": "Algo deu errado",
+  "crash.text": "Não foi possível mostrar esta janela. Recarregue-a. Se não resolver, a causa pode ser uma build salva; exclua-a aqui.",
+  "crash.reload": "Recarregar",
+  "crash.unnamedBuild": "Build sem nome",
+  "crash.overlay": "Não foi possível mostrar o overlay. Veja a janela principal.",
 };
 
 export default ptBR;

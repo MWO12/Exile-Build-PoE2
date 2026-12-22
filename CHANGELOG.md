@@ -40,6 +40,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- One broken stored build no longer deletes all builds. The app keeps a copy of what it could not read, and a crash
+  screen lets you delete the build at fault.
+- Base search texts were missing for high-level characters.
+- Quarterstaves and caster staves counted as the same type in the item check and the search texts.
+- Seconds and search length can be typed normally.
+- A single key such as A or Enter can no longer be taken as a hotkey, and the Windows key is recorded as itself.
+- The item popup no longer appears twice when the clipboard was busy for a moment.
+- A custom search text is no longer lost when the list it is moved to is full.
+- The zone card does not appear at the first log status, and the compass uses the language of the app.
+- A window saved on a screen that is gone opens on one that is there.
 - Gear tab: the whole window could be scrolled into empty space.
 - Hotkeys: the number pad and the `<` key were recorded as another key; an invalid entry in `hotkeys.json`
   could take a single key away from the game. Both are now bound correctly or reported.
@@ -63,6 +73,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- A crafted build code could leave the app empty on every start.
+- Very long item texts, item names and notes no longer freeze the app.
+- Windows cannot navigate away from the app's own page; only http(s) links open, in the browser.
 - Link import only contacts the build-sharing sites listed in the README, over https, also after
   redirects (each hop is checked); links to other sites are refused. A download must finish within
   30 seconds and may be at most 5 MB. The content security policy also sets `object-src 'none'`,

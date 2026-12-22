@@ -279,6 +279,36 @@ describe("base types", () => {
     expect(names.every((name) => name.length > 3)).toBe(true);
   });
 
+  it("still name the best bases at the highest levels", () => {
+    expect(baseNames("Bow", undefined, 100)[0]).toBe(baseNames("Bow", undefined, 85)[0]);
+    for (const type of ["Bow", "Wand", "Sceptre", "Staff", "Focus", "Crossbow", "Spear", "Flail"]) {
+      expect(baseNames(type, undefined, 100).length, type).toBeGreaterThan(0);
+    }
+    expect(baseNames("Staff", "Warstaff", 100)).toContain("Aegis Quarterstaff");
+    expect(baseNames("Body Armour", "Armour/Evasion/Energy Shield", 100).length).toBeGreaterThan(0);
+    // The bound stops at the highest base, it does not open up to the low ones.
+    expect(baseNames("Wand", undefined, 100)).toEqual(baseNames("Wand", undefined, 61));
+  });
+
+  it("keep quarterstaves and caster staves apart", () => {
+    const caster = baseNames("Staff", undefined, 60);
+    const quarter = baseNames("Staff", "Warstaff", 60);
+    expect(caster).toContain("Dark Staff");
+    expect(caster.some((name) => name.includes("Quarterstaff"))).toBe(false);
+    expect(quarter.length).toBeGreaterThan(0);
+    expect(quarter.every((name) => name.includes("Quarterstaff"))).toBe(true);
+
+    const pob = stormweaver.pob!;
+    const planned = { ...pob.items.find((item) => item.slot === "Weapon 1")!, title: "Test", baseType: "Hefty Quarterstaff" };
+    const build = { ...stormweaver, pob: { ...pob, items: [planned] } };
+    const bases = generateSearchEntries({ build, progress: { ...createInitialProgress(build), playerLevel: 60 } }).filter(
+      (entry) => entry.kind === "base",
+    );
+    expect(bases.length).toBeGreaterThan(0);
+    expect(bases.every((entry) => entry.baseType === "Quarterstaff")).toBe(true);
+    expect(bases.map((entry) => entry.text).join()).not.toContain("Dark Staff");
+  });
+
   it("add an entry for each planned weapon and armour base", () => {
     const entries = generateSearchEntries({ build: stormweaver, progress: { ...createInitialProgress(stormweaver), playerLevel: 60 } });
     const bases = entries.filter((entry) => entry.kind === "base");

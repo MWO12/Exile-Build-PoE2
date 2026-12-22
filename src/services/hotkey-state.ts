@@ -71,7 +71,7 @@ export type HotkeyStatus =
 
 /** "Ctrl + Shift + J" for display. */
 export function displayAccelerator(accelerator: string) {
-  return accelerator.replace(/CommandOrControl/g, "Ctrl").replace(/\+/g, " + ");
+  return accelerator.replace(/CommandOrControl/g, "Ctrl").replace(/Super/g, "Win").replace(/\+/g, " + ");
 }
 
 export function hotkeyStatus(state: HotkeyState, action: HotkeyAction): HotkeyStatus {
@@ -118,7 +118,7 @@ const KEY_CODES: Record<number, string> = {
 type KeyPress = Pick<KeyboardEvent, "key" | "keyCode" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">;
 
 /** The pressed combination in Electron's spelling; null while only modifiers are down. */
-export function acceleratorFromKey(event: KeyPress): string | null {
+export function acceleratorFromKey(event: KeyPress, isMac = /^Mac/.test(navigator.platform)): string | null {
   if (["Control", "Shift", "Alt", "AltGraph", "Meta"].includes(event.key)) return null;
 
   const { keyCode } = event;
@@ -129,7 +129,9 @@ export function acceleratorFromKey(event: KeyPress): string | null {
     character ?? numpadDigit ?? KEY_CODES[keyCode] ?? NAMED_KEYS[event.key] ?? (event.key.length === 1 ? event.key.toUpperCase() : event.key);
 
   return [
-    (event.ctrlKey || event.metaKey) && "CommandOrControl",
+    (event.ctrlKey || (isMac && event.metaKey)) && "CommandOrControl",
+    // The Windows key is a modifier of its own; only on a Mac does Cmd stand in for Ctrl.
+    event.metaKey && !isMac && "Super",
     event.shiftKey && "Shift",
     event.altKey && "Alt",
     key,

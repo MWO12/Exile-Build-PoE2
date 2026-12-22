@@ -54,8 +54,13 @@ export const ASCENDANCY_BY_CLASS_ID: Record<string, Record<string, string>> = Ob
 
 export const CLASS_IDS = Object.keys(CLASS_ID_TO_NAME);
 
+/** Ids come from imported text: `table["__proto__"]` must be unknown, not `Object.prototype`. */
+function lookup<T>(table: Record<string, T> | undefined, key: string | undefined): T | undefined {
+  return table && key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
+}
+
 export function ascendancyIdsForClass(classId: string): string[] {
-  return Object.keys(ASCENDANCY_BY_CLASS_ID[classId] ?? {});
+  return Object.keys(lookup(ASCENDANCY_BY_CLASS_ID, classId) ?? {});
 }
 
 const ASCENDANCY_BY_INTERNAL_ID = new Map(
@@ -85,10 +90,10 @@ export interface SpecClassAttributes {
 export function resolveSpecClass(spec: SpecClassAttributes): { className?: string; ascendancy?: string } {
   const classId =
     spec.classInternalId ||
-    LEGACY_CLASS_IDS[spec.treeVersion ?? ""]?.[spec.classId ?? ""] ||
+    lookup(lookup(LEGACY_CLASS_IDS, spec.treeVersion), spec.classId) ||
     spec.classId ||
     "";
-  const className = CLASS_ID_TO_NAME[classId];
+  const className = lookup(CLASS_ID_TO_NAME, classId);
 
   if (spec.ascendancyInternalId !== undefined) {
     return {
@@ -99,6 +104,6 @@ export function resolveSpecClass(spec: SpecClassAttributes): { className?: strin
 
   return {
     className,
-    ascendancy: spec.ascendClassId === "0" ? "" : ASCENDANCY_BY_CLASS_ID[classId]?.[spec.ascendClassId ?? ""],
+    ascendancy: spec.ascendClassId === "0" ? "" : lookup(lookup(ASCENDANCY_BY_CLASS_ID, classId), spec.ascendClassId),
   };
 }

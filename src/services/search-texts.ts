@@ -25,7 +25,7 @@
 
 import baseData from "@/data/poe2/base-items.json";
 import type { Build, CustomSearch, SearchTextSettings, PobItem, UserProgress } from "@/domain/models";
-import { effectivePriorities, ITEM_CHECK_SLOTS, type EffectivePriority } from "@/services/item-check";
+import { baseTypeLabel, effectivePriorities, isSameType, ITEM_CHECK_SLOTS, type EffectivePriority } from "@/services/item-check";
 import { findBaseByName, findBaseInLine } from "@/services/item-text";
 import { SEARCH_MAX_LENGTH, SYNTAX } from "@/services/passive-search";
 import { getActivePobItemSet } from "@/services/pob-selectors";
@@ -295,16 +295,19 @@ function plannedBase(item: PobItem) {
   return (item.baseType && findBaseByName(item.baseType)) || findBaseInLine(item.title);
 }
 
-/** Names of the bases of one type around the character's level, highest requirement first. */
+/**
+ * Names of the bases of one type around the character's level, highest requirement first. Without a
+ * subtype armour of any defence counts, and `Staff` means caster staves. The lower bound stops at the
+ * highest base there is, so a high-level character still gets the best ones.
+ */
 export function baseNames(type: string, subType: string | undefined, level: number): string[] {
-  const near = BASES.filter(
+  const ofType = BASES.filter(
     (base) =>
-      base.type === type &&
-      (!subType || base.subType === subType) &&
-      base.level <= level + LEVEL_ABOVE &&
-      base.level >= level - LEVEL_BELOW &&
-      !/^Runeforged /.test(base.name),
+      isSameType(base, { type, subType }) && (!subType || base.subType === subType) && !/^Runeforged /.test(base.name),
   );
+  const highest = ofType.reduce((max, base) => Math.max(max, base.level), 0);
+  const lowest = Math.min(level, highest) - LEVEL_BELOW;
+  const near = ofType.filter((base) => base.level <= level + LEVEL_ABOVE && base.level >= lowest);
   const names = [...new Set(near.sort((a, b) => b.level - a.level || a.name.localeCompare(b.name)).map((base) => base.name))];
   return names.slice(0, MAX_BASE_NAMES);
 }
@@ -320,8 +323,8 @@ function baseEntries(build: Build | undefined, progress: UserProgress | undefine
   for (const item of pob.items.filter((entry) => entry.setId === itemSet.id && entry.slot && BASE_SLOT.test(entry.slot))) {
     const base = plannedBase(item);
     if (!base) continue;
-    // Defences matter for armour; a weapon has none.
-    const subType = ["Helmet", "Body Armour", "Gloves", "Boots", "Shield"].includes(base.type) ? base.subType : undefined;
+    // Defences matter for armour; a weapon has none, but staves and quarterstaves differ only here.
+    const subType = ["Helmet", "Body Armour", "Gloves", "Boots", "Shield", "Staff"].includes(base.type) ? base.subType : undefined;
     const key = `${base.type}|${subType ?? ""}`;
     const known = wanted.get(key);
     if (known) known.slots.push(item.slot!);
@@ -340,7 +343,7 @@ function baseEntries(build: Build | undefined, progress: UserProgress | undefine
         kind: "base",
         text,
         slots: [...new Set(slots)].sort((a, b) => ITEM_CHECK_SLOTS.indexOf(a as never) - ITEM_CHECK_SLOTS.indexOf(b as never)),
-        baseType: subType ? `${type} (${subType})` : type,
+        baseType: baseTypeLabel({ type, subType }),
         ...(texts.length > 1 && { part: { index: index + 1, total: texts.length } }),
       });
     });

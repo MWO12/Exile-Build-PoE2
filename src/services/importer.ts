@@ -896,19 +896,16 @@ export const TREE_VERSION_TO_LEAGUE: Record<string, string> = {
   "0_1": "0.1 Early Access",
 };
 
+/** The version is imported text: "__proto__" must not find `Object.prototype`. */
+function leagueOf(spec: PobTreeSpec | undefined): string | undefined {
+  const version = spec?.treeVersion;
+  return version && Object.hasOwn(TREE_VERSION_TO_LEAGUE, version) ? TREE_VERSION_TO_LEAGUE[version] : undefined;
+}
+
 function detectLeague(pob: PobData): string | undefined {
   const activeSpec = pob.treeSpecs.find((s) => s.isActive) ?? pob.treeSpecs[0];
-  const version = activeSpec?.treeVersion;
-  if (version && TREE_VERSION_TO_LEAGUE[version]) {
-    return TREE_VERSION_TO_LEAGUE[version];
-  }
   // Fallback: try all specs
-  for (const spec of pob.treeSpecs) {
-    if (spec.treeVersion && TREE_VERSION_TO_LEAGUE[spec.treeVersion]) {
-      return TREE_VERSION_TO_LEAGUE[spec.treeVersion];
-    }
-  }
-  return undefined;
+  return leagueOf(activeSpec) ?? pob.treeSpecs.map(leagueOf).find(Boolean);
 }
 
 export async function createImportedBuild(sourceType: BuildSourceType, sourceValue: string): Promise<Build> {
@@ -947,7 +944,40 @@ export async function createImportedBuild(sourceType: BuildSourceType, sourceVal
   };
 }
 
-export function rehydrateImportedBuild(build: Build): Build {
+const textOr = <T>(value: unknown, fallback: T) => (typeof value === "string" ? value : fallback);
+
+/** Earlier versions could store an object as league or class; React cannot render one. */
+function repairStoredTexts(build: Build): Build {
+  const isText = (value: unknown) => value === undefined || typeof value === "string";
+  const isIntact =
+    typeof build.className === "string" &&
+    typeof build.ascendancy === "string" &&
+    isText(build.league) &&
+    (build.pob?.treeSpecs ?? []).every((spec) => isText(spec.className) && isText(spec.ascendancy));
+
+  if (isIntact) return build;
+
+  return {
+    ...build,
+    className: textOr(build.className, ""),
+    ascendancy: textOr(build.ascendancy, ""),
+    league: textOr(build.league, undefined),
+    ...(build.pob && {
+      pob: {
+        ...build.pob,
+        treeSpecs: build.pob.treeSpecs.map((spec) => ({
+          ...spec,
+          className: textOr(spec.className, undefined),
+          ascendancy: textOr(spec.ascendancy, undefined),
+        })),
+      },
+    }),
+  };
+}
+
+export function rehydrateImportedBuild(stored: Build): Build {
+  const build = repairStoredTexts(stored);
+
   // Challenges are not imported data — they are regenerated from their seed, so the
   // PoB snapshot path below would overwrite the challenge with a snapshot of its own
   // requirements sheet (src/services/challenge/README.md, M3).

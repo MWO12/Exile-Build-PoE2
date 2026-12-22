@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { NumberField } from "@/components/poe2/NumberField";
 import type { Build, ItemCheckPosition, StatPriority, StatPriorityLevel, UserProgress } from "@/domain/models";
 import { slotLabelWithSwap } from "@/components/poe2/GearView";
 import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
@@ -82,13 +83,7 @@ function ItemCheckSettingsForm() {
       </label>
       <label className="eb-next-count">
         <span>{t("itemCheck.seconds")}</span>
-        <input
-          max={60}
-          min={3}
-          onChange={(event) => actions.setItemCheckSettings({ seconds: Number(event.target.value) })}
-          type="number"
-          value={settings.seconds}
-        />
+        <NumberField max={60} min={3} onChange={(value) => actions.setItemCheckSettings({ seconds: value })} value={settings.seconds} />
       </label>
       <HotkeyNote action="item-check-again" bound="itemCheck.again" />
     </details>

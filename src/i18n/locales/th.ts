@@ -432,6 +432,23 @@ const th: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "คำสาป",
   "challenge.group.optional": "ไม่บังคับ",
   "challenge.gemGroupSlotNotes": "แนะนำสำหรับ {{slot}} — จัดใหม่ได้อิสระ",
+  "search.custom.full": "ยังไม่ได้บันทึก: ที่นี่มีข้อความที่บันทึกไว้แล้ว {{max}} รายการ ลบออกหนึ่งรายการก่อน หรือเลือกที่อื่น",
+  "zone.direction.N": "น.",
+  "zone.direction.NE": "ตอ.น.",
+  "zone.direction.E": "ตอ.",
+  "zone.direction.SE": "ตอ.ต.",
+  "zone.direction.S": "ต.",
+  "zone.direction.SW": "ตต.ต.",
+  "zone.direction.W": "ตต.",
+  "zone.direction.NW": "ตต.น.",
+  "hotkeyProblem.bare": "{{key}} ต้องใช้ร่วมกับ Ctrl, Alt หรือ Win ด้วย มิฉะนั้นปุ่มนี้จะใช้งานไม่ได้ในเกมและโปรแกรมอื่นทั้งหมด",
+
+  // ── Crash screen ──
+  "crash.heading": "เกิดข้อผิดพลาด",
+  "crash.text": "แสดงหน้าต่างนี้ไม่ได้ โปรดโหลดใหม่ หากยังไม่หาย สาเหตุอาจเป็นบิลด์ที่บันทึกไว้ คุณลบได้ที่นี่",
+  "crash.reload": "โหลดใหม่",
+  "crash.unnamedBuild": "บิลด์ไม่มีชื่อ",
+  "crash.overlay": "แสดงโอเวอร์เลย์ไม่ได้ โปรดดูที่หน้าต่างหลัก",
 };
 
 export default th;

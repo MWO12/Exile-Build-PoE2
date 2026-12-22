@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { NumberField } from "@/components/poe2/NumberField";
 import type { Build, UserProgress } from "@/domain/models";
 import { slotLabelWithSwap } from "@/components/poe2/GearView";
 import { writeClipboardText } from "@/services/clipboard";
@@ -8,6 +9,7 @@ import {
   generateSearchEntries,
   MAX_CUSTOM_LABEL,
   MAX_CUSTOM_LENGTH,
+  MAX_CUSTOM_PER_SCOPE,
   nextEntry,
   SEARCH_LENGTH_RANGE,
   type SearchEntry,
@@ -220,15 +222,25 @@ function CustomForm({
   editing?: SearchEntry;
   onDone: () => void;
 }) {
-  const { actions } = useAppStore();
+  const { state, actions } = useAppStore();
   const { t } = useI18n();
   const [label, setLabel] = useState(editing?.label ?? "");
   const [text, setText] = useState(editing?.text ?? "");
   const [scope, setScope] = useState<"build" | "global">(editing?.scope ?? "build");
+  const [refused, setRefused] = useState(false);
+
+  const id = editing ? editing.id.replace(/^custom:(build|global):/, "") : undefined;
+  const saved = (scope === "global" ? state.searchTexts.custom : state.progressByBuildId[build.id]?.customSearches) ?? [];
+  // The store drops a text over the limit without a word; one that is already there is only replaced.
+  const isFull =
+    saved.length >= MAX_CUSTOM_PER_SCOPE && !(editing?.scope === scope && saved.some((entry) => entry.id === id));
 
   const save = () => {
     if (!text.trim()) return;
-    const id = editing ? editing.id.replace(/^custom:(build|global):/, "") : undefined;
+    if (isFull) {
+      setRefused(true);
+      return;
+    }
 
     // Moving a text to the other place means saving it there and removing it here.
     if (editing && editing.scope !== scope) actions.deleteCustomSearch(editing.scope === "global" ? "global" : build.id, id!);
@@ -239,6 +251,7 @@ function CustomForm({
     });
     setLabel("");
     setText("");
+    setRefused(false);
     onDone();
   };
 
@@ -272,6 +285,11 @@ function CustomForm({
           <option value="global">{t("search.custom.scopeGlobal")}</option>
         </select>
       </label>
+      {refused && isFull && (
+        <p className="eb-error" role="alert">
+          {t("search.custom.full", { max: MAX_CUSTOM_PER_SCOPE })}
+        </p>
+      )}
       <div className="eb-search-form-buttons">
         <button className="eb-button is-primary" disabled={!text.trim()} type="submit">
           {editing ? t("search.custom.update") : t("search.custom.save")}
@@ -320,11 +338,10 @@ export function SearchTextsPanel({ build }: { build: Build; progress: UserProgre
         <summary>{t("search.settings")}</summary>
         <label className="eb-next-count">
           <span>{t("search.maxLength")}</span>
-          <input
+          <NumberField
             max={SEARCH_LENGTH_RANGE.max}
             min={SEARCH_LENGTH_RANGE.min}
-            onChange={(event) => actions.setSearchLength(clampSearchLength(event.target.value))}
-            type="number"
+            onChange={(value) => actions.setSearchLength(clampSearchLength(value))}
             value={settings.maxLength}
           />
         </label>

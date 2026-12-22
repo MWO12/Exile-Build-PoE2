@@ -59,7 +59,7 @@ declare global {
   type HotkeyConfig = Record<HotkeyAction, string>;
   /** Mirrors electron/hotkeys.ts: why a hotkey does nothing. */
   interface HotkeyProblem {
-    reason: "refused" | "invalid" | "reserved" | "duplicate";
+    reason: "refused" | "invalid" | "bare" | "reserved" | "duplicate";
     /** Duplicate: the action that has the key. */
     other?: HotkeyAction;
   }

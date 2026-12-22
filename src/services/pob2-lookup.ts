@@ -54,7 +54,8 @@ export function lookupGem(skillId: string, gemId: string, name: string): GemInfo
   }
 
   const isSupport = /Support/.test(gemId.split("/").at(-1) ?? "") || /Support/.test(skillId);
-  const byName = (isSupport ? supports : actives)[name];
+  const table = isSupport ? supports : actives;
+  const byName = Object.hasOwn(table, name) ? table[name] : undefined;
 
   return {
     isSupport,
@@ -76,14 +77,18 @@ const BASE_NAMES = new Set(
   (basesData as unknown as { bases: Array<{ name: string }> }).bases.map((base) => base.name),
 );
 
+/** Words of a name that are looked at; item names have fewer than ten. */
+const MAX_NAME_WORDS = 20;
+const MAX_BASE_WORDS = Math.max(...[...BASE_NAMES].map((base) => base.split(" ").length));
+
 /**
  * Magic items carry prefix, base and suffix in one line ("Seething Ultimate Life Flask
  * of the Foliage"). Returns the longest run of words that is a known base.
  */
 export function findBaseInName(name: string): string | undefined {
-  const words = name.split(/\s+/).filter(Boolean);
+  const words = name.trim().split(/\s+/, MAX_NAME_WORDS).filter(Boolean);
 
-  for (let length = words.length; length > 0; length -= 1) {
+  for (let length = Math.min(words.length, MAX_BASE_WORDS); length > 0; length -= 1) {
     for (let start = 0; start + length <= words.length; start += 1) {
       const candidate = words.slice(start, start + length).join(" ");
 

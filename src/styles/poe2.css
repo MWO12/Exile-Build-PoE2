@@ -70,7 +70,7 @@ body[data-view="main"] {
   background: var(--ground);
 }
 
-:is(.eb-shell, .overlay-route) :is(button, input, textarea, select, summary, a):focus-visible {
+:is(.eb-shell, .eb-crash, .overlay-route) :is(button, input, textarea, select, summary, a):focus-visible {
   outline: 2px solid var(--route);
   outline-offset: 2px;
 }
@@ -282,6 +282,46 @@ body[data-view="main"] {
   padding: 24px 28px 40px;
   overflow-y: auto;
   container-type: inline-size;
+}
+
+/* ── Crash screen ── */
+
+.eb-crash {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 48px;
+  overflow-y: auto;
+  color: var(--bone-1);
+}
+
+.eb-crash > * {
+  max-width: 640px;
+}
+
+.eb-crash h1 {
+  margin: 0 0 12px;
+  color: var(--bone-0);
+  font-size: 1.3rem;
+}
+
+.eb-crash ul {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-crash li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.eb-crash li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ── Buttons and inputs ── */

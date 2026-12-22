@@ -47,7 +47,7 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
-Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787. With P12: 811, 816 after the app test of 2026-12-22.
+Baseline before any change: typecheck green, 343 tests green. After P1: 364 tests green. After P2: 418 tests green. After P3: 459 tests green. With P4: 474. With P5: 494. With P6: 510. With P7: 532. With P8: 652, 657 after merging the review fixes of 2026-12-16. With P9: 712. With the link-import hardening: 724. With P10: 756, 759 with the hotkey hint test. With P11: 787. With P12: 811, 816 after the app test and 867 after the review fixes of 2026-12-22.
 
 ## What exists (P1)
 
@@ -441,6 +441,17 @@ Decisions:
 Checked on 2026-12-21 in the built app on Linux (Electron 45.7.0, Xvfb, own profile, keys sent by `xdotool`, a second Electron app holding Ctrl+Shift+O, M, L, U and J): banner and reasons, reserved and doubled entries from the file, both kinds of rejected change, recording of an own hotkey without triggering it, a new key works at once and reaches the overlay window, losing the focus ends the recording. The final test on Windows is below.
 
 Checked on 2026-12-22 on the owner's Windows PC with real key presses in a separate copy of the app: recording digits, umlauts, ß and punctuation on the German keyboard works. `isBindableAccelerator` holds the list of keys Electron can bind, because Electron skips words it does not know (`Nonsense+X` binds the bare X). The number pad is recorded as `num0` to `numdiv`; the key beside the left Shift (`<`) cannot be bound and is turned down. A newly set hotkey works in game (owner, 2026-12-22).
+
+### Review fixes (2026-12-22)
+
+- **Stored state:** `loadStoredState` normalises every build on its own. Before the app writes over text it could not read completely, a copy goes to `exile-build-poe.state.v1.backup` (`.2` and `.3` hold later losses). There is no UI to restore a copy. If no copy fits, the app does not save in that session.
+- **`ErrorBoundary`** sits outside the store. In the main window it lists the stored builds with a delete button and works on localStorage alone.
+- **Lookups by imported text** need `Object.hasOwn`: `table["__proto__"]` finds `Object.prototype`.
+- **`electron/window-guard.ts`:** windows may only navigate to the app's own page; saved bounds count only if the title bar can be reached.
+- **Hotkeys:** without Ctrl, Alt or Win only F keys, volume and media keys are allowed (reason `bare`). The Windows key is recorded as `Super`.
+- **Staves:** quarterstaves and caster staves share the type `Staff` in the data; use `isSameType` and `baseTypeLabel` from `item-check.ts`.
+- **`NumberField`** instead of a bare number input with a range: limiting on every key press made 15 impossible to type.
+- Not confirmed in game: the line "+#% to Fire and Chaos Resistances". Known and left: a mana flask matches a planned life flask.
 
 ### P12 README (2026-12-21)
 

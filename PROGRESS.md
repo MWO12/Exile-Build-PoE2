@@ -10,7 +10,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
 | Kennzahl | Wert | Hinweis |
 |---|---|---|
-| Tests grün | 816 | 46 Dateien; Baseline war 343 |
+| Tests grün | 867 | 46 Dateien; Baseline war 343 |
 | Aktive Skill Gems | 314 | davon 18 Meta-Gems |
 | Support Gems | 628 | davon 68 Lineage |
 | Basistypen | 1594 | aus 26 PoB2-Dateien |
@@ -288,3 +288,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 57 | P12 | README auf den Stand von P11 gebracht: Funktionen, 13 Hotkeys, Datenschutz, zwei Lizenzen. Typecheck, Build und 811 Tests grün |
 | 58 | P12 | Ganze App unter Windows in einer getrennten Kopie durchgetestet (eigenes Profil, simulierte Client.txt und Zwischenablage, echte Tastendrücke auf der deutschen Tastatur, gepackte App). Fünf Fehler behoben: Ausrüstungs-Tab scrollte ins Leere; Ziffernblock und `<` wurden als andere Taste aufgenommen; Zeichenfehler im Passive-Baum beim Tabwechsel; Update-Menü meldete „aktuell“ trotz fehlgeschlagener Prüfung; ungültige Einträge in `hotkeys.json` belegten eine einzelne Taste. Typecheck und 816 Tests grün, in der App nachgeprüft. Offen: Test im Spiel |
 | 59 | P11, P12 | Maurice hat Zonenkarte und neue Hotkeys im Spiel geprüft, alles bestanden. P12 abgeschlossen. Bei P11 fehlen nur noch Layout-Daten |
+| 60 | P12 | Code-Review und Security-Review vor dem Release: nichts Kritisches oder Hohes, 4 mittlere und 9 niedrige Befunde, alle behoben. Wichtigste: Ein präparierter Build konnte die App dauerhaft leer lassen, ein defekter Build alle gespeicherten Builds löschen (jetzt Einzelprüfung, Sicherungskopie, Absturzseite). Außerdem Basis-Suchtexte bei hohem Level, Quarterstaff und Zauberstab getrennt, einzelne Tasten als Hotkey gesperrt, Win-Taste richtig aufgenommen. Typecheck, 867 Tests und Build grün, in einer Testkopie der App nachgeprüft |

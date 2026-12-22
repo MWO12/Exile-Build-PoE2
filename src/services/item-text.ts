@@ -109,6 +109,11 @@ for (const base of BASES) {
   if (!BASES_BY_NAME.has(key)) BASES_BY_NAME.set(key, base);
 }
 
+/** Words of the longest base name; no longer run can name a base. */
+const MAX_BASE_WORDS = Math.max(...BASES.map((base) => base.name.split(/\s+/).length));
+/** Words of a name line that are looked at; real ones have fewer, a made-up text can have thousands. */
+const MAX_LINE_WORDS = 20;
+
 const toBase = ({ name, type, subType }: BaseEntry): ItemBase => ({ name, type, ...(subType && { subType }) });
 
 /** A base by its exact name, letter case ignored. */
@@ -122,9 +127,9 @@ export function findBaseByName(name: string): ItemBase | undefined {
  * Returns the longest run of words that names a base, so "Sapphire Charm" wins over "Sapphire".
  */
 export function findBaseInLine(line: string): ItemBase | undefined {
-  const words = line.trim().split(/\s+/).filter(Boolean);
+  const words = line.trim().split(/\s+/).filter(Boolean).slice(0, MAX_LINE_WORDS);
 
-  for (let length = words.length; length > 0; length -= 1) {
+  for (let length = Math.min(words.length, MAX_BASE_WORDS); length > 0; length -= 1) {
     for (let start = 0; start + length <= words.length; start += 1) {
       const found = findBaseByName(words.slice(start, start + length).join(" "));
       if (found) return found;
@@ -275,7 +280,7 @@ export function readAdvancedHeader(line: string): AdvancedHeader {
   const tags = tagParts.join(" — ").split(",").map((tag) => tag.trim()).filter(Boolean);
   const name = head.match(/"([^"]*)"/)?.[1];
   const tier = head.match(/\((?:Tier|Rank):\s*(\d+)\)/i)?.[1];
-  const words = head.replace(/"[^"]*"/g, "").replace(/\([^)]*\)/g, "").toLowerCase();
+  const words = head.replace(/"[^"]*"/g, "").replace(/\([^()]*\)/g, "").toLowerCase();
   const kind: ItemModKind = /implicit/.test(words)
     ? "implicit"
     : /enchant/.test(words)
@@ -314,7 +319,8 @@ function splitSections(text: string) {
   const sections: string[][] = [[]];
 
   for (const raw of text.replace(/\r\n?/g, "\n").split("\n")) {
-    const line = raw.trim();
+    // Single spaces only: long runs of them make the patterns below slow.
+    const line = raw.trim().replace(/\s+/g, " ");
     if (line === SEPARATOR) {
       sections.push([]);
     } else if (line) {

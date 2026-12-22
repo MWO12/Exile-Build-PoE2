@@ -447,6 +447,23 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "challenge.group.curse": "Malédiction",
   "challenge.group.optional": "Optionnel",
   "challenge.gemGroupSlotNotes": "Suggéré pour {{slot}} — réorganisez librement",
+  "search.custom.full": "Non enregistré : il y a déjà {{max}} textes enregistrés ici. Supprimez-en un d’abord ou choisissez un autre emplacement.",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "E",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SO",
+  "zone.direction.W": "O",
+  "zone.direction.NW": "NO",
+  "hotkeyProblem.bare": "{{key}} nécessite aussi Ctrl, Alt ou Win : sinon, la touche ne fonctionnerait plus dans le jeu ni dans aucun autre programme.",
+
+  // ── Crash screen ──
+  "crash.heading": "Une erreur est survenue",
+  "crash.text": "Cette fenêtre n’a pas pu être affichée. Rechargez-la. Si cela ne suffit pas, un build enregistré est peut-être en cause ; supprimez-le ici.",
+  "crash.reload": "Recharger",
+  "crash.unnamedBuild": "Build sans nom",
+  "crash.overlay": "L’overlay n’a pas pu être affiché. Consultez la fenêtre principale.",
 };
 
 export default fr;

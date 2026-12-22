@@ -756,6 +756,7 @@ const en = {
   "search.custom.cancel": "Cancel",
   "search.custom.edit": "Edit",
   "search.custom.delete": "Delete",
+  "search.custom.full": "Not saved: there are already {{max}} saved texts here. Delete one first or choose another place.",
   "search.card.title": "Search texts",
   "search.card.close": "Close search texts",
   "search.card.more": "{{count}} more in the gear tab",
@@ -792,6 +793,14 @@ const en = {
   "zone.guide": "Open layout guide",
   "zone.guideHint": "Opens an external site in your browser.",
   "zone.compass": "Compass: north is up",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "E",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SW",
+  "zone.direction.W": "W",
+  "zone.direction.NW": "NW",
   "zone.hotkey": "{{key}} shows or hides the card of the current zone.",
   "zone.hotkeyFailed": "{{key}} could not be bound: another program already holds it. Pick another key in the Hotkeys menu.",
   "zone.hotkeyUnset": "The hotkey for the zone card is not set.",
@@ -803,6 +812,7 @@ const en = {
   // ── P12: hotkeys that do nothing ──
   "hotkeyProblem.refused": "{{key}} could not be bound: another program already holds it.",
   "hotkeyProblem.invalid": "{{key}} is no key combination the app can bind.",
+  "hotkeyProblem.bare": "{{key}} needs Ctrl, Alt or Win as well: otherwise the key would stop working in the game and in every other program.",
   "hotkeyProblem.reserved": "{{key}} is never taken: the game needs it to copy, search or paste.",
   "hotkeyProblem.duplicate": "{{key}} is already the hotkey for \"{{other}}\".",
   "hotkeyProblem.kept": "The hotkey for \"{{action}}\" was not changed.",
@@ -813,6 +823,13 @@ const en = {
   "hotkeyProblem.menuLabel": "Hotkeys ({{count}} without effect)",
   "hotkeyProblem.recordHint": "Nothing happens when you press the keys? Then another program holds them; try others.",
   "hotkeyProblem.overlayKey": "The hotkey is {{key}}.",
+
+  // ── Crash screen ──
+  "crash.heading": "Something went wrong",
+  "crash.text": "This window could not be shown. Reload it. If that does not help, a stored build may be the cause; delete it here.",
+  "crash.reload": "Reload",
+  "crash.unnamedBuild": "Build without a name",
+  "crash.overlay": "The overlay could not be shown. Look at the main window.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

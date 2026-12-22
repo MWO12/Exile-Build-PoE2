@@ -9,6 +9,7 @@ import {
   type HotkeyAction,
   isBindableAccelerator,
   isReservedAccelerator,
+  needsModifier,
   parseSavedHotkeys,
   planHotkeys,
 } from "../hotkeys";
@@ -85,6 +86,35 @@ describe("impossible keys", () => {
     expect(changeHotkey({}, "zone-card", "Ctrl+<>")).toEqual({
       rejected: { action: "zone-card", accelerator: "Ctrl+<>", reason: "invalid" },
     });
+  });
+});
+
+describe("keys without Ctrl, Alt or Win", () => {
+  const bare = ["A", "Shift+A", "5", "num5", "Return", "Enter", "Space", "Escape", "Up", "Shift+Tab", "Delete", "PrintScreen", "Plus", "AltGr+Q"];
+
+  it("are allowed only when they type and steer nothing", () => {
+    for (const key of bare) expect(needsModifier(key), key).toBe(true);
+    const fine = ["F1", "F24", "Shift+F5", "VolumeUp", "MediaPlayPause", "Ctrl+A", "Alt+Return", "Super+Z", "Meta+Shift+Z"];
+    for (const key of [...fine, ...Object.values(DEFAULT_HOTKEYS)]) expect(needsModifier(key), key).toBe(false);
+  });
+
+  it("are turned down as a change, while F keys and none are taken", () => {
+    for (const accelerator of bare) {
+      expect(changeHotkey({}, "zone-card", accelerator)).toEqual({ rejected: { action: "zone-card", accelerator, reason: "bare" } });
+    }
+    for (const accelerator of ["F6", ""]) expect(changeHotkey({}, "zone-card", accelerator)).toEqual({ saved: { "zone-card": accelerator } });
+  });
+
+  it("in the file are reported, left unbound and stay visible", () => {
+    const register = vi.fn((_accelerator: string) => true);
+    const state = bindHotkeys(parseSavedHotkeys({ "zone-card": "A", "toggle-pin": "Shift+Return", "next-tab": "F7", "prev-tab": "" }), register);
+
+    expect(state.problems).toEqual({ "zone-card": { reason: "bare" }, "toggle-pin": { reason: "bare" } });
+    expect(state.config["zone-card"]).toBe("A");
+    const bound = register.mock.calls.map(([accelerator]) => accelerator);
+    expect(bound).toContain("F7");
+    expect(bound).not.toContain("A");
+    expect(bound).not.toContain("Shift+Return");
   });
 });
 

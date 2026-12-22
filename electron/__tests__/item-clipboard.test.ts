@@ -91,6 +91,54 @@ describe("ItemClipboardWatcher", () => {
     await expect(watcher.poll()).resolves.toBeUndefined();
     expect(seen).toEqual([]);
   });
+
+  it("does not report the same copy again after a failed read, but does after an empty clipboard", async () => {
+    let read: () => Promise<string> = async () => "";
+    const fail = async () => {
+      throw new Error("busy");
+    };
+    const seen: string[] = [];
+    const watcher = new ItemClipboardWatcher({
+      readText: () => read(),
+      onItemText: (text) => seen.push(text),
+      setInterval: () => 1,
+      clearInterval: () => {},
+    });
+    watcher.start();
+    await watcher.poll();
+
+    for (const next of [async () => ITEM, fail, async () => ITEM]) {
+      read = next;
+      await watcher.poll();
+    }
+    expect(seen).toEqual([ITEM]);
+
+    for (const next of [async () => "", async () => ITEM]) {
+      read = next;
+      await watcher.poll();
+    }
+    expect(seen).toEqual([ITEM, ITEM]);
+  });
+
+  it("still ignores what was there before the start when the first reads fail", async () => {
+    let busy = true;
+    const seen: string[] = [];
+    const watcher = new ItemClipboardWatcher({
+      readText: async () => {
+        if (busy) throw new Error("busy");
+        return ITEM;
+      },
+      onItemText: (text) => seen.push(text),
+      setInterval: () => 1,
+      clearInterval: () => {},
+    });
+    watcher.start();
+    await watcher.poll();
+    busy = false;
+    await watcher.poll();
+    await watcher.poll();
+    expect(seen).toEqual([]);
+  });
 });
 
 describe("placeItemPopup", () => {

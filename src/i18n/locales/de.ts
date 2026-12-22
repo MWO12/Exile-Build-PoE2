@@ -753,6 +753,7 @@ const de: Record<TranslationKey, string> = {
   "search.custom.cancel": "Abbrechen",
   "search.custom.edit": "Bearbeiten",
   "search.custom.delete": "Löschen",
+  "search.custom.full": "Nicht gespeichert: Hier liegen schon {{max}} Texte. Lösche zuerst einen oder wähle einen anderen Ort.",
   "search.card.title": "Suchtexte",
   "search.card.close": "Suchtexte schließen",
   "search.card.more": "{{count}} weitere im Ausrüstungs-Tab",
@@ -789,6 +790,14 @@ const de: Record<TranslationKey, string> = {
   "zone.guide": "Layout-Guide öffnen",
   "zone.guideHint": "Öffnet eine externe Seite in deinem Browser.",
   "zone.compass": "Kompass: Norden ist oben",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NO",
+  "zone.direction.E": "O",
+  "zone.direction.SE": "SO",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SW",
+  "zone.direction.W": "W",
+  "zone.direction.NW": "NW",
   "zone.hotkey": "{{key}} zeigt oder versteckt die Karte der aktuellen Zone.",
   "zone.hotkeyFailed": "{{key}} ließ sich nicht belegen: ein anderes Programm hält es schon. Wähle im Hotkey-Menü eine andere Taste.",
   "zone.hotkeyUnset": "Der Hotkey für die Zonenkarte ist nicht belegt.",
@@ -800,6 +809,7 @@ const de: Record<TranslationKey, string> = {
   // ── P12: hotkeys that do nothing ──
   "hotkeyProblem.refused": "{{key}} ließ sich nicht belegen: ein anderes Programm hält es schon.",
   "hotkeyProblem.invalid": "{{key}} ist keine Kombination, die die App belegen kann.",
+  "hotkeyProblem.bare": "{{key}} braucht zusätzlich Strg, Alt oder Win: sonst ginge die Taste im Spiel und in jedem anderen Programm nicht mehr.",
   "hotkeyProblem.reserved": "{{key}} wird nie belegt: das Spiel braucht es zum Kopieren, Suchen oder Einfügen.",
   "hotkeyProblem.duplicate": "{{key}} ist schon der Hotkey für „{{other}}“.",
   "hotkeyProblem.kept": "Der Hotkey für „{{action}}“ wurde nicht geändert.",
@@ -810,6 +820,13 @@ const de: Record<TranslationKey, string> = {
   "hotkeyProblem.menuLabel": "Tastenkürzel ({{count}} ohne Wirkung)",
   "hotkeyProblem.recordHint": "Beim Drücken passiert nichts? Dann hält ein anderes Programm die Kombination; nimm eine andere.",
   "hotkeyProblem.overlayKey": "Der Hotkey ist {{key}}.",
+
+  // ── Crash screen ──
+  "crash.heading": "Etwas ist schiefgelaufen",
+  "crash.text": "Dieses Fenster konnte nicht angezeigt werden. Lade es neu. Hilft das nicht, liegt es vielleicht an einem gespeicherten Build; du kannst ihn hier löschen.",
+  "crash.reload": "Neu laden",
+  "crash.unnamedBuild": "Build ohne Namen",
+  "crash.overlay": "Das Overlay konnte nicht angezeigt werden. Sieh im Hauptfenster nach.",
 };
 
 export default de;

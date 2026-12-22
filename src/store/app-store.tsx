@@ -6,6 +6,7 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
 } from "react";
 import {
   AppState,
@@ -40,7 +41,9 @@ import { createImportedBuild, createInitialProgress, rehydrateImportedBuild } fr
 import { getSuggestedPobTreeSpecForLevel } from "@/services/pob-selectors";
 import { findStageForLevel, getCurrentStage, getNextObjectives, getSelectedBuild } from "@/store/selectors";
 
-const STORAGE_KEY = "exile-build-poe.state.v1";
+export const STORAGE_KEY = "exile-build-poe.state.v1";
+/** Copies of stored text that could not be read completely. The first one is never overwritten. */
+export const BACKUP_KEYS = [`${STORAGE_KEY}.backup`, `${STORAGE_KEY}.backup.2`, `${STORAGE_KEY}.backup.3`];
 
 type Direction = 1 | -1;
 
@@ -220,8 +223,55 @@ const defaultState: AppState = {
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Undefined when the stored build is broken, so it does not take the others down with it. */
+function normalizeBuild(stored: unknown): Build | undefined {
+  try {
+    const build = rehydrateImportedBuild(stored as Build);
+    const isUsable =
+      typeof build.id === "string" &&
+      typeof build.name === "string" &&
+      Array.isArray(build.labs) &&
+      build.stages.length > 0 &&
+      build.stages.every((stage) => Array.isArray(stage.checklist));
+
+    return isUsable ? build : undefined;
+  } catch (err) {
+    console.error("[Store] Could not read a stored build:", err);
+    return undefined;
+  }
+}
+
+function normalizeProgress(build: Build, stored: unknown): UserProgress {
+  if (!isRecord(stored)) return createInitialProgress(build);
+
+  const progress = stored as unknown as UserProgress;
+  const isComplete =
+    Number.isFinite(progress.playerLevel) &&
+    Array.isArray(progress.completedChecklistIds) &&
+    Array.isArray(progress.pinnedItemIds);
+  if (isComplete) return progress;
+
+  const initial = createInitialProgress(build);
+  return {
+    ...initial,
+    ...progress,
+    playerLevel: Number.isFinite(progress.playerLevel) ? progress.playerLevel : initial.playerLevel,
+    completedChecklistIds: Array.isArray(progress.completedChecklistIds) ? progress.completedChecklistIds : [],
+    pinnedItemIds: Array.isArray(progress.pinnedItemIds) ? progress.pinnedItemIds : [],
+  };
+}
+
 function normalizeState(candidate: Partial<AppState>): AppState {
-  const builds = (candidate.builds ?? []).map((build) => rehydrateImportedBuild(build));
+  const builds = (Array.isArray(candidate.builds) ? candidate.builds : []).flatMap(
+    (stored) => normalizeBuild(stored) ?? [],
+  );
+  const progressByBuildId: Record<string, unknown> = isRecord(candidate.progressByBuildId)
+    ? candidate.progressByBuildId
+    : {};
   const selectedBuildId =
     (candidate.selectedBuildId && builds.some((build) => build.id === candidate.selectedBuildId)
       ? candidate.selectedBuildId
@@ -232,7 +282,9 @@ function normalizeState(candidate: Partial<AppState>): AppState {
   return {
     builds,
     selectedBuildId,
-    progressByBuildId: candidate.progressByBuildId ?? {},
+    progressByBuildId: Object.fromEntries(
+      builds.map((build) => [build.id, normalizeProgress(build, progressByBuildId[build.id])]),
+    ),
     activeTab: candidate.activeTab ?? "overview",
     overlayOpacity: candidate.overlayOpacity ?? 85,
     nextPassive: normalizeNextPassive(candidate.nextPassive),
@@ -243,16 +295,78 @@ function normalizeState(candidate: Partial<AppState>): AppState {
   };
 }
 
-function loadStoredState(): AppState {
+/**
+ * Keeps a copy of stored text before the app writes over it: all of it, or only the builds that
+ * could not be read when a copy exists already or the storage is too full for another one.
+ * False when nothing could be saved.
+ */
+function backUpStoredText(raw: string, dropped?: Partial<AppState>): boolean {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return defaultState;
-    }
+    const droppedText = dropped && JSON.stringify(dropped);
+    const copies = BACKUP_KEYS.map((key) => window.localStorage.getItem(key));
 
-    return normalizeState(JSON.parse(raw) as Partial<AppState>);
+    // The other window, or an earlier start, was faster.
+    if (copies.some((copy) => copy !== null && (copy === raw || copy === droppedText))) return true;
+
+    const free = copies.indexOf(null);
+    const key = BACKUP_KEYS[free === -1 ? BACKUP_KEYS.length - 1 : free];
+    const candidates = droppedText === undefined ? [raw] : free === 0 ? [raw, droppedText] : [droppedText];
+
+    return candidates.some((text) => {
+      try {
+        window.localStorage.setItem(key, text);
+        return true;
+      } catch {
+        return false;
+      }
+    });
   } catch {
-    return defaultState;
+    return false;
+  }
+}
+
+interface LoadedState {
+  state: AppState;
+  /** False when the stored text holds something that is neither in `state` nor in a backup. */
+  canPersist: boolean;
+}
+
+/** Throws when the text is no stored state at all. */
+function readStoredText(raw: string): LoadedState {
+  const parsed: unknown = JSON.parse(raw);
+  if (!isRecord(parsed)) throw new Error("The stored state is not an object");
+
+  const candidate = parsed as Partial<AppState>;
+  const state = normalizeState(candidate);
+
+  if (candidate.builds !== undefined && !Array.isArray(candidate.builds)) {
+    return { state, canPersist: backUpStoredText(raw) };
+  }
+
+  const stored: unknown[] = candidate.builds ?? [];
+  if (state.builds.length === stored.length) return { state, canPersist: true };
+
+  const loadedIds = new Set(state.builds.map((build) => build.id));
+  const isDropped = (build: unknown) => !isRecord(build) || !loadedIds.has(build.id as string);
+  const dropped = {
+    builds: stored.filter(isDropped),
+    progressByBuildId: Object.fromEntries(
+      Object.entries(candidate.progressByBuildId ?? {}).filter(([id]) => !loadedIds.has(id)),
+    ),
+  } as Partial<AppState>;
+
+  return { state, canPersist: backUpStoredText(raw, dropped) };
+}
+
+export function loadStoredState(): LoadedState {
+  let raw: string | null = null;
+
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? readStoredText(raw) : { state: defaultState, canPersist: true };
+  } catch (err) {
+    console.error("[Store] Could not load the stored state:", err);
+    return { state: defaultState, canPersist: raw !== null && backUpStoredText(raw) };
   }
 }
 
@@ -602,7 +716,10 @@ export function reducer(state: AppState, action: Action): AppState {
 }
 
 export function AppStoreProvider({ children }: PropsWithChildren) {
-  const [state, dispatch] = useReducer(reducer, defaultState, () => loadStoredState());
+  const [loaded] = useState(loadStoredState);
+  const [state, dispatch] = useReducer(reducer, loaded.state);
+  // Writing while this is false would destroy stored builds of which there is no copy.
+  const canPersistRef = useRef(loaded.canPersist);
   // Last value this window is known to agree with, so a state change that merely
   // echoes a sibling window's write is not written back. Without it the main
   // window and the overlay bounce `storage` events off each other on every change.
@@ -619,6 +736,11 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
     const serialized = JSON.stringify(state);
 
     if (serialized === lastSyncedRef.current) {
+      return;
+    }
+
+    if (!canPersistRef.current) {
+      console.error("[Store] Not saving: the stored state could neither be read nor backed up.");
       return;
     }
 
@@ -640,7 +762,8 @@ export function AppStoreProvider({ children }: PropsWithChildren) {
       }
 
       try {
-        const payload = normalizeState(JSON.parse(event.newValue) as Partial<AppState>);
+        const { state: payload, canPersist } = readStoredText(event.newValue);
+        canPersistRef.current = canPersist;
         lastSyncedRef.current = JSON.stringify(payload);
         // Taken as it is: normalizing again could serialize differently and make this window
         // write an older state back, which lost steps when the step hotkey was pressed quickly.

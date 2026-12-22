@@ -100,7 +100,7 @@ export function MainShell() {
         window.desktop
           .setHotkey(recordingAction, accelerator)
           // `failed` drives the badges below: the accelerator is saved either way, but the OS may
-          // have refused to bind it. A reserved or doubled key is not saved and comes as `rejected`.
+          // have refused to bind it. A bare, reserved or doubled key is not saved and comes as `rejected`.
           .then(applyHotkeys)
           .catch((err) => console.error("[Hotkeys] Could not save binding:", err))
           .finally(stop);

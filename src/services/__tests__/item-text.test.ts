@@ -297,6 +297,34 @@ describe("what is not an English item text", () => {
   });
 });
 
+describe("made-up long texts", () => {
+  const head = "Item Class: Rings\nRarity: Magic\n";
+  const tail = "\n--------\nItem Level: 8\n--------\n";
+  const fill = (piece: string, used: number) => piece.repeat(Math.floor((MAX_ITEM_TEXT_LENGTH - used) / piece.length));
+  const room = head.length + tail.length + 40;
+
+  it.each([
+    ["words in the name", `${head}${fill("a ", room)}${tail}+5 to Strength`],
+    ["spaces in a mod line", `${head}Iron Ring${tail}+5 to${fill(" ", room)}Strength`],
+    ["open brackets in a modifier line", `${head}Iron Ring${tail}{ Prefix ${fill("(", room)} }\n+5 to Strength`],
+    ["digits in a mod line", `${head}Iron Ring${tail}+5 to Strength ${fill("1", room)}`],
+    ["ranges in a mod line", `${head}Iron Ring${tail}+5 to Strength ${fill("1(1-", room)}`],
+    ["short lines", `${head}Iron Ring${tail}${fill("5\n", room)}`],
+  ])("are read quickly: many %s", (_name, text) => {
+    expect(text.length).toBeLessThanOrEqual(MAX_ITEM_TEXT_LENGTH);
+    const start = performance.now();
+    expect(parseItemText(text).kind).toBe("item");
+    // Milliseconds in fact; the bound is wide so a busy machine does not fail the test.
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it("looks for the base in the first 20 words only", () => {
+    expect(findBaseInLine(`${"word ".repeat(18)}Iron Ring`)?.name).toBe("Iron Ring");
+    expect(findBaseInLine(`${"word ".repeat(20)}Iron Ring`)).toBeUndefined();
+    expect(findBaseInLine("Shining Tonal Focus of the Whelpling")?.name).toBe("Tonal Focus");
+  });
+});
+
 describe("stat lines", () => {
   it("splits values and ranges from the template", () => {
     expect(readStatLine("+55(47-71) to Armour")).toEqual({ text: "+55 to Armour", template: "+# to Armour", values: [55], ranges: [[47, 71]] });
