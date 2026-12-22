@@ -1,7 +1,7 @@
 # Community zone data
 
 `act1-runs.json` holds maps of 8 act 1 zones, drawn from recorded runs (MIT-0). `act1-layouts.json` to `act4-layouts.json` hold the
-layouts of a third party, redrawn with permission; the original pictures are not in this repository. A zone that is in two
+layouts of a community project, redrawn with permission; the original pictures are not in this repository. A zone that is in two
 files shows the layouts of both, each with its source. Files in this folder are loaded by the app as zone files
 (same format as `src/data/poe2/zones/act1.json`, see `src/domain/zones.ts`) and must:
 

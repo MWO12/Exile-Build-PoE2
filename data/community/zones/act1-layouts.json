@@ -51,7 +51,7 @@
         {"type": "layout", "text_de": "Die Lage der Punkte folgt immer diesem Muster; Mud Burrow und Mysterious Campsite können die Seiten tauschen.", "text_en": "The points always follow this pattern; Mud Burrow and the Mysterious Campsite may swap sides."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -86,7 +86,7 @@
         {"type": "layout", "text_de": "The Red Vale liegt an der Nordost- oder Südostwand, rechts von der Bossarena.", "text_en": "The Red Vale is on the northeast or southeast wall, right of the boss arena."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -140,7 +140,7 @@
         {"type": "layout", "text_de": "Vom Eingang aus der Außenwand folgen: Die Altäre liegen im Kreis.", "text_en": "Follow the outer wall from the entry: the altars lie in a circle."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -203,7 +203,7 @@
         {"type": "layout", "text_de": "Nach oben oder links halten: Der Ausgang liegt meist oben links, manchmal nur über einen Umweg.", "text_en": "Head up or left: the exit is mostly at the top left, sometimes only by a detour."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -253,7 +253,7 @@
         {"type": "layout", "text_de": "Eine Runde an der Wand entlang laufen. Ist ein Eingang gefunden, liegt der andere meist in der Nähe oder an der Wand gegenüber.", "text_en": "Go round along the wall. Once one entrance is found, the other is mostly close by or on the opposite wall."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -284,7 +284,7 @@
         {"type": "layout", "text_de": "Etwa 9 von 10 Mal: Eine Linie vom Eingang durch den runden Raum in der Mitte zeigt auf den Bossraum.", "text_en": "About 9 times in 10: a line from the entry through the round room in the middle points at the boss room."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -312,7 +312,7 @@
         {"type": "layout", "text_de": "Etwa 9 von 10 Mal liegt der Boss am oberen Rand, selten in der Mitte. Den Gängen durch die Mitte nach oben folgen.", "text_en": "About 9 times in 10 the boss is along the top, rarely in the centre. Follow the corridors through the middle to the top."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -344,7 +344,7 @@
         {"type": "layout", "text_de": "Am Rand entlang laufen: Alles Wichtige liegt in den Ecken oder an der Wand, in der Mitte ist nur ein Ritual.", "text_en": "Follow the edge: everything that matters is in the corners or on the wall, the middle only has a ritual."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -358,7 +358,7 @@
         {"type": "layout", "text_de": "Die Bossarena liegt am Rand der Zone.", "text_en": "The boss arena is at the edge of the zone."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -407,7 +407,7 @@
         {"type": "layout", "text_de": "Der Ausgang liegt an der Südwand: geradeaus oder weiter östlich.", "text_en": "The exit is on the south wall: straight on or further east."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -436,7 +436,7 @@
         {"type": "layout", "text_de": "Der Nordwand folgen: Der Boss liegt am nördlichen Teil der Westwand.", "text_en": "Follow the north wall: the boss is at the northern part of the west wall."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -467,7 +467,7 @@
         {"type": "layout", "text_de": "Das Nebenereignis liegt immer an der Westwand.", "text_en": "The side event is always along the west wall."}
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     },
     {
@@ -540,7 +540,7 @@
       "rules": [
       ],
       "tells": [], "pois": [], "source": "community", "license": "used with permission",
-      "sourceUrl": "not named yet, see SOURCES.md", "author": "Community",
+      "sourceUrl": "community project, see SOURCES.md", "author": "Community",
       "verified": { "by": "pictures of the authors, redrawn", "date": "2026-12-22", "inGame": false }
     }
   ]

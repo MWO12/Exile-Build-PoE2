@@ -7,12 +7,12 @@ Everything in `data/community/` comes from third parties and is **not** under th
 | File | Source (link) | Author | Licence | Taken on | Changes |
 |---|---|---|---|---|---|
 | `zones/act1-runs.json` | [poe2-layout-runs](https://github.com/Alzucard/poe2-layout-runs) | Alzucard | MIT-0 | 2026-12-22 | Positions read from 11 recorded runs in 8 zones and drawn anew by hand on a grid of 10 × 7 cells; detours left out; no images taken over |
-| `zones/act1-layouts.json` | pictures given to the maintainer | third party, not named yet | used with permission, no named licence | 2026-12-22 | Outlines, ways and places drawn anew as coordinates in the style of the app; hints reworded and translated; no images taken over |
+| `zones/act1-layouts.json` | pictures given to the maintainer | community project, no name wanted | used with permission, no named licence | 2026-12-22 | Outlines, ways and places drawn anew as coordinates in the style of the app; hints reworded and translated; no images taken over |
 | `zones/act2-layouts.json` | same | same | same | 2026-12-22 | same |
 | `zones/act3-layouts.json` | same | same | same | 2026-12-22 | same |
 | `zones/act4-layouts.json` | same | same | same | 2026-12-22 | same |
 
-The maintainer received the pictures and the permission to use them from their authors on 2026-12-22. The permission covers this app and publishing the redrawn maps in this public repository, as the maintainer confirmed; whoever wants to use the `*-layouts.json` files elsewhere should open an issue first. The authors will be named here once it is settled how they want to be credited.
+The maintainer received the pictures and the permission to use them from their authors on 2026-12-22. The permission covers this app and publishing the redrawn maps in this public repository, as the maintainer confirmed; whoever wants to use the `*-layouts.json` files elsewhere should open an issue first. The layouts are a joint work of the community, to which the maintainer contributed; the community told the maintainer on 2026-12-22 that it does not need to be named.
 
 ## Rules for a new entry
 

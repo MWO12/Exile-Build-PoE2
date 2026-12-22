@@ -144,7 +144,7 @@ This repository has two licences:
 
 You can freely use, modify and distribute the code, but any derivative work must be open source under the same licence.
 
-Community data comes from third parties and names its source. Files under CC BY-NC-SA are for non-commercial use, and edited versions stay under the same licence. [SOURCES.md](./data/community/SOURCES.md) lists source, author, licence and date per file. The zone maps of acts 1 to 4 are redrawn from layouts by third parties, used with permission. They are not work of this project; their authors will be named here once it is settled how they want to be credited. The permission covers this app, so please open an issue before using those files elsewhere. Further act 1 maps are drawn from [poe2-layout-runs](https://github.com/Alzucard/poe2-layout-runs) by Alzucard (MIT-0).
+Community data comes from third parties and names its source. Files under CC BY-NC-SA are for non-commercial use, and edited versions stay under the same licence. [SOURCES.md](./data/community/SOURCES.md) lists source, author, licence and date per file. The zone maps of acts 1 to 4 are redrawn from layouts that players made together as a community, the maintainer among them, and are used with permission; the community does not need to be named. The permission covers this app, so please open an issue before using those files elsewhere. Further act 1 maps are drawn from [poe2-layout-runs](https://github.com/Alzucard/poe2-layout-runs) by Alzucard (MIT-0).
 
 ## Legal & Attribution
 
