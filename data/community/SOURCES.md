@@ -12,7 +12,7 @@ Everything in `data/community/` comes from third parties and is **not** under th
 | `zones/act3-codex.json` | same | Campaign Codex | same | 2026-12-22 | same |
 | `zones/act4-codex.json` | same | Campaign Codex | same | 2026-12-22 | same |
 
-The maintainer received the pictures and the permission to use them from the Campaign Codex on 2026-12-22. The permission covers this app; whoever wants to use the `*-codex.json` files elsewhere should ask the Campaign Codex.
+The maintainer received the pictures and the permission to use them from the Campaign Codex on 2026-12-22. The permission covers this app and publishing the redrawn maps in this public repository, as the maintainer confirmed; whoever wants to use the `*-codex.json` files elsewhere should ask the Campaign Codex.
 
 ## Rules for a new entry
 
