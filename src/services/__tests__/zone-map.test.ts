@@ -56,6 +56,34 @@ describe("validateZoneMap", () => {
   });
 });
 
+describe("maps with an outline", () => {
+  const outlined = (): ZoneMap => ({
+    size: [4, 8],
+    area: [],
+    outline: [[[0, 0], [4, 0], [4, 8], [0, 8]], [[1, 1], [2, 1], [2, 2]]],
+    points: [{ type: "entry", x: 2, y: 8 }, { type: "exit", x: 4, y: 0, maybe: true }, { type: "exit", x: 0, y: 0, maybe: true }],
+    paths: [],
+  });
+
+  it("have their own size and may name several places", () => {
+    expect(validateZoneMap(outlined())).toEqual([]);
+    expect(layoutMap(outlined(), { turns: 1, mirrored: false })).toMatchObject({ width: 80, height: 40, outline: expect.stringMatching(/^M80 0L80 40L0 40L0 0Z/) });
+    expect(variantFromMap("A", outlined())).toMatchObject({ entry: "S", exit: "NE" });
+  });
+
+  it("are refused when something does not fit", () => {
+    const problems = (change: object) => validateZoneMap({ ...outlined(), ...change }).join();
+    expect(problems({ size: [4, 80] })).toContain("size");
+    expect(problems({ outline: [[[0, 0], [5, 0], [4, 8]]] })).toContain("outline");
+    expect(problems({ outline: [] })).toContain("outline");
+    expect(problems({ area: map().area })).toContain("area");
+    expect(problems({ points: [{ type: "entry", x: 2, y: 8 }] })).toContain("exit or a boss");
+    const exits = (label?: string) => [{ type: "entry", x: 2, y: 8 }, { type: "exit", x: 0, y: 0, label: "A" }, { type: "exit", x: 4, y: 0, label }];
+    expect(problems({ points: exits() })).toContain("more than one");
+    expect(problems({ points: exits("B") })).toBe("");
+  });
+});
+
 describe("geometry", () => {
   it("turns clockwise after mirroring, and four turns are none", () => {
     expect(turnPoint([0, 0], { turns: 1, mirrored: false })).toEqual([7, 0]);
@@ -118,13 +146,16 @@ describe("the card with maps", () => {
   it("shows the recorded maps of a zone with their source, one large and all to choose from", async () => {
     await render(card({ zone: findZone("G1_4") }));
     expect(host.querySelectorAll(".eb-map:not(.is-small)")).toHaveLength(1);
-    expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(2);
+    expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(3);
     expect(host.textContent).toContain("The Red Vale");
-    expect(host.textContent).toContain("Alzucard, MIT-0");
-    expect(host.textContent).toContain("From a single recording.");
+    expect(host.textContent).toContain("Campaign Codex, used with permission");
+    expect(host.textContent).toContain("Possible place");
+    expect(host.textContent).not.toContain("Alzucard");
     expect(host.textContent).not.toContain("No data yet");
     await act(async () => host.querySelectorAll<HTMLElement>(".eb-map-choice button")[1].click());
     expect(host.querySelector(".eb-map-head")?.textContent).toContain("Map B");
+    expect(host.textContent).toContain("Alzucard, MIT-0");
+    expect(host.textContent).toContain("From a single recording.");
   });
 
   it("mirrors what is on screen, also after a turn", async () => {
@@ -146,7 +177,7 @@ describe("the card with maps", () => {
     expect(host.textContent).not.toContain("No data yet");
     await render(card({ zone: findZone("G1_4"), notes: [variantFromMap("1", map())!] }));
     expect(host.querySelector(".eb-map-head")?.textContent).toContain("Own map 1");
-    expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(3);
+    expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(4);
   });
 });
 

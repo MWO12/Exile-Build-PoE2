@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Zone maps for acts 1 to 4, redrawn from the layouts of the Campaign Codex with its permission. Maps can have real
+  outlines, checkpoints and places that are only possible.
+
 ### Changed
 
 - README: next passive point, "Next" file, item check, search texts and zone cards, all 13 hotkeys, what

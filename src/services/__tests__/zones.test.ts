@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { validateZone, validateZoneFile, type ZoneData } from "@/domain/zones";
+import { BY_PERMISSION, validateZone, validateZoneFile, type ZoneData } from "@/domain/zones";
 import { collectZones } from "@/data/poe2/zones";
 import { actOfArea, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, oppositeDirection, plannedLoadoutFor } from "@/services/zones";
-import { directionOf } from "@/services/zone-map";
+import { directionOf, variantFromMap } from "@/services/zone-map";
 import { variantPath } from "@/components/poe2/ZoneCard";
 
 /** P11: the zone files and the rules around them. */
@@ -40,9 +40,32 @@ describe("zone files", () => {
     });
   }
 
-  it("describes the layout of a zone in one file only", () => {
-    const ids = files.flatMap((file) => parse(file).zones.filter(hasLayoutData).map((zone: ZoneData) => zone.areaId));
+  it("describes the layout of a zone once per source", () => {
+    const ids = files.flatMap((file) => parse(file).zones.filter(hasLayoutData).map((zone: ZoneData) => `${zone.author} ${zone.areaId}`));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("merges two sources of a zone, each layout with its own credit", () => {
+    const zone = (author: string): ZoneData => ({ ...valid(), areaId: "X", source: "community", license: "MIT-0", sourceUrl: "x", author });
+    const count = valid().variants.length;
+    const empty = { ...zone("c"), variants: [], rules: [], tells: [], pois: [] };
+    const merged = collectZones({ a: { zones: [zone("a")] }, b: { zones: [zone("b")] }, c: { zones: [empty] } }).get("X")!;
+    expect(merged.author).toBe("a");
+    expect(merged.variants).toHaveLength(count * 2);
+    expect(new Set(merged.variants.map(({ id }) => id)).size).toBe(count * 2);
+    expect(merged.variants.map(({ credit }) => credit?.author)).toEqual([...Array(count).fill(undefined), ...Array(count).fill("b")]);
+    expect(collectZones({ c: { zones: [empty] }, d: { zones: [zone("d")] } }).get("X")?.author).toBe("d");
+  });
+
+  it("holds the redrawn layouts of acts 1 to 4 with directions that fit the map", () => {
+    const zones = [1, 2, 3, 4].flatMap((act) => parse(path.join(ROOT, "data", "community", "zones", `act${act}-codex.json`)).zones as ZoneData[]);
+    expect(zones).toHaveLength(60);
+    for (const { variants, name, license, verified } of zones) {
+      expect([license, verified.inGame]).toEqual([BY_PERMISSION, false]);
+      for (const { id, entry, exit, map } of variants) {
+        expect(variantFromMap(id, map!), `${name} ${id}`).toMatchObject({ entry, exit });
+      }
+    }
   });
 
   it("keeps own data GPL, community data under another licence with a source, and the fixture out of the shipped data", () => {

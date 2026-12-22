@@ -2,6 +2,7 @@ import {
   type Direction,
   MAP_COLUMNS,
   MAP_ROWS,
+  mapSizeOf,
   validateZoneMap,
   type ZoneMap,
   type ZoneMapPoint,
@@ -25,13 +26,15 @@ export interface Turn {
 
 export const UPRIGHT: Turn = { turns: 0, mirrored: false };
 
-export function mapSize({ turns }: Turn): { width: number; height: number } {
-  return turns % 2 ? { width: MAP_ROWS, height: MAP_COLUMNS } : { width: MAP_COLUMNS, height: MAP_ROWS };
+const GRID: XY = [MAP_COLUMNS, MAP_ROWS];
+
+export function mapSize({ turns }: Turn, [width, height]: XY = GRID): { width: number; height: number } {
+  return turns % 2 ? { width: height, height: width } : { width, height };
 }
 
-export function turnPoint([x, y]: XY, { turns, mirrored }: Turn): XY {
-  let point: XY = [mirrored ? MAP_COLUMNS - x : x, y];
-  let [width, height] = [MAP_COLUMNS, MAP_ROWS];
+export function turnPoint([x, y]: XY, { turns, mirrored }: Turn, size: XY = GRID): XY {
+  let point: XY = [mirrored ? size[0] - x : x, y];
+  let [width, height] = size;
   for (let step = 0; step < ((turns % 4) + 4) % 4; step += 1) {
     point = [height - point[1], point[0]];
     [width, height] = [height, width];
@@ -41,16 +44,18 @@ export function turnPoint([x, y]: XY, { turns, mirrored }: Turn): XY {
 
 /** The turned map in screen units. */
 export function layoutMap(map: ZoneMap, turn: Turn) {
+  const size = mapSizeOf(map);
   const toScreen = (point: XY): XY => {
-    const [x, y] = turnPoint(point, turn);
+    const [x, y] = turnPoint(point, turn, size);
     return [Math.round(x * CELL * 100) / 100, Math.round(y * CELL * 100) / 100];
   };
-  const { width, height } = mapSize(turn);
+  const { width, height } = mapSize(turn, size);
 
   return {
     width: width * CELL,
     height: height * CELL,
     area: areaPath(map.area, toScreen),
+    outline: map.outline?.map((line) => `M${line.map((point) => toScreen(point).join(" ")).join("L")}Z`).join(""),
     paths: map.paths.map((path) => ({ main: !!path.main, points: path.points.map(toScreen) })),
     points: map.points.map((point) => ({ ...point, at: toScreen([point.x, point.y]) })),
   };
@@ -142,14 +147,15 @@ export function placeLabels(labels: Array<{ text: string; at: XY }>, symbols: XY
 const COMPASS: Direction[] = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"];
 
 /** The side of the map a point is on, seen from the middle. */
-export function directionOf([x, y]: XY): Direction {
-  const angle = Math.atan2((y - MAP_ROWS / 2) / MAP_ROWS, (x - MAP_COLUMNS / 2) / MAP_COLUMNS);
+export function directionOf([x, y]: XY, [width, height]: XY = GRID): Direction {
+  const angle = Math.atan2((y - height / 2) / height, (x - width / 2) / width);
   return COMPASS[(Math.round(angle / (Math.PI / 4)) + 8) % 8];
 }
 
-/** Where the way through the zone leads: its exit, or the boss of a dead end. */
+/** Where the way through the zone leads: its exit, the boss of a dead end, or else a landmark of a drawn outline. */
 export function goalOf(map: ZoneMap): ZoneMapPoint | undefined {
-  return map.points.find((point) => point.type === "exit") ?? map.points.find((point) => point.type === "boss");
+  const first = (type: ZoneMapPoint["type"]) => map.points.find((point) => point.type === type);
+  return first("exit") ?? first("boss") ?? (map.outline && first("landmark"));
 }
 
 export function entryOf(map: ZoneMap): ZoneMapPoint | undefined {
@@ -161,7 +167,8 @@ export function variantFromMap(id: string, map: ZoneMap): ZoneVariant | undefine
   const entry = entryOf(map);
   const goal = goalOf(map);
   if (!entry || !goal) return undefined;
-  return { id, entry: directionOf([entry.x, entry.y]), exit: directionOf([goal.x, goal.y]), shape: "unknown", map };
+  const size = mapSizeOf(map);
+  return { id, entry: directionOf([entry.x, entry.y], size), exit: directionOf([goal.x, goal.y], size), shape: "unknown", map };
 }
 
 /* ── The player's own maps ── */

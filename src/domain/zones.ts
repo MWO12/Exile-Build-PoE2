@@ -13,6 +13,9 @@ export type ZoneShape = (typeof SHAPES)[number];
 export const CONFIDENCE = ["high", "average", "low"] as const;
 export type ZoneConfidence = (typeof CONFIDENCE)[number];
 
+/** `license` of data without a named licence that its author allowed the app to use. */
+export const BY_PERMISSION = "used with permission";
+
 export const ZONE_SOURCES = ["own", "community"] as const;
 
 export interface ZoneText {
@@ -25,7 +28,7 @@ export const MAP_COLUMNS = 10;
 export const MAP_ROWS = 7;
 
 /** `exit` leads on in the campaign, `side` elsewhere; `boss` is the goal of a zone that is a dead end. */
-export const MAP_POINTS = ["entry", "exit", "side", "boss", "waypoint", "landmark"] as const;
+export const MAP_POINTS = ["entry", "exit", "side", "boss", "waypoint", "checkpoint", "landmark"] as const;
 export type ZoneMapPointType = (typeof MAP_POINTS)[number];
 
 export interface ZoneMapPoint {
@@ -35,11 +38,17 @@ export interface ZoneMapPoint {
   y: number;
   /** Name as the game shows it. */
   label?: string;
+  /** One of several places where this can be. */
+  maybe?: boolean;
 }
 
 export interface ZoneMap {
-  /** One text per row, `#` for a cell the zone covers and `.` for one outside. */
+  /** Width and height in cells, if not the ones of the grid. */
+  size?: [number, number];
+  /** One text per row, `#` for a cell the zone covers and `.` for one outside. Empty with an `outline`. */
   area: string[];
+  /** Closed lines instead of cells; a line inside another one is a hole. */
+  outline?: Array<Array<[number, number]>>;
   points: ZoneMapPoint[];
   /** The main way and the ways to side goals. */
   paths: Array<{ main?: boolean; points: Array<[number, number]> }>;
@@ -54,6 +63,8 @@ export interface ZoneVariant {
   note_de?: string;
   note_en?: string;
   map?: ZoneMap;
+  /** Set when zones are merged and this layout comes from another source than the rest of the zone. */
+  credit?: { author: string; license: string };
   /** How many recorded runs showed this layout. */
   sightings?: number;
 }
@@ -100,16 +111,33 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 export const MAX_MAP_LABEL = 40;
 const MAX_MAP_POINTS = 24;
 
-const isInMap = (x: unknown, y: unknown) =>
-  Number.isFinite(x) && Number.isFinite(y) && (x as number) >= 0 && (x as number) <= MAP_COLUMNS && (y as number) >= 0 && (y as number) <= MAP_ROWS;
+const MAX_MAP_SIZE = 12;
+const MAX_CORNERS = 1500;
+
+export const mapSizeOf = (map: ZoneMap): [number, number] => map.size ?? [MAP_COLUMNS, MAP_ROWS];
 
 /** Every problem of a drawn map, empty when it can be drawn. */
 export function validateZoneMap(value: unknown, where = "map"): string[] {
   if (!isObject(value)) return [`${where} is not an object`];
   const problems: string[] = [];
-  const { area, points, paths } = value;
+  const { size, area, outline, points, paths } = value;
 
-  if (!Array.isArray(area) || area.length !== MAP_ROWS || !area.every((row) => isString(row) && row.length === MAP_COLUMNS && /^[#.]+$/.test(row))) {
+  const hasSize = Array.isArray(size) && size.length === 2 && size.every((side) => Number.isFinite(side) && side > 0 && side <= MAX_MAP_SIZE);
+  if (size !== undefined && !hasSize) problems.push(`${where}.size needs a width and a height up to ${MAX_MAP_SIZE}`);
+  const [width, height] = hasSize ? (size as [number, number]) : [MAP_COLUMNS, MAP_ROWS];
+  const isInMap = (x: unknown, y: unknown) =>
+    Number.isFinite(x) && Number.isFinite(y) && (x as number) >= 0 && (x as number) <= width && (y as number) >= 0 && (y as number) <= height;
+  const isPlace = (point: unknown) => Array.isArray(point) && point.length === 2 && isInMap(point[0], point[1]);
+
+  if (outline !== undefined) {
+    const isValid =
+      Array.isArray(outline) &&
+      outline.length > 0 &&
+      outline.every((line) => Array.isArray(line) && line.length >= 3 && line.every(isPlace)) &&
+      outline.reduce((sum, line) => sum + line.length, 0) <= MAX_CORNERS;
+    if (!isValid) problems.push(`${where}.outline needs closed lines on the map`);
+    if (!Array.isArray(area) || area.length > 0) problems.push(`${where}.area must be empty beside an outline`);
+  } else if (!Array.isArray(area) || area.length !== MAP_ROWS || !area.every((row) => isString(row) && row.length === MAP_COLUMNS && /^[#.]+$/.test(row))) {
     problems.push(`${where}.area needs ${MAP_ROWS} rows of ${MAP_COLUMNS} cells (# or .)`);
   }
 
@@ -120,13 +148,16 @@ export function validateZoneMap(value: unknown, where = "map"): string[] {
         isObject(point) &&
         MAP_POINTS.includes(point.type as ZoneMapPointType) &&
         isInMap(point.x, point.y) &&
+        (point.maybe === undefined || typeof point.maybe === "boolean") &&
         (point.label === undefined || (isString(point.label) && point.label.length > 0 && point.label.length <= MAX_MAP_LABEL));
       if (!isValid) problems.push(`${where}.points[${index}] needs a type and a place on the map`);
     });
-    const count = (type: ZoneMapPointType) => points.filter((point) => isObject(point) && point.type === type).length;
-    if (count("entry") !== 1) problems.push(`${where} needs one entry`);
-    if (count("exit") > 1) problems.push(`${where} has more than one main exit`);
-    if (count("exit") + count("boss") === 0) problems.push(`${where} needs an exit or a boss`);
+    const all = (type: ZoneMapPointType) => points.filter((point) => isObject(point) && point.type === type);
+    const sure = (type: ZoneMapPointType) => all(type).filter((point) => !point.maybe);
+    if (all("entry").length === 0 || sure("entry").length > 1) problems.push(`${where} needs one entry`);
+    // Several ways on are fine when each says where it leads.
+    if (sure("exit").length > 1 && sure("exit").some((point) => !point.label)) problems.push(`${where} has more than one main exit without a name`);
+    if (all("exit").length + all("boss").length === 0 && (!outline || all("landmark").length === 0)) problems.push(`${where} needs an exit or a boss`);
   }
 
   if (!Array.isArray(paths) || paths.length > MAX_MAP_POINTS) problems.push(`${where}.paths must be a short array`);
@@ -137,7 +168,7 @@ export function validateZoneMap(value: unknown, where = "map"): string[] {
         Array.isArray(path.points) &&
         path.points.length >= 2 &&
         path.points.length <= 60 &&
-        path.points.every((point) => Array.isArray(point) && point.length === 2 && isInMap(point[0], point[1]));
+        path.points.every(isPlace);
       if (!isValid) problems.push(`${where}.paths[${index}] needs two or more places on the map`);
     });
   }

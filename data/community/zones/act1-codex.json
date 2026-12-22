@@ -1,0 +1,547 @@
+{
+  "zones": [
+    {
+      "areaId": "G1_2", "name": "Clearfell", "act": 1, "level": 2,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "SW", "exit": "NE", "shape": "unknown",
+          "map": {
+            "size": [10.0, 8.5], "area": [],
+            "outline": [
+              [[5.39,0.0],[9.91,2.76],[4.27,8.5],[0.0,5.25]]
+            ],
+            "points": [
+              {"type": "entry", "x": 2.8, "y": 7.4},
+              {"type": "exit", "x": 8.52, "y": 1.93, "label": "The Grelwood"},
+              {"type": "boss", "x": 5.37, "y": 1.74, "label": "Beira"},
+              {"type": "checkpoint", "x": 4.69, "y": 2.22},
+              {"type": "landmark", "x": 2.67, "y": 3.75, "label": "Mysterious Campsite"},
+              {"type": "waypoint", "x": 5.16, "y": 5.58},
+              {"type": "side", "x": 5.78, "y": 5.62, "label": "Mud Burrow"}
+            ],
+            "paths": [
+              {"main": true, "points": [[2.8, 7.4], [3.19, 7.05], [2.84, 4.04], [4.52, 2.65], [8.52, 1.93]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "SW", "exit": "NE", "shape": "unknown",
+          "map": {
+            "size": [10.0, 8.5], "area": [],
+            "outline": [
+              [[5.39,0.0],[9.91,2.76],[4.27,8.5],[0.0,5.25]]
+            ],
+            "points": [
+              {"type": "entry", "x": 2.8, "y": 7.4},
+              {"type": "exit", "x": 8.52, "y": 1.93, "label": "The Grelwood"},
+              {"type": "boss", "x": 5.37, "y": 1.74, "label": "Beira"},
+              {"type": "checkpoint", "x": 4.69, "y": 2.22},
+              {"type": "landmark", "x": 5.51, "y": 6.05, "label": "Mysterious Campsite"},
+              {"type": "waypoint", "x": 2.36, "y": 4.44},
+              {"type": "side", "x": 2.43, "y": 3.86, "label": "Mud Burrow"}
+            ],
+            "paths": [
+              {"main": true, "points": [[2.8, 7.4], [3.26, 7.05], [5.25, 5.93], [5.33, 2.4], [8.52, 1.93]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Die Lage der Punkte folgt immer diesem Muster; Mud Burrow und Mysterious Campsite können die Seiten tauschen.", "text_en": "The points always follow this pattern; Mud Burrow and the Mysterious Campsite may swap sides."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_4", "name": "The Grelwood", "act": 1, "level": 4,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "W", "exit": "N", "shape": "unknown",
+          "note_de": "Die vier Landmarken bilden eine Raute: Brambleghast, Areagnes Hütte, The Grim Tangle und der Tree of Souls mit dem Wegpunkt. Welche wo liegt, wechselt.",
+          "note_en": "The four landmarks form a diamond: Brambleghast, Areagne's hut, The Grim Tangle and the Tree of Souls with the waypoint. Which one is where changes.",
+          "map": {
+            "size": [10.0, 8.4], "area": [],
+            "outline": [
+              [[5.38,0.0],[10.0,3.78],[4.45,8.4],[0.0,4.25]]
+            ],
+            "points": [
+              {"type": "entry", "x": 0.0, "y": 4.25},
+              {"type": "entry", "x": 5.38, "y": 0.0, "maybe": true},
+              {"type": "side", "x": 9.65, "y": 4.13, "label": "The Red Vale"},
+              {"type": "landmark", "x": 5.08, "y": 2.37, "maybe": true},
+              {"type": "landmark", "x": 3.13, "y": 4.15, "maybe": true},
+              {"type": "landmark", "x": 7.01, "y": 4.11, "maybe": true},
+              {"type": "landmark", "x": 5.22, "y": 5.73, "maybe": true}
+            ],
+            "paths": [
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Der Eingang liegt oft oben, unten oder links, seltener rechts.", "text_en": "The entry is often at the top, bottom or left, less often on the right."},
+        {"type": "layout", "text_de": "The Red Vale liegt an der Nordost- oder Südostwand, rechts von der Bossarena.", "text_en": "The Red Vale is on the northeast or southeast wall, right of the boss arena."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_5", "name": "The Red Vale", "act": 1, "level": 5,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "NE", "exit": "SE", "shape": "unknown",
+          "note_de": "Im Uhrzeigersinn.",
+          "note_en": "Clockwise.",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[4.26,0.0],[8.53,4.24],[4.26,8.5],[0.0,4.24]]
+            ],
+            "points": [
+              {"type": "entry", "x": 6.3, "y": 2.0},
+              {"type": "waypoint", "x": 6.93, "y": 2.58},
+              {"type": "landmark", "x": 6.01, "y": 5.15, "label": "Rust Altar"},
+              {"type": "landmark", "x": 2.58, "y": 4.89, "label": "Rust Altar"},
+              {"type": "landmark", "x": 3.84, "y": 2.29, "label": "Rust Altar"}
+            ],
+            "paths": [
+              {"main": true, "points": [[6.3, 2.0], [6.47, 3.58], [6.1, 4.58], [5.32, 5.01], [4.04, 5.15], [3.03, 4.87], [2.75, 4.15], [2.89, 3.15], [3.84, 2.29]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "NE", "exit": "N", "shape": "unknown",
+          "note_de": "Gegen den Uhrzeigersinn.",
+          "note_en": "Counterclockwise.",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[4.26,0.0],[8.53,4.24],[4.26,8.5],[0.0,4.24]]
+            ],
+            "points": [
+              {"type": "entry", "x": 5.81, "y": 1.46},
+              {"type": "waypoint", "x": 6.5, "y": 2.03},
+              {"type": "landmark", "x": 3.55, "y": 1.83, "label": "Rust Altar"},
+              {"type": "landmark", "x": 2.78, "y": 5.09, "label": "Rust Altar"},
+              {"type": "landmark", "x": 5.87, "y": 4.41, "label": "Rust Altar"}
+            ],
+            "paths": [
+              {"main": true, "points": [[5.81, 1.46], [5.47, 1.89], [4.46, 1.77], [3.32, 2.06], [2.6, 3.01], [2.55, 4.15], [3.03, 4.87], [3.89, 5.01], [5.87, 4.41]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Vom Eingang aus der Außenwand folgen: Die Altäre liegen im Kreis.", "text_en": "Follow the outer wall from the entry: the altars lie in a circle."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_6", "name": "The Grim Tangle", "act": 1, "level": 6,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "S", "exit": "NW", "shape": "unknown",
+          "map": {
+            "size": [8.9, 8.5], "area": [],
+            "outline": [
+              [[3.25,0.0],[8.81,4.31],[5.53,8.5],[0.0,4.22]]
+            ],
+            "points": [
+              {"type": "entry", "x": 3.56, "y": 6.34},
+              {"type": "waypoint", "x": 4.25, "y": 6.94},
+              {"type": "exit", "x": 2.31, "y": 1.31, "label": "Cemetery of the Eternals"}
+            ],
+            "paths": [
+              {"main": true, "points": [[3.56, 6.34], [3.91, 6.62], [4.75, 5.78], [5.22, 4.44], [4.75, 2.97], [3.81, 1.88], [2.31, 1.31]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "SE", "exit": "NW", "shape": "unknown",
+          "map": {
+            "size": [8.9, 8.5], "area": [],
+            "outline": [
+              [[3.28,0.0],[8.84,4.31],[5.56,8.5],[0.0,4.25]]
+            ],
+            "points": [
+              {"type": "entry", "x": 5.06, "y": 5.22},
+              {"type": "waypoint", "x": 4.41, "y": 5.66},
+              {"type": "exit", "x": 2.31, "y": 1.34, "label": "Cemetery of the Eternals"}
+            ],
+            "paths": [
+              {"main": true, "points": [[5.06, 5.22], [5.03, 5.72], [4.69, 6.19], [3.75, 6.22], [2.97, 5.66], [2.91, 4.72], [3.59, 3.78], [4.69, 3.0], [4.81, 2.22], [4.22, 1.53], [2.31, 1.34]]}
+            ]
+          }
+        },
+        {
+          "id": "C", "entry": "S", "exit": "NW", "shape": "unknown",
+          "map": {
+            "size": [8.9, 8.5], "area": [],
+            "outline": [
+              [[3.28,0.0],[8.81,4.31],[5.56,8.5],[0.0,4.22]]
+            ],
+            "points": [
+              {"type": "entry", "x": 3.97, "y": 5.84},
+              {"type": "waypoint", "x": 4.41, "y": 6.47},
+              {"type": "exit", "x": 2.31, "y": 1.31, "label": "Cemetery of the Eternals"}
+            ],
+            "paths": [
+              {"main": true, "points": [[3.97, 5.84], [3.5, 6.25], [2.38, 5.62], [2.0, 4.84], [2.38, 4.06], [3.62, 3.28], [4.31, 2.5], [4.09, 1.72], [2.31, 1.31]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Nach oben oder links halten: Der Ausgang liegt meist oben links, manchmal nur über einen Umweg.", "text_en": "Head up or left: the exit is mostly at the top left, sometimes only by a detour."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_7", "name": "Cemetery of the Eternals", "act": 1, "level": 7,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "SW", "exit": "NW", "shape": "unknown",
+          "note_de": "Die beiden Ausgänge sind das Mausoleum und das Grab, in wechselnder Reihenfolge.",
+          "note_en": "The two exits are the mausoleum and the tomb, in either order.",
+          "map": {
+            "size": [8.9, 8.5], "area": [],
+            "outline": [
+              [[3.31,0.0],[8.85,4.3],[5.57,8.5],[0.0,4.2]]
+            ],
+            "points": [
+              {"type": "entry", "x": 2.29, "y": 5.79},
+              {"type": "exit", "x": 2.96, "y": 2.67, "maybe": true},
+              {"type": "exit", "x": 4.49, "y": 7.51, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[2.29, 5.79], [1.72, 4.23], [1.97, 3.12], [2.93, 2.48], [4.2, 2.48], [5.79, 3.28], [6.69, 4.55], [6.59, 5.83], [5.79, 6.62], [4.84, 6.78], [3.57, 6.53]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "S", "exit": "NW", "shape": "unknown",
+          "note_de": "Die beiden Ausgänge sind das Mausoleum und das Grab, in wechselnder Reihenfolge.",
+          "note_en": "The two exits are the mausoleum and the tomb, in either order.",
+          "map": {
+            "size": [8.9, 8.5], "area": [],
+            "outline": [
+              [[3.26,0.0],[8.85,4.25],[5.59,8.5],[0.0,4.19]]
+            ],
+            "points": [
+              {"type": "entry", "x": 3.55, "y": 6.68},
+              {"type": "exit", "x": 1.21, "y": 2.88, "maybe": true},
+              {"type": "exit", "x": 7.19, "y": 6.07, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[3.55, 6.68], [5.27, 6.65], [6.39, 6.1], [6.84, 4.98], [6.23, 3.23], [4.95, 2.27], [3.67, 2.05], [2.72, 2.36], [2.14, 3.07], [2.17, 4.03], [2.62, 4.98]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Eine Runde an der Wand entlang laufen. Ist ein Eingang gefunden, liegt der andere meist in der Nähe oder an der Wand gegenüber.", "text_en": "Go round along the wall. Once one entrance is found, the other is mostly close by or on the opposite wall."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_8", "name": "Mausoleum of the Praetor", "act": 1, "level": 9,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "W", "exit": "SE", "shape": "unknown",
+          "note_de": "Die Landmarke ist der runde Raum in der Mitte.",
+          "note_en": "The landmark is the round room in the middle.",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[3.54,0.0],[8.52,4.85],[4.96,8.5],[0.0,3.65]]
+            ],
+            "points": [
+              {"type": "entry", "x": 1.12, "y": 2.96},
+              {"type": "landmark", "x": 3.9, "y": 3.97},
+              {"type": "boss", "x": 6.21, "y": 6.24, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[1.12, 2.96], [3.9, 3.97], [6.21, 6.24]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Etwa 9 von 10 Mal: Eine Linie vom Eingang durch den runden Raum in der Mitte zeigt auf den Bossraum.", "text_en": "About 9 times in 10: a line from the entry through the round room in the middle points at the boss room."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_9", "name": "Tomb of the Consort", "act": 1, "level": 9,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "SE", "exit": "N", "shape": "unknown",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[3.57,0.0],[8.57,4.86],[4.99,8.5],[0.0,3.64]]
+            ],
+            "points": [
+              {"type": "entry", "x": 6.86, "y": 6.62},
+              {"type": "boss", "x": 3.68, "y": 1.75, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[6.86, 6.62], [5.43, 5.41], [6.09, 4.71], [5.76, 4.43], [6.24, 3.88], [5.59, 3.13], [4.49, 4.43], [3.24, 3.18], [3.68, 1.75]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Etwa 9 von 10 Mal liegt der Boss am oberen Rand, selten in der Mitte. Den Gängen durch die Mitte nach oben folgen.", "text_en": "About 9 times in 10 the boss is along the top, rarely in the centre. Follow the corridors through the middle to the top."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_11", "name": "Hunting Grounds", "act": 1, "level": 10,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "E", "exit": "N", "shape": "unknown",
+          "note_de": "An den drei Stellen liegen Ogham Farmlands, Freythorn und der Boss Crowbell, in wechselnder Folge.",
+          "note_en": "The three places are Ogham Farmlands, Freythorn and the boss Crowbell, in changing order.",
+          "map": {
+            "size": [8.7, 8.5], "area": [],
+            "outline": [
+              [[3.56,0.0],[8.68,4.96],[5.1,8.5],[0.0,3.65]]
+            ],
+            "points": [
+              {"type": "entry", "x": 8.66, "y": 4.89},
+              {"type": "exit", "x": 3.58, "y": 0.05, "maybe": true},
+              {"type": "exit", "x": 0.05, "y": 3.65, "maybe": true},
+              {"type": "exit", "x": 5.07, "y": 8.5, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[8.66, 4.89], [6.99, 6.49], [5.64, 7.96], [5.07, 8.12], [4.28, 7.85], [2.48, 6.16], [0.68, 4.01], [0.61, 3.45], [1.35, 2.66], [2.48, 1.65], [3.58, 0.05]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Am Rand entlang laufen: Alles Wichtige liegt in den Ecken oder an der Wand, in der Mitte ist nur ein Ritual.", "text_en": "Follow the edge: everything that matters is in the corners or on the wall, the middle only has a ritual."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_12", "name": "Freythorn", "act": 1, "level": 11,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Die Zone ist grob eine Schleife, hat aber viele Sackgassen.", "text_en": "The zone is roughly a loop, but with many dead ends."},
+        {"type": "layout", "text_de": "Die Altäre liegen dicht beieinander oder weit verteilt.", "text_en": "The altars are bunched together or spread out."},
+        {"type": "layout", "text_de": "Die Bossarena liegt am Rand der Zone.", "text_en": "The boss arena is at the edge of the zone."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_13_1", "name": "Ogham Farmlands", "act": 1, "level": 12,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "NE", "exit": "SW", "shape": "unknown",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[4.86,0.0],[8.56,3.69],[3.72,8.5],[0.0,4.83]]
+            ],
+            "points": [
+              {"type": "entry", "x": 6.58, "y": 1.78},
+              {"type": "waypoint", "x": 6.06, "y": 1.81},
+              {"type": "landmark", "x": 4.39, "y": 4.03, "label": "Lute", "maybe": true},
+              {"type": "exit", "x": 1.75, "y": 6.56, "label": "Ogham Village"}
+            ],
+            "paths": [
+              {"main": true, "points": [[6.58, 1.78], [6.92, 2.92], [6.47, 3.61], [5.64, 3.61], [5.03, 3.75], [4.67, 4.58], [3.69, 5.28], [1.75, 6.56]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "NE", "exit": "S", "shape": "unknown",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[4.83,0.0],[8.53,3.67],[3.67,8.5],[0.0,4.83]]
+            ],
+            "points": [
+              {"type": "entry", "x": 5.75, "y": 0.94},
+              {"type": "waypoint", "x": 5.17, "y": 0.97},
+              {"type": "landmark", "x": 3.25, "y": 3.39, "label": "Lute", "maybe": true},
+              {"type": "exit", "x": 2.86, "y": 7.69, "label": "Ogham Village"}
+            ],
+            "paths": [
+              {"main": true, "points": [[5.75, 0.94], [5.86, 2.14], [5.39, 2.83], [4.0, 2.97], [3.44, 4.08], [2.19, 4.92], [1.78, 5.47], [2.33, 6.17], [3.25, 6.86], [2.86, 7.69]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "An einer Seite hinunter und früh zur Mitte: Dort liegt die Laute in einer Hütte.", "text_en": "Go down one side and to the middle early: the lute is in a hut there."},
+        {"type": "layout", "text_de": "Der Ausgang liegt an der Südwand: geradeaus oder weiter östlich.", "text_en": "The exit is on the south wall: straight on or further east."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_13_2", "name": "Ogham Village", "act": 1, "level": 13,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "E", "exit": "NW", "shape": "unknown",
+          "map": {
+            "size": [8.6, 8.5], "area": [],
+            "outline": [
+              [[3.65,0.0],[8.48,4.75],[4.82,8.5],[0.0,3.68]]
+            ],
+            "points": [
+              {"type": "entry", "x": 8.52, "y": 4.75},
+              {"type": "waypoint", "x": 7.57, "y": 5.04},
+              {"type": "boss", "x": 1.74, "y": 0.84}
+            ],
+            "paths": [
+              {"main": true, "points": [[8.52, 4.75], [6.57, 3.22], [5.37, 2.03], [4.18, 1.43], [1.74, 0.84]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "Der Nordwand folgen: Der Boss liegt am nördlichen Teil der Westwand.", "text_en": "Follow the north wall: the boss is at the northern part of the west wall."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_14", "name": "The Manor Ramparts", "act": 1, "level": 14,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "SE", "exit": "NE", "shape": "unknown",
+          "map": {
+            "size": [8.5, 8.5], "area": [],
+            "outline": [
+              [[4.83,0.0],[6.4,1.6],[2.79,5.21],[4.01,6.4],[7.62,2.79],[8.5,3.69],[3.67,8.5],[0.0,4.83]]
+            ],
+            "points": [
+              {"type": "entry", "x": 6.5, "y": 5.35},
+              {"type": "waypoint", "x": 5.87, "y": 5.41},
+              {"type": "landmark", "x": 1.88, "y": 2.63, "label": "The Gallows"},
+              {"type": "exit", "x": 5.81, "y": 0.82, "label": "Ogham Manor"}
+            ],
+            "paths": [
+              {"main": true, "points": [[6.5, 5.35], [5.75, 5.85], [4.87, 6.52], [3.67, 6.9], [2.67, 6.62], [1.88, 5.63], [1.78, 4.73], [2.27, 3.73], [3.47, 2.53], [5.81, 0.82]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+        {"type": "layout", "text_de": "U-Form: nach Süden, dann nach Westen und Norden. Der Ausgang liegt immer an der Nordwand.", "text_en": "U shape: south, then west and north. The exit is always on the north wall."},
+        {"type": "layout", "text_de": "Das Nebenereignis liegt immer an der Westwand.", "text_en": "The side event is always along the west wall."}
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    },
+    {
+      "areaId": "G1_15", "name": "Ogham Manor", "act": 1, "level": 15,
+      "gameVersion": "not stated (pictures received 2026-12-22)", "confidence": "average",
+      "variants": [
+        {
+          "id": "A", "entry": "SW", "exit": "E", "shape": "unknown",
+          "note_de": "1. Stock: nach Norden durch die Engstelle, zum Boss im Nordwesten, dann zum Ausgang im Nordosten.",
+          "note_en": "First floor: north through the narrow part, to the boss in the northwest, then to the exit in the northeast.",
+          "map": {
+            "size": [8.5, 8.5], "area": [],
+            "outline": [
+              [[4.83,0.0],[8.5,3.69],[3.67,8.5],[0.0,4.83]],
+              [[3.01,1.84],[4.63,3.45],[3.13,4.95],[1.5,3.33]],
+              [[5.05,3.87],[6.68,5.51],[5.19,6.98],[3.57,5.37]]
+            ],
+            "points": [
+              {"type": "entry", "x": 1.94, "y": 6.6},
+              {"type": "waypoint", "x": 1.46, "y": 6.56},
+              {"type": "boss", "x": 5.47, "y": 1.04, "label": "Candlemass"},
+              {"type": "exit", "x": 8.48, "y": 3.69}
+            ],
+            "paths": [
+              {"main": true, "points": [[1.94, 6.6], [3.47, 5.03], [4.87, 3.73], [4.97, 1.74], [5.47, 1.04], [6.86, 2.53], [8.48, 3.69]]}
+            ]
+          }
+        },
+        {
+          "id": "B", "entry": "E", "exit": "W", "shape": "unknown",
+          "note_de": "2. Stock: nach Süden durch die Engstelle, der Ausgang liegt im Südwesten oder Südosten.",
+          "note_en": "Second floor: south through the narrow part, the exit is in the southwest or southeast.",
+          "map": {
+            "size": [8.5, 8.5], "area": [],
+            "outline": [
+              [[4.83,0.0],[8.5,3.69],[3.67,8.5],[0.0,4.83]],
+              [[3.01,1.84],[4.63,3.45],[3.13,4.95],[1.5,3.33]],
+              [[5.05,3.87],[6.68,5.51],[5.19,6.98],[3.57,5.37]]
+            ],
+            "points": [
+              {"type": "entry", "x": 8.32, "y": 3.19},
+              {"type": "exit", "x": 0.12, "y": 5.27, "maybe": true},
+              {"type": "exit", "x": 3.25, "y": 8.1, "maybe": true}
+            ],
+            "paths": [
+              {"main": true, "points": [[8.32, 3.19], [6.86, 3.63], [5.47, 3.57], [4.87, 3.83], [3.07, 5.63], [2.17, 5.77], [0.12, 5.27]]},
+              {"points": [[3.07, 5.63], [2.93, 6.13], [3.25, 8.1]]}
+            ]
+          }
+        },
+        {
+          "id": "C", "entry": "SW", "exit": "N", "shape": "unknown",
+          "note_de": "3. Stock: der Westwand bis zur Nordwestecke folgen, dort geht es zum Boss.",
+          "note_en": "Third floor: follow the west wall to the northwest corner, the way to the boss is there.",
+          "map": {
+            "size": [8.5, 8.5], "area": [],
+            "outline": [
+              [[4.83,0.0],[8.5,3.69],[3.67,8.5],[0.0,4.83]]
+            ],
+            "points": [
+              {"type": "entry", "x": 1.82, "y": 6.76},
+              {"type": "exit", "x": 5.09, "y": 0.12}
+            ],
+            "paths": [
+              {"main": true, "points": [[1.82, 6.76], [1.38, 5.13], [1.38, 4.13], [1.88, 3.33], [2.87, 2.43], [5.09, 0.12]]}
+            ]
+          }
+        }
+      ],
+      "rules": [
+      ],
+      "tells": [], "pois": [], "source": "community", "license": "used with permission",
+      "sourceUrl": "Campaign Codex Discord", "author": "Campaign Codex",
+      "verified": { "by": "pictures of the Campaign Codex, redrawn", "date": "2026-12-22", "inGame": false }
+    }
+  ]
+}

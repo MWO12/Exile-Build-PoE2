@@ -2436,6 +2436,17 @@ body[data-view="item-check"] {
   stroke-width: 10;
 }
 
+.eb-map-outline {
+  fill: #262c37;
+  stroke: #566176;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.eb-map.is-small .eb-map-outline {
+  stroke-width: 1.6;
+}
+
 .eb-map-way {
   fill: none;
   stroke: var(--bone-2);
@@ -2486,6 +2497,23 @@ body[data-view="item-check"] {
 
 .eb-map-symbol.is-waypoint {
   fill: #6f9ef0;
+}
+
+.eb-map-symbol.is-checkpoint {
+  fill: #6f9ef0;
+  stroke-width: 0.5;
+}
+
+/* Hollow and dashed: one of several places. */
+.eb-map-symbol.is-maybe {
+  fill: var(--ground);
+  stroke: var(--bone-1);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.2 0.8;
+}
+
+.eb-map-symbol.is-maybe:is(.is-exit, .is-boss) {
+  stroke: var(--ember);
 }
 
 .eb-map-label {

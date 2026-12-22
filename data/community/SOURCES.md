@@ -7,6 +7,12 @@ Everything in `data/community/` comes from third parties and is **not** under th
 | File | Source (link) | Author | Licence | Taken on | Changes |
 |---|---|---|---|---|---|
 | `zones/act1-runs.json` | [poe2-layout-runs](https://github.com/Alzucard/poe2-layout-runs) | Alzucard | MIT-0 | 2026-12-22 | Positions read from 11 recorded runs in 8 zones and drawn anew by hand on a grid of 10 × 7 cells; detours left out; no images taken over |
+| `zones/act1-codex.json` | pictures from the Campaign Codex Discord | Campaign Codex | used with permission, no named licence | 2026-12-22 | Outlines, ways and places drawn anew as coordinates in the style of the app; hints reworded and translated; no images taken over |
+| `zones/act2-codex.json` | same | Campaign Codex | same | 2026-12-22 | same |
+| `zones/act3-codex.json` | same | Campaign Codex | same | 2026-12-22 | same |
+| `zones/act4-codex.json` | same | Campaign Codex | same | 2026-12-22 | same |
+
+The maintainer received the pictures and the permission to use them from the Campaign Codex on 2026-12-22. The permission covers this app; whoever wants to use the `*-codex.json` files elsewhere should ask the Campaign Codex.
 
 ## Rules for a new entry
 
@@ -14,4 +20,4 @@ Everything in `data/community/` comes from third parties and is **not** under th
 - The licence is the one **of the source**, with its version, e.g. `CC BY-NC-SA 3.0`. If it is another version than 3.0, add its official text beside `LICENSE` (e.g. `LICENSE-CC-BY-NC-SA-4.0`) and name it in the row.
 - "Changes" says what was edited (translated, shortened, turned into JSON). Edited versions stay under the licence of the source.
 - The data file itself names `sourceUrl`, `author` and `license`, too; the zone card shows author and licence.
-- Without written permission nothing from Mobalytics, Maxroll or the Campaign Codex. Do not get around bot checks of a source.
+- Without written permission nothing from Mobalytics or Maxroll, and nothing from the Campaign Codex beyond the pictures named above. Do not get around bot checks of a source.

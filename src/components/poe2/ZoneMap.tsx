@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { ZoneMap, ZoneMapPointType, ZoneVariant } from "@/domain/zones";
+import { BY_PERMISSION, type ZoneMap, type ZoneMapPointType, type ZoneVariant } from "@/domain/zones";
 import { layoutMap, placeLabels, type Turn, UPRIGHT, type XY } from "@/services/zone-map";
 import { useI18n } from "@/i18n";
 
 /** P11: the drawn zone map, own design. Every kind of point has its own shape, so colour is not needed to tell them apart. */
-export function MapSymbol({ type, at: [x, y] }: { type: ZoneMapPointType; at: XY }) {
-  const className = `eb-map-symbol is-${type}`;
+export function MapSymbol({ type, at: [x, y], maybe }: { type: ZoneMapPointType; at: XY; maybe?: boolean }) {
+  const className = `eb-map-symbol is-${type}${maybe ? " is-maybe" : ""}`;
   switch (type) {
     case "entry":
       return (
@@ -27,6 +27,8 @@ export function MapSymbol({ type, at: [x, y] }: { type: ZoneMapPointType; at: XY
       );
     case "waypoint":
       return <path className={className} d={`M${x} ${y - 2.8}l2.8 2.8l-2.8 2.8l-2.8 -2.8z`} />;
+    case "checkpoint":
+      return <circle className={className} cx={x} cy={y} r="1.5" />;
     case "landmark":
       return <path className={className} d={`M${x} ${y - 2.8}l2.8 4.8h-5.6z`} />;
   }
@@ -35,7 +37,7 @@ export function MapSymbol({ type, at: [x, y] }: { type: ZoneMapPointType; at: XY
 const EDGE = 7;
 
 export function ZoneMapView({ map, turn = UPRIGHT, label, small }: { map: ZoneMap; turn?: Turn; label: string; small?: boolean }) {
-  const { width, height, area, paths, points } = layoutMap(map, turn);
+  const { width, height, area, outline, paths, points } = layoutMap(map, turn);
   const frame = { x: -EDGE, y: -EDGE, width: width + EDGE * 2, height: height + EDGE * 2 };
   const named = small ? [] : points.filter((point) => point.label);
   const boxes = placeLabels(
@@ -54,13 +56,19 @@ export function ZoneMapView({ map, turn = UPRIGHT, label, small }: { map: ZoneMa
       role="img"
       viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
     >
-      <path className="eb-map-edge" d={area} />
-      <path className="eb-map-area" d={area} />
+      {outline ? (
+        <path className="eb-map-outline" d={outline} fillRule="evenodd" />
+      ) : (
+        <>
+          <path className="eb-map-edge" d={area} />
+          <path className="eb-map-area" d={area} />
+        </>
+      )}
       {ordered.map((path, index) => (
         <polyline className={path.main ? "eb-map-way is-main" : "eb-map-way"} key={index} points={path.points.map((point) => point.join(",")).join(" ")} />
       ))}
       {points.map((point, index) => (
-        <MapSymbol at={point.at} key={index} type={point.type} />
+        <MapSymbol at={point.at} key={index} maybe={point.maybe} type={point.type} />
       ))}
       {named.map((point, index) => (
         <text className="eb-map-label" key={index} textAnchor="middle" x={boxes[index].x + boxes[index].width / 2} y={boxes[index].y + boxes[index].height - 1.2}>
@@ -85,9 +93,21 @@ export function MapLegend({ map }: { map: ZoneMap }) {
           {t(`zone.map.point.${type}`)}
         </li>
       ))}
+      {map.points.some((point) => point.maybe) && (
+        <li>
+          <svg aria-hidden="true" viewBox="-4 -4 8 8">
+            <circle className="eb-map-symbol is-maybe" cx="0" cy="0" r="2.6" />
+          </svg>
+          {t("zone.map.maybe")}
+        </li>
+      )}
     </ul>
   );
 }
+
+/** Licence names stay as they are; a permission is said in the player's language. */
+export const licenseText = (license: string, t: ReturnType<typeof useI18n>["t"]) =>
+  license === BY_PERMISSION ? t("zone.source.permission") : license;
 
 export interface ZoneMapEntry {
   variant: ZoneVariant & { map: ZoneMap };
@@ -150,6 +170,7 @@ export function ZoneMaps({ entries, locale }: { entries: ZoneMapEntry[]; locale:
       {note && <p>{note}</p>}
       <p className="eb-meta">
         {!isOwn && variant.sightings !== undefined && `${t(variant.sightings === 1 ? "zone.map.sightingsOne" : "zone.map.sightings", { count: variant.sightings })} `}
+        {variant.credit && `${t("zone.source.community", { author: variant.credit.author, license: licenseText(variant.credit.license, t) })}. `}
         {t("zone.map.mayDiffer")}
       </p>
     </div>
