@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BY_PERMISSION, type ZoneMap, type ZoneMapPointType, type ZoneVariant } from "@/domain/zones";
+import { needsCredit, type ZoneMap, type ZoneMapPointType, type ZoneVariant } from "@/domain/zones";
 import { layoutMap, placeLabels, type Turn, UPRIGHT, type XY } from "@/services/zone-map";
 import { useI18n } from "@/i18n";
 
@@ -105,10 +105,6 @@ export function MapLegend({ map }: { map: ZoneMap }) {
   );
 }
 
-/** Licence names stay as they are; a permission is said in the player's language. */
-export const licenseText = (license: string, t: ReturnType<typeof useI18n>["t"]) =>
-  license === BY_PERMISSION ? t("zone.source.permission") : license;
-
 export interface ZoneMapEntry {
   variant: ZoneVariant & { map: ZoneMap };
   /** Drawn by the player. */
@@ -170,7 +166,7 @@ export function ZoneMaps({ entries, locale }: { entries: ZoneMapEntry[]; locale:
       {note && <p>{note}</p>}
       <p className="eb-meta">
         {!isOwn && variant.sightings !== undefined && `${t(variant.sightings === 1 ? "zone.map.sightingsOne" : "zone.map.sightings", { count: variant.sightings })} `}
-        {variant.credit && `${t("zone.source.community", { author: variant.credit.author, license: licenseText(variant.credit.license, t) })}. `}
+        {variant.credit && needsCredit(variant.credit.license) && `${t("zone.source.community", { ...variant.credit })}. `}
         {t("zone.map.mayDiffer")}
       </p>
     </div>

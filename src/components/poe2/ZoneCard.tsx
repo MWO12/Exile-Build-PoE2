@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { NumberField } from "@/components/poe2/NumberField";
 import type { PobTreeSpec } from "@/domain/models";
-import type { Direction, ZoneData, ZoneShape, ZoneVariant } from "@/domain/zones";
-import { licenseText, type ZoneMapEntry, ZoneMaps } from "@/components/poe2/ZoneMap";
+import { type Direction, needsCredit, type ZoneData, type ZoneShape, type ZoneVariant } from "@/domain/zones";
+import { type ZoneMapEntry, ZoneMaps } from "@/components/poe2/ZoneMap";
 import { ZoneRecorder } from "@/components/poe2/ZoneRecorder";
 import { HotkeyNote } from "@/components/poe2/HotkeyNotes";
 import { actOfArea, DIRECTION_VECTOR, findZone, hasLayoutData, isSafeArea, layoutGuideUrl, plannedLoadoutFor } from "@/services/zones";
@@ -200,7 +200,8 @@ export function ZoneCardView({ area, zone, specs, notes = [], locale, onClose, o
 
           {zone && hasShippedData && (
             <p className="eb-meta">
-              {t(`zone.confidence.${zone.confidence}` as TranslationKey)} · {zone.source === "own" ? t("zone.source.own") : t("zone.source.community", { author: zone.author ?? "", license: licenseText(zone.license, t) })} ·{" "}
+              {t(`zone.confidence.${zone.confidence}` as TranslationKey)} ·{" "}
+              {needsCredit(zone.license) && `${t("zone.source.community", { author: zone.author ?? "", license: zone.license })} · `}
               {zone.verified.inGame ? t("zone.inGame") : t("zone.notInGame")}
             </p>
           )}

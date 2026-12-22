@@ -37,7 +37,7 @@ Instead of alt-tabbing to Path of Building every few minutes, the overlay keeps 
 - **"Next" file** — Optional, off by default: the app keeps a file `<Build> - Next.build` with the next 1 to 5 passives in the Build Planner folder, so the game itself shows them. The game reloads it while it runs. Only the app's own file is ever replaced.
 - **Item check** — Press Ctrl+C on an item in the game and a small window shows how it fits the build: required stats present, missing or below your minimum, and wanted stats. You set the priorities per slot in the gear tab; the mods of the planned PoB2 item count as wanted. This works with the English client.
 - **Search texts** — Texts for the game's search in the stash and at vendors, made from your priorities, the planned base types and general levelling patterns. Copy one by click or hotkey and paste it into the game yourself; the game highlights the matches. You can save your own.
-- **Zone cards** — When you enter a campaign zone, the overlay can show a card with its layouts, how to tell them apart, and which loadout fits the zone level. Most zones of acts 1 to 4 have drawn maps, redrawn from community layouts used with permission, some act 1 zones also from recorded runs. They show patterns, are **not confirmed in the game** by this project, and can be turned and mirrored. The other zones say "No data yet". In the Gear tab you can draw your own maps, which come first in the card. For act 1 it links to an external layout guide.
+- **Zone cards** — When you enter a campaign zone, the overlay can show a card with its layouts, how to tell them apart, and which loadout fits the zone level. Most zones of acts 1 to 4 have drawn maps. They show patterns, are **not confirmed in the game** by this project, and can be turned and mirrored. The other zones say "No data yet". In the Gear tab you can draw your own maps, which come first in the card. For act 1 it links to an external layout guide.
 - **Build Management** — Search, re-import, copy the source, and delete builds (after confirmation).
 - **Customizable Hotkeys** — Click-to-record keybindings for all 13 actions in the main window. A hotkey that does nothing, because another program holds it or two actions share it, is reported.
 - **Languages** — English and German are complete for the PoE2 interface. The other languages of upstream (Portuguese (BR), Spanish, French, Russian, Korean, Chinese, Japanese, Thai) are partly translated; missing texts show in English.
@@ -140,11 +140,9 @@ This repository has two licences:
 | What | Licence |
 |------|---------|
 | Code, and everything not named below | [GNU General Public License v3.0](./LICENSE) (GPL-3.0-only) |
-| Community data in `data/community/` | The licence named per file in [SOURCES.md](./data/community/SOURCES.md): so far MIT-0, see [LICENSE-MIT-0](./data/community/LICENSE-MIT-0); Creative Commons BY-NC-SA 3.0 ([LICENSE](./data/community/LICENSE)) is allowed too |
+| Community data in `data/community/` | Not GPL: see [SOURCES.md](./data/community/SOURCES.md) for the terms per file |
 
 You can freely use, modify and distribute the code, but any derivative work must be open source under the same licence.
-
-Community data comes from third parties and names its source. Files under CC BY-NC-SA are for non-commercial use, and edited versions stay under the same licence. [SOURCES.md](./data/community/SOURCES.md) lists source, author, licence and date per file. The zone maps of acts 1 to 4 are redrawn from layouts that players made together as a community, the maintainer among them, and are used with permission; the community does not need to be named. The permission covers this app, so please open an issue before using those files elsewhere. Further act 1 maps are drawn from [poe2-layout-runs](https://github.com/Alzucard/poe2-layout-runs) by Alzucard (MIT-0).
 
 ## Legal & Attribution
 

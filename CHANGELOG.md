@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Zone maps for acts 1 to 4, redrawn from community layouts used with permission. Maps can have real
+- Zone maps for acts 1 to 4. Maps can have real
   outlines, checkpoints and places that are only possible.
 
 ### Changed
@@ -89,8 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Zone cards show drawn maps with the way, entry, exits, boss, waypoint and landmarks, which can be turned
-  and mirrored. Eight act 1 zones come with maps drawn from the recorded runs of poe2-layout-runs (Alzucard,
-  MIT-0), not confirmed in the game. In the Gear tab you can draw, name, edit and copy maps of your own;
+  and mirrored. Eight act 1 zones come with maps, not confirmed in the game. In the Gear tab you can draw, name, edit and copy maps of your own;
   they come first in the card. The card stays while the pointer is on it.
 - Hotkeys that do nothing are named in a banner in the main window, with a dot on the keyboard icon, and
   wherever the app mentions a hotkey (search texts, zone cards, item check, help). The Hotkeys menu

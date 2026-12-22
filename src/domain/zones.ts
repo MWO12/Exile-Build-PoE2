@@ -16,6 +16,9 @@ export type ZoneConfidence = (typeof CONFIDENCE)[number];
 /** `license` of data without a named licence that its author allowed the app to use. */
 export const BY_PERMISSION = "used with permission";
 
+/** Whether the card has to name the source; own data, permitted data and MIT-0 need no credit. */
+export const needsCredit = (license: string) => ![BY_PERMISSION, "MIT-0", "GPL-3.0-only"].includes(license);
+
 export const ZONE_SOURCES = ["own", "community"] as const;
 
 export interface ZoneText {

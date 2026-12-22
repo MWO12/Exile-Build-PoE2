@@ -140,21 +140,26 @@ describe("own maps", () => {
 });
 
 describe("the card with maps", () => {
+  it("still names the source of data whose licence asks for it", async () => {
+    await render(card({ zone: { ...findZone("G1_4")!, license: "CC BY-NC-SA 3.0", author: "Someone" } }));
+    expect(host.textContent).toContain("Source: Someone, CC BY-NC-SA 3.0");
+  });
+
   const card = (props: object) => createElement(ZoneCardView, { area: { id: "G1_4", name: "The Grelwood", level: 4 }, locale: "en", ...props });
   const button = (text: string) => [...host.querySelectorAll("button")].find((entry) => entry.textContent === text)!;
 
-  it("shows the recorded maps of a zone with their source, one large and all to choose from", async () => {
+  it("shows the recorded maps of a zone without a source note, one large and all to choose from", async () => {
     await render(card({ zone: findZone("G1_4") }));
     expect(host.querySelectorAll(".eb-map:not(.is-small)")).toHaveLength(1);
     expect(host.querySelectorAll(".eb-map-choice button")).toHaveLength(3);
     expect(host.textContent).toContain("The Red Vale");
-    expect(host.textContent).toContain("Community, used with permission");
+    expect(host.textContent).not.toMatch(/Source|Community/);
     expect(host.textContent).toContain("Possible place");
     expect(host.textContent).not.toContain("Alzucard");
     expect(host.textContent).not.toContain("No data yet");
     await act(async () => host.querySelectorAll<HTMLElement>(".eb-map-choice button")[1].click());
     expect(host.querySelector(".eb-map-head")?.textContent).toContain("Map B");
-    expect(host.textContent).toContain("Alzucard, MIT-0");
+    expect(host.textContent).not.toMatch(/Source|Alzucard/);
     expect(host.textContent).toContain("From a single recording.");
   });
 
