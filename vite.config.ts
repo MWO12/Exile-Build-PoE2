@@ -11,6 +11,14 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  server: {
+    // Electron loads http://127.0.0.1:5173. Vite's default "localhost" can resolve to ::1
+    // only on Windows, and the window then stays empty. A silent move to another port
+    // would have the same effect.
+    host: "127.0.0.1",
+    port: 5173,
+    strictPort: true,
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true,

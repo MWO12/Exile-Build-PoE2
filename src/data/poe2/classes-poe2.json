@@ -1,0 +1,319 @@
+{
+ "source": {
+  "repo": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+  "commit": "3d6df1a",
+  "treeVersion": "1_0"
+ },
+ "classes": [
+  {
+   "id": 1,
+   "name": "Witch",
+   "startNode": 54447,
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 15
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Infernalist",
+     "name": "Infernalist",
+     "internalId": "Witch1",
+     "startNode": 32699
+    },
+    {
+     "index": 2,
+     "id": "Blood Mage",
+     "name": "Blood Mage",
+     "internalId": "Witch2",
+     "startNode": 59822
+    },
+    {
+     "index": 3,
+     "id": "Lich",
+     "name": "Lich",
+     "internalId": "Witch3",
+     "replacedBy": "Abyssal Lich",
+     "startNode": 23710
+    },
+    {
+     "index": 4,
+     "id": "Abyssal Lich",
+     "name": "Abyssal Lich",
+     "internalId": "Witch3b",
+     "replaces": "Lich"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Ranger",
+   "startNode": 50459,
+   "base": {
+    "str": 7,
+    "dex": 15,
+    "int": 7
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Deadeye",
+     "name": "Deadeye",
+     "internalId": "Ranger1",
+     "startNode": 46990
+    },
+    {
+     "index": 2,
+     "id": "Pathfinder",
+     "name": "Pathfinder",
+     "internalId": "Ranger3",
+     "startNode": 1583
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Duelist",
+   "startNode": 50986,
+   "base": {
+    "str": 11,
+    "dex": 11,
+    "int": 7
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Master at Arms",
+     "name": "Master at Arms",
+     "internalId": "Duelist1",
+     "startNode": 62386
+    },
+    {
+     "index": 2,
+     "id": "Knight",
+     "name": "Knight",
+     "internalId": "Duelist2",
+     "startNode": 39383
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Shadow",
+   "startNode": 44683,
+   "base": {
+    "str": 7,
+    "dex": 11,
+    "int": 11
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Assassin",
+     "name": "Assassin",
+     "internalId": "Shadow1",
+     "startNode": 5162
+    },
+    {
+     "index": 2,
+     "id": "Infiltrator",
+     "name": "Infiltrator",
+     "internalId": "Shadow2",
+     "startNode": 45406
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Warrior",
+   "startNode": 47175,
+   "base": {
+    "str": 15,
+    "dex": 7,
+    "int": 7
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Titan",
+     "name": "Titan",
+     "internalId": "Warrior1",
+     "startNode": 32534
+    },
+    {
+     "index": 2,
+     "id": "Warbringer",
+     "name": "Warbringer",
+     "internalId": "Warrior2",
+     "startNode": 33812
+    },
+    {
+     "index": 3,
+     "id": "Smith of Kitava",
+     "name": "Smith of Kitava",
+     "internalId": "Warrior3",
+     "startNode": 5852
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Sorceress",
+   "startNode": 54447,
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 15
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Stormweaver",
+     "name": "Stormweaver",
+     "internalId": "Sorceress1",
+     "startNode": 40721
+    },
+    {
+     "index": 2,
+     "id": "Chronomancer",
+     "name": "Chronomancer",
+     "internalId": "Sorceress2",
+     "startNode": 22147
+    },
+    {
+     "index": 3,
+     "id": "Disciple of Varashta",
+     "name": "Disciple of Varashta",
+     "internalId": "Sorceress3",
+     "startNode": 8305
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Huntress",
+   "startNode": 50459,
+   "base": {
+    "str": 7,
+    "dex": 15,
+    "int": 7
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Amazon",
+     "name": "Amazon",
+     "internalId": "Huntress1",
+     "startNode": 41736
+    },
+    {
+     "index": 2,
+     "id": "Spirit Walker",
+     "name": "Spirit Walker",
+     "internalId": "Huntress2",
+     "startNode": 63493
+    },
+    {
+     "index": 3,
+     "id": "Ritualist",
+     "name": "Ritualist",
+     "internalId": "Huntress3",
+     "startNode": 36365
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Mercenary",
+   "startNode": 50986,
+   "base": {
+    "str": 11,
+    "dex": 11,
+    "int": 7
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Tactician",
+     "name": "Tactician",
+     "internalId": "Mercenary1",
+     "startNode": 36252
+    },
+    {
+     "index": 2,
+     "id": "Witchhunter",
+     "name": "Witchhunter",
+     "internalId": "Mercenary2",
+     "startNode": 7120
+    },
+    {
+     "index": 3,
+     "id": "Gemling Legionnaire",
+     "name": "Gemling Legionnaire",
+     "internalId": "Mercenary3",
+     "startNode": 55536
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Monk",
+   "startNode": 44683,
+   "base": {
+    "str": 7,
+    "dex": 11,
+    "int": 11
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Martial Artist",
+     "name": "Martial Artist",
+     "internalId": "Monk1",
+     "startNode": 11495
+    },
+    {
+     "index": 2,
+     "id": "Invoker",
+     "name": "Invoker",
+     "internalId": "Monk2",
+     "startNode": 9994
+    },
+    {
+     "index": 3,
+     "id": "Acolyte of Chayula",
+     "name": "Acolyte of Chayula",
+     "internalId": "Monk3",
+     "startNode": 74
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Druid",
+   "startNode": 61525,
+   "base": {
+    "str": 11,
+    "dex": 7,
+    "int": 11
+   },
+   "ascendancies": [
+    {
+     "index": 1,
+     "id": "Oracle",
+     "name": "Oracle",
+     "internalId": "Druid1",
+     "startNode": 42761
+    },
+    {
+     "index": 2,
+     "id": "Shaman",
+     "name": "Shaman",
+     "internalId": "Druid2",
+     "startNode": 35535
+    }
+   ]
+  }
+ ]
+}

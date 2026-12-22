@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ptBR: Record<TranslationKey, string> = {
+const ptBR: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Colar URL ou code",
   "import.pobFile": "PoB file",
@@ -83,10 +83,11 @@ const ptBR: Record<TranslationKey, string> = {
   "update.check": "Verificar atualizações",
   "update.checking": "Verificando…",
   "update.upToDate": "Você está atualizado!",
+  "update.failed": "Não foi possível procurar atualizações.",
   "update.currentVersion": "Versão atual: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Overlay operacional para Path of Building",
   "header.importPrompt":
     "Importe um PoB e acompanhe a build com uma janela sempre visível e menos ruído.",
@@ -227,7 +228,7 @@ const ptBR: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Escolher bandit: {{name}}",
   "importer.pantheonMajor": "Pantheon major: {{name}}",
   "importer.pantheonMinor": "Pantheon minor: {{name}}",
-  "importer.doLab": "Fazer {{name}}",
+  "importer.doTrial": "Fazer {{name}}",
   "importer.followSetup": "Seguir setup {{name}}",
   "importer.followTree": "Seguir a tree {{name}}",
   "importer.checkImportedTree": "Conferir a tree importada do PoB",
@@ -281,11 +282,21 @@ const ptBR: Record<TranslationKey, string> = {
     "Falha ao baixar o Path of Building ({{status}}). O link pode ter expirado — tente gerar um novo link pobb.in.",
   "electron.networkTimeout": "O download expirou. Verifique sua conexão e tente novamente, ou cole o código do PoB diretamente.",
   "electron.networkError": "Não foi possível conectar ao servidor. Verifique sua conexão, ou cole o código exportado do PoB diretamente.",
-  "electron.trayOpen": "Abrir Exile Build PoE",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Abrir Exile Build PoE2",
   "electron.trayShowOverlay": "Mostrar overlay",
   "electron.trayQuit": "Sair",
-  "electron.dialogTitle": "Sair do Exile Build PoE",
-  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE?",
+  "electron.dialogTitle": "Sair do Exile Build PoE2",
+  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE2?",
   "electron.dialogDetail":
     "Fechar encerra o app e desativa os atalhos globais. Minimizar oculta a janela na bandeja do sistema e mantem o overlay ativo.",
   "electron.dialogClose": "Fechar app",
@@ -426,6 +437,23 @@ const ptBR: Record<TranslationKey, string> = {
   "challenge.group.curse": "Curse",
   "challenge.group.optional": "Opcional",
   "challenge.gemGroupSlotNotes": "Sugerido para {{slot}} — reorganiza à vontade",
+  "search.custom.full": "Não foi salvo: já há {{max}} textos salvos aqui. Exclua um primeiro ou escolha outro lugar.",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "L",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SO",
+  "zone.direction.W": "O",
+  "zone.direction.NW": "NO",
+  "hotkeyProblem.bare": "{{key}} também precisa de Ctrl, Alt ou Win: sem isso, a tecla deixaria de funcionar no jogo e em todos os outros programas.",
+
+  // ── Crash screen ──
+  "crash.heading": "Algo deu errado",
+  "crash.text": "Não foi possível mostrar esta janela. Recarregue-a. Se não resolver, a causa pode ser uma build salva; exclua-a aqui.",
+  "crash.reload": "Recarregar",
+  "crash.unnamedBuild": "Build sem nome",
+  "crash.overlay": "Não foi possível mostrar o overlay. Veja a janela principal.",
 };
 
 export default ptBR;

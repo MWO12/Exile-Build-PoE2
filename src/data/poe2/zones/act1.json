@@ -1,0 +1,289 @@
+{
+  "zones": [
+    {
+      "areaId": "G1_1",
+      "name": "The Riverbank",
+      "act": 1,
+      "level": 1,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_2",
+      "name": "Clearfell",
+      "act": 1,
+      "level": 2,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_3",
+      "name": "Mud Burrow",
+      "act": 1,
+      "level": 3,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_4",
+      "name": "The Grelwood",
+      "act": 1,
+      "level": 4,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_5",
+      "name": "The Red Vale",
+      "act": 1,
+      "level": 5,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_6",
+      "name": "The Grim Tangle",
+      "act": 1,
+      "level": 6,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_7",
+      "name": "Cemetery of the Eternals",
+      "act": 1,
+      "level": 7,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_8",
+      "name": "Mausoleum of the Praetor",
+      "act": 1,
+      "level": 9,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_9",
+      "name": "Tomb of the Consort",
+      "act": 1,
+      "level": 9,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_11",
+      "name": "Hunting Grounds",
+      "act": 1,
+      "level": 10,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_12",
+      "name": "Freythorn",
+      "act": 1,
+      "level": 11,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_13_1",
+      "name": "Ogham Farmlands",
+      "act": 1,
+      "level": 12,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_13_2",
+      "name": "Ogham Village",
+      "act": 1,
+      "level": 13,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_14",
+      "name": "The Manor Ramparts",
+      "act": 1,
+      "level": 14,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_15",
+      "name": "Ogham Manor",
+      "act": 1,
+      "level": 15,
+      "gameVersion": "1.0",
+      "confidence": "low",
+      "variants": [],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": {
+        "by": "Client.txt",
+        "date": "2026-12",
+        "inGame": false
+      }
+    }
+  ]
+}

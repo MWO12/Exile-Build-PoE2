@@ -1,0 +1,2693 @@
+/*
+ * Look of the PoE2 fork. Loaded after upstream's styles.css, which stays untouched for
+ * merges: the tokens below recolour it, everything new carries the `eb-` prefix.
+ *
+ * Colours come from the app icon: blue-black ground, bone, ember. Ember marks what is
+ * active and nothing else, so that the colours with a meaning in the game (item rarity,
+ * gem attribute) stay readable. Names from the game are set in --font-name, the app's own
+ * words in --font-ui. Both fonts ship with Windows.
+ */
+
+:root {
+  --font-ui: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  --font-name: "Constantia", "Palatino Linotype", Georgia, serif;
+
+  --ground: #0d0f13;
+  --panel: #14171d;
+  --raised: #1c2028;
+  --line: #2a2f39;
+  --line-soft: #20242c;
+  --bone-0: #ece5d6;
+  --bone-1: #c3bcae;
+  --bone-2: #979286;
+  --route: #bfae8a;
+  --ember: #f0573a;
+  --ember-fill: #bf3a20;
+  --ember-fill-hover: #d04527;
+
+  --rarity-normal: #d2d2d2;
+  --rarity-magic: #9aa5ff;
+  --rarity-rare: #efe07a;
+  --rarity-unique: #dc8549;
+  --attr-str: #d9606a;
+  --attr-dex: #74bf78;
+  --attr-int: #6f9ff2;
+  --mod: #a9b4e8;
+
+  /* Passives that only count in one weapon set; away from the attribute colours. */
+  --set-1: #45c4c9;
+  --set-2: #cf8cf0;
+  --set-3: #c6d65b;
+  --tree-line: #404a59;
+  --tree-node: #677389;
+
+  /* Upstream tokens, for the parts that still use styles.css. */
+  font-family: var(--font-ui);
+  --bg-app: var(--ground);
+  --bg-panel: var(--panel);
+  --bg-panel-alt: var(--panel);
+  --bg-elevated: var(--raised);
+  --bg-input: var(--ground);
+  --border: var(--line);
+  --border-strong: #3a414e;
+  --text-0: var(--bone-0);
+  --text-1: var(--bone-1);
+  --text-2: var(--bone-2);
+  --muted: var(--bone-2);
+  --accent: var(--ember);
+  --accent-strong: #ffb39d;
+  --accent-soft: rgba(240, 87, 58, 0.12);
+  --overlay-live-bg: rgba(13, 15, 19, var(--overlay-opacity));
+  --overlay-live-border: rgba(236, 229, 214, 0.12);
+  --scrollbar-thumb: rgba(191, 174, 138, 0.28);
+  --scrollbar-thumb-hover: rgba(191, 174, 138, 0.45);
+
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32' viewBox='0 0 28 32'%3E%3Cpath d='M3 1L3 25L8.5 19.5L13.5 28.5L17.5 26.5L12.5 17.5L20 17.5Z' fill='%23dccfae' stroke='%230d0f13' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 1;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32' viewBox='0 0 28 32'%3E%3Cpath d='M8 1C8 1 6 1.5 6 4L6 15L4.5 13C3 11.5 1 12 1 14C1 16 3 18 5 20L8 23C8 23 9 24 11 24L17 24C19 24 20 22 20 20L20 13C20 11.5 19 11 18 11C17 11 16.5 11.5 16.5 11.5C16.5 10 15 9.5 14 10C14 9 12.5 8 11 9L11 4C11 1.5 9.5 1 8 1Z' fill='%23ece5d6' stroke='%230d0f13' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 8 1;
+}
+
+body[data-view="main"] {
+  background: var(--ground);
+}
+
+:is(.eb-shell, .eb-crash, .overlay-route) :is(button, input, textarea, select, summary, a):focus-visible {
+  outline: 2px solid var(--route);
+  outline-offset: 2px;
+}
+
+/* ── Window ── */
+
+.eb-shell {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  height: 100vh;
+  font-size: 0.9rem;
+}
+
+.eb-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.eb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 18px 14px;
+  color: var(--bone-0);
+  font-weight: 600;
+}
+
+.eb-brand svg {
+  width: 24px;
+  fill: var(--panel);
+  stroke: var(--route);
+  stroke-width: 3;
+}
+
+.eb-side-section {
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.eb-side-section.is-builds {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+.eb-side-section h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-side-section h2 span {
+  color: var(--bone-2);
+  font-weight: 400;
+}
+
+.eb-sidebar .sidebar-legal {
+  opacity: 1;
+  font-size: 0.75rem;
+}
+
+.eb-sidebar .build-list {
+  margin: 0 -8px;
+}
+
+.eb-sidebar .build-filter {
+  margin: 0 8px 6px;
+  width: auto;
+  font-size: 0.82rem;
+}
+
+.eb-sidebar .build-filter:focus {
+  border-color: var(--route);
+}
+
+.eb-sidebar .build-league-label {
+  padding: 6px 8px 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.eb-sidebar .build-list-item {
+  position: relative;
+  border: 0;
+  border-radius: 4px;
+}
+
+.eb-sidebar .build-list-item:is(:hover, :focus-within) {
+  background: var(--raised);
+}
+
+.eb-sidebar .build-list-item.is-active {
+  background: var(--raised);
+  box-shadow: inset 2px 0 0 var(--ember);
+}
+
+.eb-sidebar .build-list-select {
+  padding: 7px 8px 7px 10px;
+}
+
+.eb-sidebar .build-list-select span {
+  font-size: 0.78rem;
+}
+
+/* The actions lie on top of the row, so names keep the full width. */
+.eb-build-actions {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  background: var(--raised);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.build-list-item:is(:hover, :focus-within) .eb-build-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.eb-build-actions button {
+  opacity: 1;
+}
+
+.eb-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-right: 8px;
+}
+
+.eb-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.eb-header {
+  padding: 18px 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.eb-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.eb-title {
+  min-width: 0;
+}
+
+.eb-title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-name);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-title p {
+  margin: 2px 0 0;
+  color: var(--bone-2);
+}
+
+.eb-header-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.eb-header .tool-trigger {
+  border-color: transparent;
+  border-radius: 4px;
+  background: none;
+}
+
+.eb-header .tool-trigger:is(:hover, .is-active) {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+.settings-dropdown {
+  border-radius: 6px;
+}
+
+.eb-content {
+  flex: 1;
+  /* Holds the hidden status texts, which are placed absolutely; without it they stretch the whole page. */
+  position: relative;
+  min-height: 0;
+  padding: 24px 28px 40px;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+
+/* ── Crash screen ── */
+
+.eb-crash {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 48px;
+  overflow-y: auto;
+  color: var(--bone-1);
+}
+
+.eb-crash > * {
+  max-width: 640px;
+}
+
+.eb-crash h1 {
+  margin: 0 0 12px;
+  color: var(--bone-0);
+  font-size: 1.3rem;
+}
+
+.eb-crash ul {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-crash li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.eb-crash li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Buttons and inputs ── */
+
+.eb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-button:hover {
+  border-color: var(--route);
+}
+
+.eb-button.is-primary {
+  border-color: transparent;
+  background: var(--ember-fill);
+  color: #fff6f0;
+  font-weight: 600;
+}
+
+.eb-button.is-primary:hover {
+  background: var(--ember-fill-hover);
+}
+
+.eb-button:disabled {
+  opacity: 0.6;
+}
+
+/* A popover sits in the top layer, so nothing in the header can cover or clip it. */
+.eb-export-trigger {
+  anchor-name: --eb-export;
+}
+
+.eb-export {
+  position-anchor: --eb-export;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  width: 320px;
+  max-height: 70vh;
+  margin: 8px 0 0;
+  padding: 16px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bone-1);
+}
+
+.eb-export:popover-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.eb-export h2 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 1rem;
+}
+
+.eb-export p {
+  margin: 0;
+}
+
+.eb-export ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.eb-export .eb-hint {
+  margin-top: 12px;
+}
+
+/* The second popover in the header shares the look and hangs on its own button. */
+.eb-log-trigger {
+  max-width: 180px;
+  anchor-name: --eb-log;
+}
+
+.eb-log-trigger.is-linked {
+  font-family: var(--font-name);
+}
+
+.eb-log-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-export.eb-log {
+  position-anchor: --eb-log;
+}
+
+.eb-log fieldset {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+}
+
+.eb-log label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-log label:hover {
+  background: var(--raised);
+}
+
+.eb-log label input {
+  margin: 0;
+  accent-color: var(--ember);
+}
+
+.eb-log label .eb-meta {
+  grid-column: 2;
+}
+
+.eb-log-name {
+  color: var(--bone-0);
+  font-family: var(--font-name);
+}
+
+.eb-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.eb-export-done {
+  color: var(--bone-0);
+}
+
+/* P8: settings of the "Next" file at the bottom of the export menu. */
+.eb-next-file {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.eb-next-file h3 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 0.9rem;
+}
+
+.eb-next-toggle,
+.eb-next-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-next-toggle input {
+  margin: 0;
+  accent-color: var(--ember);
+}
+
+.eb-next-count select {
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  font: inherit;
+}
+
+.eb-link {
+  padding: 2px 4px;
+  background: none;
+  color: var(--bone-1);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.eb-link.is-danger {
+  color: #ff8d75;
+}
+
+.eb-level {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  -webkit-app-region: no-drag;
+}
+
+.eb-level-label {
+  padding: 0 4px 0 12px;
+  color: var(--bone-2);
+}
+
+.eb-level button {
+  width: 30px;
+  height: 32px;
+  background: none;
+  color: var(--bone-1);
+  font-size: 1.05rem;
+}
+
+.eb-level button:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+.eb-level button:disabled,
+.eb-switch button:disabled {
+  opacity: 0.35;
+}
+
+.eb-level input {
+  width: 38px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--bone-0);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ── Import ── */
+
+.eb-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 4px;
+}
+
+.eb-import textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--bone-0);
+  resize: none;
+}
+
+.eb-import textarea::placeholder {
+  color: var(--bone-2);
+}
+
+.eb-import.is-drop-target textarea {
+  border-color: var(--route);
+  background: var(--raised);
+}
+
+.eb-import-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.eb-import:not(.is-large) .eb-button {
+  flex: 1;
+  padding-inline: 8px;
+}
+
+.eb-import input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.eb-import .eb-button:focus-within {
+  outline: 2px solid var(--route);
+  outline-offset: 2px;
+}
+
+.eb-error {
+  margin: 0;
+  color: #ff9d88;
+}
+
+.eb-start {
+  max-width: 620px;
+  padding-top: 12px;
+}
+
+.eb-start p {
+  margin: 0 0 18px;
+  color: var(--bone-1);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ── Loadout route ── */
+
+.eb-track {
+  margin: 18px -28px 0;
+  padding: 2px 28px 4px;
+  overflow-x: auto;
+}
+
+.eb-track ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-track li {
+  position: relative;
+  flex: 0 1 190px;
+  min-width: 110px;
+}
+
+.eb-track li:last-child {
+  flex-basis: auto;
+}
+
+/* The bar to the next ring. */
+.eb-track li:not(:last-child)::after {
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  width: calc(100% - 18px);
+  height: 4px;
+  background: var(--line);
+  content: "";
+}
+
+.eb-track li.is-past::after {
+  background: var(--route);
+}
+
+.eb-track button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  max-width: 100%;
+  padding: 2px 14px 4px 0;
+  background: none;
+  color: var(--bone-2);
+  text-align: left;
+}
+
+.eb-track-ring {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 6px;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+.eb-track .is-past .eb-track-ring,
+.eb-track .is-active .eb-track-ring,
+.eb-track button:hover .eb-track-ring {
+  border-color: var(--route);
+}
+
+.eb-track .is-active .eb-track-ring {
+  background: var(--ember);
+  box-shadow: 0 0 14px rgba(240, 87, 58, 0.55);
+}
+
+.eb-track-title {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--bone-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-track .is-active .eb-track-title {
+  color: var(--bone-0);
+  font-weight: 600;
+}
+
+.eb-track-points {
+  font-size: 0.8rem;
+}
+
+/* ── Tabs ── */
+
+.eb-tabs {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.eb-tabs button {
+  margin-bottom: -1px;
+  padding: 8px 0 10px;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--bone-2);
+  font-size: 0.95rem;
+}
+
+.eb-tabs button:hover {
+  color: var(--bone-0);
+}
+
+.eb-tabs button[aria-current] {
+  border-color: var(--ember);
+  color: var(--bone-0);
+}
+
+/* ── Shared pieces of the tabs ── */
+
+.eb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+.eb-section > p,
+.eb-empty {
+  margin: 0;
+  max-width: 90ch;
+}
+
+.eb-empty {
+  color: var(--bone-1);
+}
+
+.eb-area h3 {
+  margin: 0 0 10px;
+  color: var(--bone-0);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.eb-area h3 span {
+  margin-left: 4px;
+  color: var(--bone-2);
+  font-weight: 400;
+}
+
+.eb-name {
+  color: var(--bone-0);
+  font-family: var(--font-name);
+  font-weight: 600;
+}
+
+.eb-name.is-unique {
+  color: var(--rarity-unique);
+}
+
+.eb-meta {
+  margin: 0;
+  color: var(--bone-2);
+  font-size: 0.82rem;
+}
+
+.eb-hint {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-note {
+  margin: 0;
+  color: var(--bone-1);
+  white-space: pre-line;
+}
+
+.eb-note b {
+  color: var(--bone-0);
+  font-weight: 600;
+}
+
+.eb-area .eb-note + .eb-note {
+  margin-top: 6px;
+}
+
+.eb-prose {
+  max-width: 75ch;
+}
+
+.eb-prose .note-block {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.eb-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--bone-1);
+  font-size: 0.75rem;
+}
+
+.eb-tag.is-strong {
+  border-color: transparent;
+  background: var(--route);
+  color: var(--ground);
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.eb-set {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--route);
+  border-radius: 3px;
+  color: var(--route);
+  font-family: var(--font-name);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.eb-gem {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--bone-2);
+}
+
+.eb-gem--red {
+  color: var(--attr-str);
+}
+
+.eb-gem--green {
+  color: var(--attr-dex);
+}
+
+.eb-gem--blue {
+  color: var(--attr-int);
+}
+
+.eb-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-lines .eb-gem {
+  align-self: center;
+}
+
+.eb-lines .eb-meta {
+  margin-left: auto;
+}
+
+/* ── Overview ── */
+
+.eb-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 26px 48px;
+}
+
+.eb-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-checklist label {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  color: var(--bone-1);
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-checklist label * {
+  cursor: inherit;
+}
+
+.eb-checklist input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--route);
+}
+
+.eb-checklist .is-next label {
+  color: var(--bone-0);
+  font-weight: 600;
+}
+
+.eb-checklist .is-done label {
+  color: var(--bone-2);
+  text-decoration: line-through;
+}
+
+.eb-pin {
+  width: 30px;
+  height: 30px;
+  background: none;
+  color: var(--bone-2);
+}
+
+.eb-pin svg {
+  width: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.eb-pin:hover {
+  color: var(--bone-0);
+}
+
+.eb-pin[aria-pressed="true"] {
+  color: var(--route);
+}
+
+.eb-pin[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* ── Skills ── */
+
+.eb-skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-skill {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 3.4fr);
+  gap: 4px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-skill.is-off > * {
+  opacity: 0.6;
+}
+
+.eb-skill-name {
+  display: flex;
+  gap: 8px;
+}
+
+.eb-skill-name .eb-gem {
+  margin-top: 5px;
+}
+
+.eb-skill-name .eb-meta {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.eb-skill-name .eb-name {
+  font-size: 1.08rem;
+}
+
+/* A skill held by the meta gem above it. */
+.eb-skill-name.is-nested {
+  margin-left: 6px;
+  padding-left: 15px;
+  border-left: 1px solid var(--line);
+}
+
+.eb-skill-label {
+  margin: 2px 0 0 22px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0 0 22px;
+}
+
+.eb-skill-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.eb-supports {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-supports li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--bone-1);
+  line-height: 1.35;
+}
+
+.eb-supports .eb-gem {
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+}
+
+/* ── Gear ── */
+
+.eb-gear {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 26px 20px;
+  align-items: start;
+}
+
+.eb-gear-column {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.eb-items {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+/* Columns instead of a grid: the items differ a lot in height. */
+.eb-area--armour .eb-items {
+  display: block;
+  columns: 2;
+  column-gap: 12px;
+}
+
+.eb-area--armour .eb-item {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+.eb-area:is(.eb-area--flasks, .eb-area--charms, .eb-area--jewels, .eb-area--other) .eb-items {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.eb-item {
+  --rarity: var(--rarity-normal);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.eb-item.is-magic {
+  --rarity: var(--rarity-magic);
+}
+
+.eb-item.is-rare {
+  --rarity: var(--rarity-rare);
+}
+
+.eb-item.is-unique {
+  --rarity: var(--rarity-unique);
+}
+
+.eb-item-head {
+  display: grid;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--rarity) 9%, transparent);
+}
+
+.eb-item-slot {
+  color: var(--bone-2);
+  font-size: 0.78rem;
+}
+
+.eb-item .eb-name {
+  color: var(--rarity);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.eb-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.eb-item-body:empty {
+  display: none;
+}
+
+.eb-mods {
+  margin: 0;
+  padding: 0;
+  color: var(--mod);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.eb-mods li + li {
+  margin-top: 2px;
+}
+
+.eb-mods.is-implicit {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eb-mods .is-corrupted {
+  color: #f07a70;
+}
+
+.eb-mods .is-desecrated {
+  color: #8fce9b;
+}
+
+.eb-mods .is-fractured {
+  color: #cdb683;
+}
+
+.eb-runes {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.eb-runes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-runes li {
+  color: var(--bone-1);
+}
+
+/* A socket: filled with a rune, or an open ring. */
+.eb-runes li::before {
+  box-sizing: border-box;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border: 2px solid var(--route);
+  border-radius: 50%;
+  background: var(--route);
+  content: "";
+}
+
+.eb-runes li.is-empty::before {
+  background: none;
+}
+
+.eb-runes p {
+  margin: 2px 0 0 16px;
+  color: var(--mod);
+}
+
+/* ── Passives ── */
+
+.eb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 0;
+}
+
+.eb-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.eb-facts dt {
+  color: var(--bone-2);
+  font-size: 0.82rem;
+}
+
+.eb-facts dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Passive points taken along the plan (P8). */
+.eb-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+/* One row per track; the columns line up and still fit the narrow overlay. */
+.eb-steps-track {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.eb-steps-name {
+  color: var(--bone-2);
+  font-size: 0.82rem;
+}
+
+.eb-steps-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-steps .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+
+.eb-steps-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.eb-steps-suggestion p {
+  margin-right: auto;
+}
+
+.eb-steps-quest {
+  width: 52px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--bone-0);
+  text-align: center;
+}
+
+.eb-passives {
+  margin: 0;
+  padding: 0;
+  columns: 3 280px;
+  column-gap: 32px;
+  list-style: none;
+}
+
+.eb-passives li {
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--line-soft);
+  break-inside: avoid;
+}
+
+.eb-passives .eb-tag {
+  margin-left: 8px;
+}
+
+.eb-passives p {
+  margin: 2px 0 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.eb-order {
+  margin: 8px 0 0;
+  padding: 0;
+  columns: 3 220px;
+  column-gap: 32px;
+  list-style: none;
+}
+
+.eb-order li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line-soft);
+  break-inside: avoid;
+}
+
+.eb-order-step {
+  flex: none;
+  min-width: 6.5ch;
+  white-space: nowrap;
+  color: var(--bone-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Overlay ── */
+
+.overlay-panel,
+.overlay-empty {
+  border-radius: 6px;
+}
+
+.overlay-panel.is-live {
+  gap: 10px;
+  background: var(--overlay-live-bg);
+  font-size: 0.85rem;
+}
+
+.overlay-panel.is-live::before {
+  content: none;
+}
+
+/* Readable over a bright scene even when the background is turned down. */
+.overlay-panel.is-live :is(.overlay-header, .overlay-body) {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.overlay-panel.is-live .overlay-header {
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.overlay-panel .overlay-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.overlay-panel.is-live .overlay-meta :is(h2, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay-panel.is-live .overlay-meta h2 {
+  font-family: var(--font-name);
+  font-size: 1.02rem;
+}
+
+.overlay-panel.is-live .overlay-meta p {
+  margin: 0;
+}
+
+.overlay-panel :is(.eb-level, .eb-item, .eb-switch) {
+  background: rgba(236, 229, 214, 0.05);
+}
+
+.overlay-panel .eb-level-label {
+  display: none;
+}
+
+.eb-switch {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.eb-switch button {
+  width: 32px;
+  height: 30px;
+  background: none;
+  color: var(--bone-0);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.eb-switch select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--bone-0);
+  font: inherit;
+  font-weight: 600;
+  appearance: none;
+  text-align: center;
+  text-align-last: center;
+}
+
+.eb-switch option {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+.eb-switch-count {
+  color: var(--bone-2);
+  font-size: 0.8rem;
+}
+
+.overlay-panel :is(.eb-tabs, .eb-switch, summary, label) {
+  -webkit-app-region: no-drag;
+}
+
+.overlay-panel .eb-tabs {
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.overlay-panel .eb-tabs button {
+  padding: 5px 2px 7px;
+  font-size: 0.85rem;
+}
+
+.overlay-panel .overlay-expanded-content {
+  container-type: inline-size;
+}
+
+.overlay-panel .eb-section {
+  gap: 18px;
+}
+
+.overlay-panel .eb-item summary {
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 7px 10px;
+  list-style: none;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.overlay-panel .eb-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.overlay-panel .eb-item summary .eb-name {
+  font-size: 0.95rem;
+}
+
+.overlay-panel .eb-item summary .eb-meta {
+  grid-column: 2;
+}
+
+.overlay-panel .eb-items {
+  gap: 4px;
+}
+
+.overlay-panel .eb-area--armour .eb-item {
+  margin-bottom: 4px;
+}
+
+.overlay-empty h2 {
+  font-family: var(--font-name);
+}
+
+.overlay-empty .eyebrow::before {
+  content: none;
+}
+
+.overlay-empty .eyebrow {
+  color: var(--bone-2);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.minibar-name {
+  color: var(--bone-0);
+  font-family: var(--font-name);
+}
+
+.overlay-minibar,
+.overlay-minibar:hover {
+  border-color: var(--overlay-live-border);
+  border-radius: 4px;
+  background: var(--overlay-live-bg);
+}
+
+:is(.minibar-expand, .minibar-collapse):hover {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+/* ── Passive tree ── */
+
+.eb-tree-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.eb-tree-bar .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+
+.eb-tree-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--bone-1);
+  font-size: 0.82rem;
+  list-style: none;
+}
+
+.eb-tree-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eb-tree-legend svg {
+  width: 30px;
+  height: 4px;
+}
+
+.eb-tree-map {
+  position: relative;
+  height: clamp(320px, 64vh, 760px);
+}
+
+.eb-tree-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.eb-tree-map canvas:active {
+  cursor: grabbing;
+}
+
+.eb-tree-map[hidden] {
+  display: none;
+}
+
+/* The marks of the next passive lie on a canvas of their own, so the pulse never repaints the tree. */
+.eb-tree-map .eb-tree-marks {
+  position: absolute;
+  inset: 0;
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+}
+
+.eb-tree-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-tree-switch input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--route);
+  cursor: inherit;
+}
+
+.eb-tree-legend .eb-tree-mark-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Overlay: the small section around the next passive. */
+.eb-tree--mini .eb-tree-map {
+  height: 210px;
+}
+
+.eb-tree--mini .eb-tree-map canvas {
+  cursor: var(--cursor-default), default;
+}
+
+.eb-tree--mini > .eb-meta {
+  margin-bottom: 6px;
+}
+
+.eb-tree-tip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(320px, 70%);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.eb-tree-tip p {
+  margin: 3px 0 0;
+}
+
+.eb-tree-tip .eb-tags {
+  margin: 4px 0;
+}
+
+.eb-tree-tip .eb-tree-jewel {
+  margin-top: 8px;
+}
+
+/* ── Narrow containers (the overlay, small windows) ── */
+
+@container (max-width: 1000px) {
+  .eb-gear {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eb-area--armour .eb-items {
+    columns: 1;
+  }
+
+  .eb-supports {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The main skill on the overview sits in a column of its own. */
+.eb-overview .eb-supports {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+@container (max-width: 640px) {
+  .eb-tree-map {
+    height: 300px;
+  }
+
+  .eb-tree--mini .eb-tree-map {
+    height: 180px;
+  }
+
+  .eb-tree-legend {
+    margin-left: 0;
+  }
+
+  .eb-overview,
+  .eb-gear,
+  .eb-skill {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eb-gear-column,
+  .eb-gear {
+    gap: 18px;
+  }
+
+  .eb-supports,
+  .eb-overview .eb-supports {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    margin-left: 22px;
+  }
+
+  .eb-skill {
+    padding: 9px 0;
+  }
+
+  .eb-skill-body > .eb-meta,
+  .eb-skill-body > .eb-note {
+    margin-left: 22px;
+  }
+
+  .eb-facts {
+    gap: 8px 22px;
+  }
+
+  .eb-facts dd {
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── P8: card of the next passive point ── */
+
+/* The next passive is the active thing of the passives tab, so its card carries the ember edge. */
+.eb-next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 72ch;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ember);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.eb-next h3 {
+  margin: 0;
+  color: var(--bone-0);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.eb-next p {
+  margin: 0;
+}
+
+.eb-next-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.eb-next-close {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--bone-2);
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-next-close:hover {
+  background: var(--raised);
+  color: var(--bone-0);
+}
+
+.eb-next-name .eb-name {
+  font-size: 1.05rem;
+}
+
+.eb-next-name .eb-tag {
+  margin-left: 6px;
+}
+
+.eb-next-stat {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.eb-next-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-next-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* The text exactly as it goes into the game's search box. */
+.eb-next-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--ground);
+  color: var(--bone-0);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.eb-next-copy.is-fallback .eb-button {
+  min-height: 28px;
+  padding: 3px 10px;
+}
+
+.eb-next.is-copied {
+  animation: eb-next-copied 0.7s ease-out;
+}
+
+@keyframes eb-next-copied {
+  from {
+    box-shadow: 0 0 0 2px var(--ember);
+  }
+
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+.eb-next-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The overlay shows its own card on the hotkey, above the tabs, so the passives tab leaves it out. */
+.overlay-expanded-content .eb-next {
+  display: none;
+}
+
+.overlay-panel .eb-next {
+  margin-bottom: 4px;
+  padding: 8px 10px;
+}
+
+.overlay-panel .eb-next .eb-button {
+  min-height: 30px;
+  padding: 4px 11px;
+}
+
+/* ── P9: item check ── */
+
+/*
+ * Colours of the popup: required and present is green (it blinks briefly), wanted and present is
+ * yellow, required and missing is red. Rarity colours keep their game meaning for the name.
+ */
+:root {
+  --ic-required: #6fd48a;
+  --ic-wanted: #e9cf62;
+  --ic-missing: #ff8d75;
+  --ic-low: #f0a35a;
+}
+
+.eb-ic-panel {
+  display: grid;
+  gap: 10px;
+  max-width: 82ch;
+  margin-top: 18px;
+}
+
+.eb-ic-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.eb-ic-pick label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-ic-pick select,
+.eb-ic-entries input,
+.eb-ic-entries select,
+.eb-ic-settings select,
+.eb-ic-settings input[type="number"] {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.eb-ic-entries,
+.eb-ic-suggestions ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-ic-entries li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6.5em auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.eb-ic-stat {
+  min-width: 0;
+}
+
+.eb-ic-level.is-required {
+  border-color: var(--ic-required);
+}
+
+.eb-ic-level.is-wanted {
+  border-color: var(--ic-wanted);
+}
+
+.eb-ic-suggestions h4 {
+  margin: 4px 0 6px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-ic-suggestions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: var(--mod);
+  font-size: 0.85rem;
+}
+
+.eb-ic-suggestions li.is-taken {
+  opacity: 0.55;
+}
+
+.eb-ic-settings {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.eb-ic-settings summary {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  cursor: var(--cursor-pointer), pointer;
+}
+
+.eb-ic-settings[open] {
+  gap: 8px;
+}
+
+.eb-ic-settings[open] > summary {
+  margin-bottom: 6px;
+}
+
+.eb-ic-settings input[type="number"] {
+  width: 5em;
+}
+
+/* The popup window: no frame, sized to its content by the main process. */
+body[data-view="item-check"] {
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.eb-ic-window {
+  position: relative;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ember);
+  background: var(--ground);
+  color: var(--bone-0);
+  font-family: var(--font-ui);
+}
+
+.eb-ic {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 4px;
+}
+
+.eb-ic-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 0 6px;
+  background: none;
+  color: var(--bone-2);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.eb-ic-close:hover {
+  color: var(--bone-0);
+}
+
+.eb-ic-head {
+  display: grid;
+  gap: 3px;
+  padding-right: 18px;
+}
+
+.eb-ic-slot,
+.eb-ic-meta,
+.eb-ic-base,
+.eb-ic-footer {
+  margin: 0;
+  color: var(--bone-2);
+  font-size: 0.8rem;
+}
+
+.eb-ic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.eb-ic-name {
+  margin: 0;
+  font-family: var(--font-name);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.eb-ic-name.is-normal {
+  color: var(--rarity-normal);
+}
+
+.eb-ic-name.is-magic {
+  color: var(--rarity-magic);
+}
+
+.eb-ic-name.is-rare {
+  color: var(--rarity-rare);
+}
+
+.eb-ic-name.is-unique {
+  color: var(--rarity-unique);
+}
+
+.eb-ic-base {
+  font-family: var(--font-name);
+  color: var(--bone-1);
+}
+
+.eb-ic-fit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.eb-ic-fit .is-required,
+.eb-ic-line.is-required {
+  color: var(--ic-required);
+}
+
+.eb-ic-fit .is-wanted,
+.eb-ic-line.is-wanted {
+  color: var(--ic-wanted);
+}
+
+.eb-ic .is-missing,
+.eb-ic-line.is-missing {
+  color: var(--ic-missing);
+}
+
+.eb-ic-line.is-ignored {
+  color: var(--bone-2);
+}
+
+.eb-ic-lines,
+.eb-ic-lines ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-ic-lines {
+  gap: 4px;
+}
+
+.eb-ic-group.is-hybrid > ul {
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+
+.eb-ic-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  color: var(--mod);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.eb-ic-line.is-required,
+.eb-ic-line.is-wanted,
+.eb-ic-line.is-missing {
+  font-weight: 600;
+}
+
+.eb-ic-line.is-low .eb-ic-text {
+  text-decoration: underline dotted var(--ic-low);
+  text-underline-offset: 0.2em;
+}
+
+.eb-ic-affix,
+.eb-ic-kind,
+.eb-ic-source {
+  color: var(--bone-2);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.eb-ic-source {
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.eb-ic-min {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.eb-ic-min.is-met {
+  color: var(--ic-required);
+}
+
+.eb-ic-min.is-missed {
+  color: var(--ic-low);
+}
+
+.eb-ic-missing {
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-ic-message,
+.eb-ic-note {
+  margin: 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.eb-ic-note {
+  white-space: pre-line;
+}
+
+.eb-ic-footer {
+  padding: 4px 14px 8px;
+  font-size: 0.72rem;
+}
+
+/* A required stat on the item blinks three times, then stays green. */
+.eb-ic-line.is-blink {
+  animation: eb-ic-blink 0.5s ease-in-out 3;
+}
+
+@keyframes eb-ic-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-ic-line.is-blink {
+    animation: none;
+  }
+}
+
+/* ── P10: search texts for stash and vendors ── */
+
+.eb-search-panel {
+  display: grid;
+  gap: 10px;
+  max-width: 82ch;
+  margin-top: 18px;
+}
+
+.eb-search-panel p,
+.eb-search-card p {
+  margin: 0;
+}
+
+.eb-search-group h4,
+.eb-search-form h4 {
+  margin: 6px 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-search-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-search-row {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid var(--line-soft);
+}
+
+/* The one copied last carries the ember edge; the one the hotkey copies next is only tagged. */
+.eb-search-row.is-last {
+  border-left-color: var(--ember);
+}
+
+.eb-search-desc {
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-search-desc .eb-tag {
+  margin-left: 6px;
+}
+
+.eb-search-form {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.eb-search-form label {
+  display: grid;
+  gap: 2px;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+}
+
+.eb-zone-names input,
+.eb-search-form input,
+.eb-search-form select {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bone-0);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.eb-search-form-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.eb-search-card .eb-search-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* A hotkey that does nothing: the same red as a missing required stat in the item check. */
+.eb-meta.is-warning {
+  color: var(--ic-missing);
+}
+
+/* ── P11: zone card ── */
+
+.eb-zone-card {
+  gap: 8px;
+}
+
+.eb-zone-card h4 {
+  margin: 4px 0;
+  color: var(--bone-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eb-zone-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.eb-zone-nodata {
+  padding: 6px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  color: var(--bone-1);
+}
+
+.eb-zone-variants-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eb-zone-compass {
+  width: 44px;
+  height: 44px;
+}
+
+.eb-zone-variant-list {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-zone-card .eb-zone-variant-list {
+  padding-left: 0;
+}
+
+.eb-zone-variant-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eb-zone-schema {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.eb-zone-box {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.eb-zone-path,
+.eb-zone-head {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-zone-compass .eb-zone-head {
+  stroke: var(--bone-1);
+  stroke-width: 1;
+}
+
+.eb-zone-entry {
+  fill: var(--bone-0);
+}
+
+.eb-zone-letter {
+  fill: var(--bone-1);
+  font-size: 7px;
+}
+
+.eb-zone-settings {
+  display: grid;
+  gap: 8px;
+  max-width: 82ch;
+  margin-top: 18px;
+}
+
+.eb-zone-settings p {
+  margin: 0;
+}
+
+/* ── P11: drawn zone maps ── */
+
+.eb-map {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  max-height: 340px;
+}
+
+.eb-map-edge,
+.eb-map-area {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 11.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-map-edge {
+  stroke: #566176;
+}
+
+.eb-map-area {
+  stroke: #262c37;
+  stroke-width: 10;
+}
+
+.eb-map-outline {
+  fill: #262c37;
+  stroke: #566176;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.eb-map.is-small .eb-map-outline {
+  stroke-width: 1.6;
+}
+
+.eb-map-way {
+  fill: none;
+  stroke: var(--bone-2);
+  stroke-width: 1.1;
+  stroke-dasharray: 2.4 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-map-way.is-main {
+  stroke: var(--ember);
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+
+.eb-map-symbol {
+  fill: var(--bone-0);
+  stroke: var(--ground);
+  stroke-width: 0.6;
+}
+
+.eb-map-symbol.is-entry,
+.eb-map-symbol.is-side {
+  fill: var(--ground);
+  stroke: var(--bone-0);
+  stroke-width: 1.2;
+}
+
+.eb-map-symbol.is-side {
+  stroke: var(--bone-2);
+}
+
+.eb-map-symbol .eb-map-dot {
+  fill: var(--bone-0);
+  stroke: none;
+}
+
+.eb-map-symbol.is-exit {
+  fill: var(--ember);
+}
+
+.eb-map-symbol.is-boss {
+  fill: var(--ember);
+  stroke: var(--ground);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.eb-map-symbol.is-waypoint {
+  fill: #6f9ef0;
+}
+
+.eb-map-symbol.is-checkpoint {
+  fill: #6f9ef0;
+  stroke-width: 0.5;
+}
+
+/* Hollow and dashed: one of several places. */
+.eb-map-symbol.is-maybe {
+  fill: var(--ground);
+  stroke: var(--bone-1);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.2 0.8;
+}
+
+.eb-map-symbol.is-maybe:is(.is-exit, .is-boss) {
+  stroke: var(--ember);
+}
+
+.eb-map-label {
+  fill: var(--bone-0);
+  stroke: var(--ground);
+  stroke-width: 1.2;
+  paint-order: stroke;
+  font-size: 4.4px;
+}
+
+.eb-map-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.eb-map-head h4 {
+  margin-right: auto;
+}
+
+.eb-zone-card .eb-map-legend,
+.eb-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+  padding: 0;
+  color: var(--bone-1);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.eb-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eb-map-legend svg,
+.eb-zone-tools svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.eb-map-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eb-map-choice button {
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+}
+
+.eb-map-choice button[aria-pressed="true"],
+.eb-zone-tools button[aria-pressed="true"] {
+  border-color: var(--ember);
+}
+
+.eb-map.is-small {
+  width: 84px;
+  height: 60px;
+}
+
+.eb-zone-recorder > * + * {
+  margin-top: 10px;
+}
+
+.eb-zone-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eb-zone-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eb-zone-drawing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: center;
+}
+
+.eb-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+}
+
+.eb-zone-grid button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+}
+
+.eb-zone-grid button[aria-pressed="true"] {
+  background: #465069;
+}
+
+.eb-zone-grid button:hover {
+  border-color: var(--bone-1);
+}
+
+.eb-zone-grid svg {
+  width: 80%;
+  height: 80%;
+}
+
+.eb-zone-names {
+  display: grid;
+  gap: 6px;
+}
+
+.eb-zone-names label {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 280px);
+  align-items: center;
+  gap: 8px;
+}
+
+.eb-zone-notes {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.eb-zone-notes li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── P12: hotkeys that do nothing ── */
+
+.eb-hotkey-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ic-missing);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.82rem;
+}
+
+.eb-hotkey-banner p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.eb-hotkey-banner strong {
+  color: var(--ic-missing);
+}
+
+.tool-badge.is-warning {
+  background: var(--ic-missing);
+}
+
+.settings-hotkey-note {
+  display: block;
+  max-width: 340px;
+}

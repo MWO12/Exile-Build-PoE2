@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const zhCN: Record<TranslationKey, string> = {
+const zhCN: Partial<Record<TranslationKey, string>> = {
   // ── 导入 ──
   "import.pasteUrlOrCode": "粘贴链接或代码",
   "import.pobFile": "PoB 文件",
@@ -79,10 +79,11 @@ const zhCN: Record<TranslationKey, string> = {
   "update.check": "检查更新",
   "update.checking": "正在检查…",
   "update.upToDate": "已是最新版本！",
+  "update.failed": "无法检查更新。",
   "update.currentVersion": "当前版本：v{{version}}",
 
   // ── 顶栏 / 工作区 ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building 实战悬浮窗",
   "header.importPrompt":
     "导入 PoB，用始终可见的窗口跟随构建，减少干扰。",
@@ -223,7 +224,7 @@ const zhCN: Record<TranslationKey, string> = {
   "importer.chooseBandit": "选择强盗: {{name}}",
   "importer.pantheonMajor": "主神殿: {{name}}",
   "importer.pantheonMinor": "副神殿: {{name}}",
-  "importer.doLab": "完成 {{name}}",
+  "importer.doTrial": "完成 {{name}}",
   "importer.followSetup": "按照配置 {{name}} 操作",
   "importer.followTree": "按照天赋树 {{name}} 操作",
   "importer.checkImportedTree": "检查导入的 PoB 天赋树",
@@ -273,12 +274,22 @@ const zhCN: Record<TranslationKey, string> = {
     "下载 Path of Building 失败 ({{status}})。",
   "electron.networkTimeout": "下载超时。请检查网络连接后重试，或直接粘贴 PoB 代码。",
   "electron.networkError": "无法连接到服务器。请检查网络连接，或直接粘贴导出的 PoB 代码。",
-  "electron.trayOpen": "打开 Exile Build PoE",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "打开 Exile Build PoE2",
   "electron.trayShowOverlay": "显示悬浮窗",
   "electron.trayQuit": "退出",
-  "electron.dialogTitle": "退出 Exile Build PoE",
+  "electron.dialogTitle": "退出 Exile Build PoE2",
   "electron.dialogMessage":
-    "你想对 Exile Build PoE 做什么？",
+    "你想对 Exile Build PoE2 做什么？",
   "electron.dialogDetail":
     "关闭将退出应用并禁用全局快捷键。最小化将隐藏窗口到系统托盘并保持悬浮窗活跃。",
   "electron.dialogClose": "关闭应用",
@@ -419,6 +430,23 @@ const zhCN: Record<TranslationKey, string> = {
   "challenge.group.curse": "诅咒",
   "challenge.group.optional": "可选",
   "challenge.gemGroupSlotNotes": "建议放在 {{slot}} — 可自由调整",
+  "search.custom.full": "未保存：这里已有 {{max}} 条已保存的文本。请先删除一条，或选择其他位置。",
+  "zone.direction.N": "北",
+  "zone.direction.NE": "东北",
+  "zone.direction.E": "东",
+  "zone.direction.SE": "东南",
+  "zone.direction.S": "南",
+  "zone.direction.SW": "西南",
+  "zone.direction.W": "西",
+  "zone.direction.NW": "西北",
+  "hotkeyProblem.bare": "{{key}} 还需要搭配 Ctrl、Alt 或 Win：否则该按键在游戏和其他所有程序中都会失效。",
+
+  // ── Crash screen ──
+  "crash.heading": "出了点问题",
+  "crash.text": "无法显示此窗口。请重新加载。如果仍然不行，原因可能是某个已保存的构筑，可在此处删除。",
+  "crash.reload": "重新加载",
+  "crash.unnamedBuild": "未命名构筑",
+  "crash.overlay": "无法显示悬浮窗。请查看主窗口。",
 };
 
 export default zhCN;

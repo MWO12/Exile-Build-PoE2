@@ -1,0 +1,20 @@
+Item Class: Life Flasks
+Rarity: Magic
+Impairing Colossal Life Flask of the Medic
+--------
+Quality: +3% (augmented)
+Recovers 765 (augmented) Life over 4 Seconds
+Consumes 10 of 75 Charges on use
+Currently has 75 Charges
+--------
+Requires: Level 30
+--------
+Item Level: 31
+--------
+{ Prefix Modifier "Impairing" (Tier: 5) — Life, Mana }
+65(61-68)% increased Life Recovered
+Removes 15% of Life Recovered from Mana when used
+{ Suffix Modifier "of the Medic" (Tier: 3) }
+25(21-25)% Chance to gain a charge when you kill an enemy
+--------
+Right click to drink. Can only hold charges while in belt. Refill at Wells or by killing monsters.

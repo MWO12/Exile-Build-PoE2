@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ja: Record<TranslationKey, string> = {
+const ja: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URLまたはコードを貼り付け",
   "import.pobFile": "PoBファイル",
@@ -84,10 +84,11 @@ const ja: Record<TranslationKey, string> = {
   "update.check": "アップデートを確認",
   "update.checking": "確認中…",
   "update.upToDate": "最新の状態です！",
+  "update.failed": "アップデートを確認できませんでした。",
   "update.currentVersion": "現在のバージョン：v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building用オペレーショナルオーバーレイ",
   "header.importPrompt":
     "PoBをインポートして、常に表示されるウィンドウでビルドを追跡しましょう。",
@@ -228,7 +229,7 @@ const ja: Record<TranslationKey, string> = {
   "importer.chooseBandit": "バンディットを選択: {{name}}",
   "importer.pantheonMajor": "パンテオン（メジャー）: {{name}}",
   "importer.pantheonMinor": "パンテオン（マイナー）: {{name}}",
-  "importer.doLab": "{{name}} ラビリンスを攻略",
+  "importer.doTrial": "{{name}} ラビリンスを攻略",
   "importer.followSetup": "セットアップ {{name}} に従う",
   "importer.followTree": "ツリー {{name}} に従う",
   "importer.checkImportedTree": "インポートしたPoBツリーを確認する",
@@ -283,11 +284,21 @@ const ja: Record<TranslationKey, string> = {
     "Path of Buildingのダウンロードに失敗しました（{{status}}）。",
   "electron.networkTimeout": "ダウンロードがタイムアウトしました。接続を確認して再試行するか、PoBコードを直接貼り付けてください。",
   "electron.networkError": "サーバーに接続できません。接続を確認するか、エクスポートしたPoBコードを直接貼り付けてください。",
-  "electron.trayOpen": "Exile Build PoEを開く",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Exile Build PoE2を開く",
   "electron.trayShowOverlay": "オーバーレイを表示",
   "electron.trayQuit": "終了",
-  "electron.dialogTitle": "Exile Build PoEを終了",
-  "electron.dialogMessage": "Exile Build PoEをどうしますか？",
+  "electron.dialogTitle": "Exile Build PoE2を終了",
+  "electron.dialogMessage": "Exile Build PoE2をどうしますか？",
   "electron.dialogDetail":
     "閉じるとアプリが終了し、グローバルショートカットが無効になります。最小化するとシステムトレイに格納され、オーバーレイは引き続きアクティブです。",
   "electron.dialogClose": "アプリを閉じる",
@@ -428,6 +439,23 @@ const ja: Record<TranslationKey, string> = {
   "challenge.group.curse": "カース",
   "challenge.group.optional": "任意",
   "challenge.gemGroupSlotNotes": "{{slot}} 用の推奨 — 自由に組み替え可",
+  "search.custom.full": "保存されませんでした。ここにはすでに{{max}}件のテキストが保存されています。先に1件削除するか、別の保存先を選んでください。",
+  "zone.direction.N": "北",
+  "zone.direction.NE": "北東",
+  "zone.direction.E": "東",
+  "zone.direction.SE": "南東",
+  "zone.direction.S": "南",
+  "zone.direction.SW": "南西",
+  "zone.direction.W": "西",
+  "zone.direction.NW": "北西",
+  "hotkeyProblem.bare": "{{key}} には Ctrl、Alt、Win のいずれかも必要です。ないと、ゲームや他のすべてのプログラムでこのキーが使えなくなります。",
+
+  // ── Crash screen ──
+  "crash.heading": "問題が発生しました",
+  "crash.text": "このウィンドウを表示できませんでした。再読み込みしてください。直らない場合は保存済みのビルドが原因の可能性があります。ここで削除できます。",
+  "crash.reload": "再読み込み",
+  "crash.unnamedBuild": "名前のないビルド",
+  "crash.overlay": "オーバーレイを表示できませんでした。メインウィンドウを確認してください。",
 };
 
 export default ja;

@@ -1,0 +1,27 @@
+Item Class: Foci
+Rarity: Rare
+Woe Song
+Tonal Focus
+--------
+Quality: +8% (augmented)
+Energy Shield: 70 (augmented)
+--------
+Requires: Level 22, 33 Int
+--------
+Sockets: S 
+--------
+Item Level: 25
+--------
++30 to maximum Life (rune)
+--------
+{ Prefix Modifier "Serene" (Tier: 5) — Mana, Energy Shield }
+14(14-20)% increased Energy Shield
++11(9-16) to maximum Mana
+{ Prefix Modifier "Apprentice's" (Tier: 5) }
+12(10-12)% more Spell Damage
+{ Prefix Modifier "Glowing" (Tier: 7) — Energy Shield }
++31(31-35) to maximum Energy Shield
+{ Suffix Modifier "of the Storm" (Tier: 6) — Elemental, Lightning, Resistance }
++20(16-20)% to Lightning Resistance
+{ Suffix Modifier "of the Seal" (Tier: 8) — Elemental, Cold, Resistance }
++8(6-10)% to Cold Resistance

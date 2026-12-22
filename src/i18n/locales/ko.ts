@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ko: Record<TranslationKey, string> = {
+const ko: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "URL 또는 코드 붙여넣기",
   "import.pobFile": "PoB 파일",
@@ -81,10 +81,11 @@ const ko: Record<TranslationKey, string> = {
   "update.check": "업데이트 확인",
   "update.checking": "확인 중…",
   "update.upToDate": "최신 버전입니다!",
+  "update.failed": "업데이트를 확인하지 못했습니다.",
   "update.currentVersion": "현재 버전: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Path of Building 운영 오버레이",
   "header.importPrompt":
     "PoB를 가져와서 항상 표시되는 창으로 빌드를 따라가세요. 더 깔끔하게.",
@@ -225,7 +226,7 @@ const ko: Record<TranslationKey, string> = {
   "importer.chooseBandit": "밴딧 선택: {{name}}",
   "importer.pantheonMajor": "판테온 메이저: {{name}}",
   "importer.pantheonMinor": "판테온 마이너: {{name}}",
-  "importer.doLab": "{{name}} 래비린스 완료",
+  "importer.doTrial": "{{name}} 래비린스 완료",
   "importer.followSetup": "{{name}} 세팅 따라가기",
   "importer.followTree": "{{name}} 트리 따라가기",
   "importer.checkImportedTree": "가져온 PoB 트리 확인",
@@ -275,12 +276,22 @@ const ko: Record<TranslationKey, string> = {
     "Path of Building 다운로드에 실패했어요 ({{status}}).",
   "electron.networkTimeout": "다운로드 시간이 초과되었습니다. 인터넷 연결을 확인하고 다시 시도하거나, PoB 코드를 직접 붙여넣으세요.",
   "electron.networkError": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하거나, 내보낸 PoB 코드를 직접 붙여넣으세요.",
-  "electron.trayOpen": "Exile Build PoE 열기",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Exile Build PoE2 열기",
   "electron.trayShowOverlay": "오버레이 표시",
   "electron.trayQuit": "종료",
-  "electron.dialogTitle": "Exile Build PoE 종료",
+  "electron.dialogTitle": "Exile Build PoE2 종료",
   "electron.dialogMessage":
-    "Exile Build PoE를 어떻게 할까요?",
+    "Exile Build PoE2를 어떻게 할까요?",
   "electron.dialogDetail":
     "닫기는 앱을 종료하고 글로벌 단축키를 비활성화해요. 최소화는 시스템 트레이로 숨기고 오버레이를 활성 상태로 유지해요.",
   "electron.dialogClose": "앱 닫기",
@@ -421,6 +432,23 @@ const ko: Record<TranslationKey, string> = {
   "challenge.group.curse": "저주",
   "challenge.group.optional": "선택",
   "challenge.gemGroupSlotNotes": "{{slot}} 추천 — 자유롭게 재배치",
+  "search.custom.full": "저장되지 않았습니다. 이곳에는 이미 텍스트가 {{max}}개 저장되어 있습니다. 먼저 하나를 삭제하거나 다른 위치를 선택하세요.",
+  "zone.direction.N": "북",
+  "zone.direction.NE": "북동",
+  "zone.direction.E": "동",
+  "zone.direction.SE": "남동",
+  "zone.direction.S": "남",
+  "zone.direction.SW": "남서",
+  "zone.direction.W": "서",
+  "zone.direction.NW": "북서",
+  "hotkeyProblem.bare": "{{key}}에는 Ctrl, Alt 또는 Win이 함께 필요합니다. 그렇지 않으면 게임과 다른 모든 프로그램에서 이 키가 작동하지 않게 됩니다.",
+
+  // ── Crash screen ──
+  "crash.heading": "문제가 발생했습니다",
+  "crash.text": "이 창을 표시할 수 없습니다. 다시 불러오세요. 그래도 안 되면 저장된 빌드가 원인일 수 있으니 여기에서 삭제하세요.",
+  "crash.reload": "다시 불러오기",
+  "crash.unnamedBuild": "이름 없는 빌드",
+  "crash.overlay": "오버레이를 표시할 수 없습니다. 기본 창을 확인하세요.",
 };
 
 export default ko;

@@ -1,23 +1,31 @@
-import { ChangeEvent, FormEvent, useEffect, useRef, useState, useCallback } from "react";
+import {
+  acceleratorFromKey,
+  describeHotkeyProblem,
+  describeHotkeyRejection,
+  displayAccelerator,
+  HOTKEY_ACTIONS,
+  hotkeyStatus,
+  publishHotkeys,
+  useHotkeyState,
+} from "@/services/hotkey-state";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { BuildTabContent } from "@/components/BuildTabContent";
-import { BUILD_TABS, BuildSourceType } from "@/domain/models";
+import { LevelStepper, LoadoutTrack } from "@/components/poe2/BuildControls";
+import { ExportMenu } from "@/components/poe2/ExportMenu";
+import { GameLogMenu } from "@/components/poe2/GameLogMenu";
+import { HotkeyBanner, HotkeyNote } from "@/components/poe2/HotkeyNotes";
+import { ImportForm } from "@/components/poe2/ImportForm";
+import { Poe2TabContent } from "@/components/poe2/Poe2TabContent";
+import { CHALLENGE_MODE_ENABLED } from "@/config/features";
+import type { BuildSourceType } from "@/domain/models";
 import { CHALLENGE_DIFFICULTIES, type ChallengeDifficulty } from "@/domain/challenge";
+import { getBuildTabs, isPoe2Build, resolveBuildTab } from "@/services/build-tabs";
 import { DIFFICULTY_LABEL_KEYS } from "@/services/challenge/generator";
 import { normalizeSeed, parseChallengeCode } from "@/services/challenge/rng";
-import { sanitizePobInlineText } from "@/services/pob-display";
-import {
-  getActivePobTreeSpec,
-  getNextPobTreeSpecForLevel,
-} from "@/services/pob-selectors";
+import { formatBuildClass } from "@/services/pob-display";
 import { useAppStore } from "@/store/app-store";
-import {
-  getBuildProgress,
-  getCurrentStage,
-  getNextObjectives,
-  getPinnedItems,
-  getSelectedBuild,
-} from "@/store/selectors";
+import { getBuildProgress, getCurrentStage, getPinnedItems, getSelectedBuild } from "@/store/selectors";
 import { useI18n, SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import type { TranslationKey } from "@/i18n/locales/en";
 
@@ -34,8 +42,6 @@ const LOCALE_SHORT: Record<Locale, string> = {
   th: "ไท",
 };
 
-type ImportMode = "paste" | "file";
-
 const DIFFICULTY_HINT_KEYS: Record<ChallengeDifficulty, TranslationKey> = {
   easy: "challenge.difficultyHint.easy",
   medium: "challenge.difficultyHint.medium",
@@ -43,124 +49,77 @@ const DIFFICULTY_HINT_KEYS: Record<ChallengeDifficulty, TranslationKey> = {
   extreme: "challenge.difficultyHint.extreme",
 };
 
-const HOTKEY_ACTIONS: Array<{ action: HotkeyAction; labelKey: TranslationKey }> = [
-  { action: "toggle-overlay", labelKey: "settings.hotkeyOverlay" },
-  { action: "mark-objective", labelKey: "settings.hotkeyMark" },
-  { action: "adjust-level", labelKey: "settings.hotkeyLevel" },
-  { action: "next-tab", labelKey: "settings.hotkeyNextTab" },
-  { action: "prev-tab", labelKey: "settings.hotkeyPrevTab" },
-  { action: "toggle-pin", labelKey: "settings.hotkeyPin" },
-];
-
-/** Convert Electron accelerator string to a human-readable display. */
-function displayAccelerator(acc: string): string {
-  return acc
-    .replace(/CommandOrControl/g, "Ctrl")
-    .replace(/\+/g, " + ");
-}
-
 export function MainShell() {
   const { state, actions } = useAppStore();
   const { t, locale, setLocale } = useI18n();
-  const [importMode, setImportMode] = useState<ImportMode>("paste");
   const [openPanel, setOpenPanel] = useState<"hotkeys" | "lang" | "opacity" | "update" | "help" | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
-  const [sourceValue, setSourceValue] = useState("");
-  const [selectedFileName, setSelectedFileName] = useState("");
   const [error, setError] = useState("");
   const [isImporting, setIsImporting] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [buildFilter, setBuildFilter] = useState("");
   const [updateVersion, setUpdateVersion] = useState<string | null>(null);
   const [updateProgress, setUpdateProgress] = useState<number | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
-  const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate">("idle");
+  const [updateCheckState, setUpdateCheckState] = useState<"idle" | "checking" | "upToDate" | "failed">("idle");
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
-  const [hotkeys, setHotkeys] = useState<HotkeyState | null>(null);
+  const hotkeys = useHotkeyState();
+  const [hotkeyRejected, setHotkeyRejected] = useState<HotkeyState["rejected"]>();
+  const applyHotkeys = ({ rejected, ...next }: HotkeyState) => {
+    setHotkeyRejected(rejected);
+    publishHotkeys(next);
+  };
   const [recordingAction, setRecordingAction] = useState<HotkeyAction | null>(null);
   const [challengeDifficulty, setChallengeDifficulty] = useState<ChallengeDifficulty>("medium");
   const [challengeSeed, setChallengeSeed] = useState("");
   const [challengeError, setChallengeError] = useState("");
 
-  // Load hotkeys when hotkeys panel opens
+  // A closed menu must not go on recording: the next key typed anywhere would become the hotkey.
   useEffect(() => {
-    if (openPanel === "hotkeys" && !hotkeys && window.desktop?.getHotkeys) {
-      window.desktop
-        .getHotkeys()
-        .then(setHotkeys)
-        .catch((err) => console.error("[Hotkeys] Could not read config:", err));
-    }
-  }, [openPanel, hotkeys]);
+    if (openPanel === "hotkeys") return;
+    setRecordingAction(null);
+    setHotkeyRejected(undefined);
+  }, [openPanel]);
 
   // Keyboard listener for recording mode
   useEffect(() => {
     if (!recordingAction) return;
+    void window.desktop?.recordHotkey?.(true);
+    const stop = () => setRecordingAction(null);
     function onKeyDown(e: KeyboardEvent) {
       e.preventDefault();
       e.stopPropagation();
-      if (e.key === "Escape") { setRecordingAction(null); return; }
-      // Ignore bare modifier presses
-      if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+      if (e.key === "Escape") { stop(); return; }
+      const accelerator = acceleratorFromKey(e);
+      // Bare modifier press, or a held key repeating
+      if (!accelerator || e.repeat) return;
 
-      const parts: string[] = [];
-      if (e.ctrlKey || e.metaKey) parts.push("CommandOrControl");
-      if (e.shiftKey) parts.push("Shift");
-      if (e.altKey) parts.push("Alt");
-
-      // Map special keys to Electron accelerator names
-      const keyMap: Record<string, string> = {
-        ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
-        " ": "Space", Enter: "Return", Backspace: "Backspace", Delete: "Delete",
-        Tab: "Tab", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
-        Insert: "Insert",
-      };
-      const key = keyMap[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-      parts.push(key);
-
-      const accelerator = parts.join("+");
       if (window.desktop?.setHotkey && recordingAction) {
         window.desktop
           .setHotkey(recordingAction, accelerator)
-          .then((next) => {
-            // `next.failed` drives the conflict badge below: the accelerator is
-            // saved either way, but the OS may have refused to bind it.
-            setHotkeys(next);
-            setRecordingAction(null);
-          })
-          .catch((err) => {
-            console.error("[Hotkeys] Could not save binding:", err);
-            setRecordingAction(null);
-          });
+          // `failed` drives the badges below: the accelerator is saved either way, but the OS may
+          // have refused to bind it. A bare, reserved or doubled key is not saved and comes as `rejected`.
+          .then(applyHotkeys)
+          .catch((err) => console.error("[Hotkeys] Could not save binding:", err))
+          .finally(stop);
       }
     }
     window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("blur", stop);
+      void window.desktop?.recordHotkey?.(false);
+    };
   }, [recordingAction]);
-
-  const importModeOptions: Array<{ value: ImportMode; label: string }> = [
-    { value: "paste", label: t("import.pasteUrlOrCode") },
-    { value: "file", label: t("import.pobFile") },
-  ];
-
-  const quickHotkeys = [
-    t("hotkeys.openOverlay"),
-    t("hotkeys.markNext"),
-    t("hotkeys.adjustLevel"),
-  ];
 
   const build = getSelectedBuild(state);
   const progress = build ? getBuildProgress(state, build.id) : undefined;
   const currentStage = build && progress ? getCurrentStage(build, progress) : undefined;
-  const pob = build?.pob;
-  const activeTreeSpec = getActivePobTreeSpec(pob);
-  const nextUpgradeLabel = build ? sanitizePobInlineText(build.summary.nextUpgrade) : "";
-  const displayStageTitle = activeTreeSpec?.title ?? currentStage?.title ?? t("session.currentStage");
-  const isTreeDrivenBuild = Boolean(pob && pob.treeSpecs.length > 1);
-  const nextTreeSpec = getNextPobTreeSpecForLevel(pob, progress?.playerLevel ?? 1);
-  const nextObjectives =
-    build && progress ? getNextObjectives(build, progress, 3) : [];
   const pinnedItems = build && progress ? getPinnedItems(build, progress) : [];
+  const activeTab = resolveBuildTab(build, state.activeTab);
 
   useEffect(() => {
     document.body.dataset.view = "main";
@@ -173,7 +132,7 @@ export function MainShell() {
     const unsub2 = d.onDownloadProgress((percent) => setUpdateProgress(percent));
     const unsub3 = d.onUpdateDownloaded(() => { setUpdateReady(true); setUpdateProgress(null); });
     const unsub4 = d.onUpToDate(() => setUpdateCheckState("upToDate"));
-    const unsub5 = d.onUpdateError(() => setUpdateCheckState("upToDate"));
+    const unsub5 = d.onUpdateError(() => setUpdateCheckState("failed"));
     return () => { unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); };
   }, []);
 
@@ -201,77 +160,22 @@ export function MainShell() {
     };
   }, [openPanel, updateDropdownPos]);
 
-  const sourceLabel =
-    importMode === "paste"
-      ? t("import.pasteLabel")
-      : selectedFileName || t("import.fileLabel");
-
-  const detectPastedSourceType = (value: string): Extract<BuildSourceType, "link" | "code"> => {
-    const trimmed = value.trim();
-
-    if (
-      /^https?:\/\//i.test(trimmed) ||
-      /^(?:www\.)?(?:pobb\.in|pastebin\.com)\//i.test(trimmed)
-    ) {
-      return "link";
-    }
-
-    return "code";
-  };
-
-  const handleImport = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (!sourceValue.trim()) {
-      setError(t("import.emptyError"));
-      return;
-    }
-
+  const runImport = async (action: () => Promise<void>) => {
     try {
       setIsImporting(true);
-      const sourceType: BuildSourceType =
-        importMode === "file" ? "file" : detectPastedSourceType(sourceValue);
-      await actions.importBuild(sourceType, sourceValue);
-      setSourceValue("");
-      setSelectedFileName("");
+      await action();
       setError("");
+      return true;
     } catch (caughtError) {
-      const nextError =
-        caughtError instanceof Error
-          ? caughtError.message
-          : t("import.genericError");
-      setError(nextError);
+      setError(caughtError instanceof Error ? caughtError.message : t("import.genericError"));
+      return false;
     } finally {
       setIsImporting(false);
     }
   };
 
-  const handleReimport = async (buildId: string) => {
-    try {
-      setIsImporting(true);
-      await actions.reimportBuild(buildId);
-      setError("");
-    } catch (caughtError) {
-      setError(
-        caughtError instanceof Error ? caughtError.message : t("import.genericError"),
-      );
-    } finally {
-      setIsImporting(false);
-    }
-  };
-
-  const handleFileImport = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    setSourceValue(await file.text());
-    setImportMode("file");
-    setSelectedFileName(file.name);
-    setError("");
-  };
+  const handleImport = (sourceType: BuildSourceType, value: string) =>
+    runImport(() => actions.importBuild(sourceType, value));
 
   /**
    * With a seed typed in, the challenge is reproduced exactly (the seed is the
@@ -323,116 +227,22 @@ export function MainShell() {
   };
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <section className="sb-section">
-          <div className="section-heading">
-            <h2>{t("import.heading")}</h2>
-            <span>{t("import.desktopOnly")}</span>
-          </div>
-          <form className="section-stack" onSubmit={handleImport}>
-            <div className="source-toggle">
-              {importModeOptions.map((option) => (
-                <button
-                  className={`toggle-chip ${importMode === option.value ? "is-active" : ""}`}
-                  key={option.value}
-                  onClick={() => {
-                    setImportMode(option.value);
-                    setError("");
-                  }}
-                  type="button"
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+    <div className="eb-shell">
+      <aside className="eb-sidebar">
+        <p className="eb-brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32">
+            <path d="M9 9v14M10 22c2-7 12-5 13-13" />
+            <circle cx="9" cy="8" r="4" />
+            <circle cx="23" cy="8" r="4" />
+            <circle cx="9" cy="24" r="4" />
+          </svg>
+          {t("header.appName")}
+        </p>
 
-            {importMode === "file" ? (
-              <label className="file-drop">
-                <span>{sourceLabel}</span>
-                <input onChange={handleFileImport} type="file" />
-              </label>
-            ) : (
-              <label className="field">
-                <span className="field-label">{sourceLabel}</span>
-                <textarea
-                  className="text-area"
-                  onChange={(event) => setSourceValue(event.target.value)}
-                  placeholder={t("import.pastePlaceholder")}
-                  rows={6}
-                  value={sourceValue}
-                />
-              </label>
-            )}
-
-            {error && <p className="error-copy">{error}</p>}
-
-            <div className="inline-actions">
-              <button className="primary-button" disabled={isImporting} type="submit">
-                {isImporting ? t("import.importing") : t("import.importButton")}
-              </button>
-              <button className="ghost-button" onClick={toggleOverlay} type="button">
-                {t("import.openOverlay")}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <section className="sb-section">
-          <div className="section-heading">
-            <h2>{t("challenge.heading")}</h2>
-            <span>{t("challenge.badge")}</span>
-          </div>
-          <div className="section-stack">
-            <p className="subtle">{t("challenge.subtitle")}</p>
-            <div className="difficulty-grid">
-              {CHALLENGE_DIFFICULTIES.map((difficulty) => (
-                <button
-                  className={`difficulty-chip is-${difficulty} ${
-                    challengeDifficulty === difficulty ? "is-active" : ""
-                  }`}
-                  key={difficulty}
-                  onClick={() => {
-                    setChallengeDifficulty(difficulty);
-                    setChallengeError("");
-                  }}
-                  type="button"
-                >
-                  {t(DIFFICULTY_LABEL_KEYS[difficulty])}
-                </button>
-              ))}
-            </div>
-            <p className="subtle difficulty-hint">{t(DIFFICULTY_HINT_KEYS[challengeDifficulty])}</p>
-
-            <label className="field">
-              <span className="field-label">{t("challenge.seedLabel")}</span>
-              <input
-                className="build-filter"
-                onChange={(event) => {
-                  setChallengeSeed(event.target.value);
-                  setChallengeError("");
-                }}
-                placeholder={t("challenge.seedPlaceholder")}
-                type="text"
-                value={challengeSeed}
-              />
-            </label>
-
-            {challengeError && <p className="error-copy">{challengeError}</p>}
-
-            <div className="inline-actions">
-              <button className="primary-button" onClick={handleRollChallenge} type="button">
-                {challengeSeed.trim() ? t("challenge.loadSeed") : t("challenge.rollButton")}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="sb-section">
-          <div className="section-heading">
-            <h2>{t("builds.heading")}</h2>
-            <span>{state.builds.length}</span>
-          </div>
+        <section className="eb-side-section is-builds">
+          <h2>
+            {t("builds.heading")} <span>{state.builds.length}</span>
+          </h2>
           {state.builds.length === 0 ? (
             <p className="subtle">{t("builds.empty")}</p>
           ) : (
@@ -479,54 +289,78 @@ export function MainShell() {
                             type="button"
                           >
                             <strong>{entry.name}</strong>
-                            <span>{entry.className} · {entry.ascendancy}</span>
+                            <span>{formatBuildClass(entry)}</span>
                             {entry.sourceType === "random" && (
                               <span className="build-seed-chip">{entry.sourceValue}</span>
                             )}
                           </button>
-                          <button
-                            className="build-list-reimport"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleReimport(entry.id);
-                            }}
-                            title={t("builds.reimport")}
-                            type="button"
-                          >
-                            ↻
-                          </button>
-                          <button
-                            className="build-list-copy"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              // For a challenge this copies its seed code, which is
-                              // exactly what someone else needs to play the same one.
-                              navigator.clipboard.writeText(entry.sourceValue).then(() => {
-                                const btn = e.currentTarget;
-                                btn.textContent = "✓";
-                                setTimeout(() => { btn.textContent = "⎘"; }, 1200);
-                              });
-                            }}
-                            title={
-                              entry.sourceType === "random"
-                                ? t("challenge.copySeed")
-                                : t("builds.copySource")
-                            }
-                            type="button"
-                          >
-                            ⎘
-                          </button>
-                          <button
-                            className="build-list-delete"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              actions.deleteBuild(entry.id);
-                            }}
-                            title={t("builds.delete")}
-                            type="button"
-                          >
-                            ✕
-                          </button>
+                          {pendingDeleteId === entry.id ? (
+                            <span className="eb-confirm">
+                              <button
+                                autoFocus
+                                className="eb-link is-danger"
+                                onClick={() => {
+                                  actions.deleteBuild(entry.id);
+                                  setPendingDeleteId(null);
+                                }}
+                                type="button"
+                              >
+                                {t("builds.confirmDelete")}
+                              </button>
+                              <button className="eb-link" onClick={() => setPendingDeleteId(null)} type="button">
+                                {t("builds.cancelDelete")}
+                              </button>
+                            </span>
+                          ) : (
+                            <span className="eb-build-actions">
+                              <button
+                                className="build-list-reimport"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void runImport(() => actions.reimportBuild(entry.id));
+                                }}
+                                aria-label={t("builds.reimport")}
+                                title={t("builds.reimport")}
+                                type="button"
+                              >
+                                ↻
+                              </button>
+                              <button
+                                className="build-list-copy"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // For a challenge this copies its seed code, which is
+                                  // exactly what someone else needs to play the same one.
+                                  // React clears `currentTarget` once the handler returns.
+                                  const btn = e.currentTarget;
+                                  navigator.clipboard.writeText(entry.sourceValue).then(() => {
+                                    btn.textContent = "✓";
+                                    setTimeout(() => { btn.textContent = "⎘"; }, 1200);
+                                  });
+                                }}
+                                title={
+                                  entry.sourceType === "random"
+                                    ? t("challenge.copySeed")
+                                    : t("builds.copySource")
+                                }
+                                type="button"
+                              >
+                                ⎘
+                              </button>
+                              <button
+                                className="build-list-delete"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPendingDeleteId(entry.id);
+                                }}
+                                aria-label={t("builds.delete")}
+                                title={t("builds.delete")}
+                                type="button"
+                              >
+                                ✕
+                              </button>
+                            </span>
+                          )}
                         </div>
                       );
                     })}
@@ -537,36 +371,111 @@ export function MainShell() {
           )}
         </section>
 
-        <p className="sidebar-legal">
-          Game images © Grinding Gear Games.
-        </p>
+        {state.builds.length > 0 && (
+          <section className="eb-side-section">
+            <h2>{t("import.heading")}</h2>
+            <ImportForm busy={isImporting} error={error} onImport={handleImport} />
+          </section>
+        )}
+
+        {CHALLENGE_MODE_ENABLED && (
+          <section className="sb-section">
+            <div className="section-heading">
+              <h2>{t("challenge.heading")}</h2>
+              <span>{t("challenge.badge")}</span>
+            </div>
+            <div className="section-stack">
+              <p className="subtle">{t("challenge.subtitle")}</p>
+              <div className="difficulty-grid">
+                {CHALLENGE_DIFFICULTIES.map((difficulty) => (
+                  <button
+                    className={`difficulty-chip is-${difficulty} ${
+                      challengeDifficulty === difficulty ? "is-active" : ""
+                    }`}
+                    key={difficulty}
+                    onClick={() => {
+                      setChallengeDifficulty(difficulty);
+                      setChallengeError("");
+                    }}
+                    type="button"
+                  >
+                    {t(DIFFICULTY_LABEL_KEYS[difficulty])}
+                  </button>
+                ))}
+              </div>
+              <p className="subtle difficulty-hint">{t(DIFFICULTY_HINT_KEYS[challengeDifficulty])}</p>
+
+              <label className="field">
+                <span className="field-label">{t("challenge.seedLabel")}</span>
+                <input
+                  className="build-filter"
+                  onChange={(event) => {
+                    setChallengeSeed(event.target.value);
+                    setChallengeError("");
+                  }}
+                  placeholder={t("challenge.seedPlaceholder")}
+                  type="text"
+                  value={challengeSeed}
+                />
+              </label>
+
+              {challengeError && <p className="error-copy">{challengeError}</p>}
+
+              <div className="inline-actions">
+                <button className="primary-button" onClick={handleRollChallenge} type="button">
+                  {challengeSeed.trim() ? t("challenge.loadSeed") : t("challenge.rollButton")}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <p className="sidebar-legal">{t("app.legal")}</p>
       </aside>
 
-      <main className="workspace">
-        <header className="header-bar">
-          <div className="header-copy">
-            <span className="eyebrow">{t("header.appName")}</span>
-            <h1>{build ? build.name : t("header.tagline")}</h1>
-            <p className="header-subcopy">
-              {build
-                ? `${build.className} · ${build.ascendancy} · ${displayStageTitle}`
-                : t("header.importPrompt")}
-            </p>
-          </div>
-          <div className="header-actions">
+      <main className="eb-main">
+        <header className="eb-header">
+          <div className="eb-header-row">
+            <div className="eb-title">
+              <h1>{build ? build.name : t("start.heading")}</h1>
+              {build && (
+                <p>{[formatBuildClass(build), build.league].filter(Boolean).join(" · ")}</p>
+              )}
+            </div>
+            <div className="eb-header-controls">
+              {build && progress && (
+                <>
+                  {isPoe2Build(build) && (
+                    <GameLogMenu
+                      key={`log-${build.id}`}
+                      linkedName={progress.character?.name}
+                      onLink={(character) => actions.linkCharacter(build.id, character)}
+                    />
+                  )}
+                  <LevelStepper
+                    level={progress.playerLevel}
+                    onChange={(level) => actions.setPlayerLevel(build.id, level)}
+                  />
+                  {build.pob && isPoe2Build(build) && <ExportMenu build={build} key={build.id} />}
+                  <button className="eb-button is-primary" onClick={toggleOverlay} type="button">
+                    {t("header.overlay")}
+                  </button>
+                </>
+              )}
             <div className="header-tools" ref={panelRef}>
               {/* Shortcuts icon */}
               <button
-                className={`tool-trigger${openPanel === "hotkeys" ? " is-active" : ""}`}
+                className={`tool-trigger${openPanel === "hotkeys" ? " is-active" : ""}${hotkeys?.failed.length ? " has-badge" : ""}`}
                 onClick={() => setOpenPanel(openPanel === "hotkeys" ? null : "hotkeys")}
                 type="button"
-                aria-label={t("settings.hotkeys")}
-                title={t("settings.hotkeys")}
+                aria-label={hotkeys?.failed.length ? t("hotkeyProblem.menuLabel", { count: hotkeys.failed.length }) : t("settings.hotkeys")}
+                title={hotkeys?.failed.length ? t("hotkeyProblem.menuLabel", { count: hotkeys.failed.length }) : t("settings.hotkeys")}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                   <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8" />
                 </svg>
+                {!!hotkeys?.failed.length && <span className="tool-badge is-warning" />}
               </button>
 
               {/* Language icon */}
@@ -606,7 +515,8 @@ export function MainShell() {
                   setUpdateCheckState("checking");
                   window.desktop?.updaterGetVersion().then(setCurrentVersion).catch(() => {});
                   window.desktop?.updaterCheck()
-                    .catch(() => setUpdateCheckState("upToDate"));
+                    .then((checked) => { if (!checked) setUpdateCheckState("failed"); })
+                    .catch(() => setUpdateCheckState("failed"));
                 }}
                 type="button"
                 aria-label={t("update.check")}
@@ -636,7 +546,29 @@ export function MainShell() {
 
               {/* Dropdowns rendered via portal — see below */}
             </div>
+            </div>
           </div>
+
+          <HotkeyBanner onOpenMenu={() => setOpenPanel("hotkeys")} />
+
+          {build?.pob && (
+            <LoadoutTrack onSelect={(specId) => actions.setPobTreeSpec(build.id, specId)} pob={build.pob} />
+          )}
+
+          {build && (
+            <nav className="eb-tabs" aria-label={t("tabs.label")}>
+              {getBuildTabs(build).map((tab) => (
+                <button
+                  aria-current={activeTab === tab ? "page" : undefined}
+                  key={tab}
+                  onClick={() => actions.setActiveTab(tab)}
+                  type="button"
+                >
+                  {t(tab === "tree" && isPoe2Build(build) ? "tab.passives" : `tab.${tab}`)}
+                </button>
+              ))}
+            </nav>
+          )}
         </header>
 
         {/* Settings dropdowns — rendered via portal to escape header stacking context */}
@@ -650,28 +582,44 @@ export function MainShell() {
               <>
                 <span className="settings-section-title">{t("settings.hotkeys")}</span>
                 <span className="settings-help">{t("settings.hotkeyHelp")}</span>
-                {hotkeys && HOTKEY_ACTIONS.map(({ action, labelKey }) => (
-                  <div className="settings-hotkey-row" key={action}>
-                    <span>{t(labelKey)}</span>
-                    <button
-                      className={`hotkey-btn${recordingAction === action ? " is-recording" : ""}${
-                        hotkeys.failed.includes(action) ? " is-conflicted" : ""
-                      }`}
-                      type="button"
-                      title={hotkeys.failed.includes(action) ? t("settings.hotkeyConflict") : undefined}
-                      onClick={() => setRecordingAction(recordingAction === action ? null : action)}
-                    >
-                      {recordingAction === action
-                        ? t("settings.hotkeyPress")
-                        : displayAccelerator(hotkeys.config[action] || "—")}
-                    </button>
-                  </div>
-                ))}
-                {hotkeys && hotkeys.failed.length > 0 && (
-                  <span className="settings-help settings-help--warning">
-                    {t("settings.hotkeyConflict")}
-                  </span>
-                )}
+                {hotkeys && HOTKEY_ACTIONS.map(({ action, labelKey }) => {
+                  const hotkey = hotkeyStatus(hotkeys, action);
+                  return (
+                    <div key={action}>
+                      <div className="settings-hotkey-row">
+                        <span>{t(labelKey)}</span>
+                        <button
+                          className={`hotkey-btn${recordingAction === action ? " is-recording" : ""}${
+                            hotkey.status === "failed" ? " is-conflicted" : ""
+                          }`}
+                          type="button"
+                          onClick={() => {
+                            setHotkeyRejected(undefined);
+                            setRecordingAction(recordingAction === action ? null : action);
+                          }}
+                        >
+                          {recordingAction === action
+                            ? t("settings.hotkeyPress")
+                            : displayAccelerator(hotkeys.config[action] || "—")}
+                        </button>
+                      </div>
+                      {hotkeyRejected?.action === action && (
+                        <span className="settings-help settings-help--warning settings-hotkey-note" role="alert">
+                          {describeHotkeyRejection(t, hotkeyRejected)}
+                        </span>
+                      )}
+                      {recordingAction === action ? (
+                        <span className="settings-help settings-hotkey-note">{t("hotkeyProblem.recordHint")}</span>
+                      ) : (
+                        hotkey.status === "failed" && (
+                          <span className="settings-help settings-help--warning settings-hotkey-note">
+                            {describeHotkeyProblem(t, hotkey.key, hotkey)}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  );
+                })}
                 {hotkeys && (
                   <button
                     className="hotkey-reset-btn"
@@ -679,7 +627,7 @@ export function MainShell() {
                     onClick={() => {
                       window.desktop
                         ?.resetHotkeys()
-                        .then(setHotkeys)
+                        .then(applyHotkeys)
                         .catch((err) => console.error("[Hotkeys] Could not reset:", err));
                     }}
                   >
@@ -722,6 +670,9 @@ export function MainShell() {
                   />
                   <span className="opacity-value">{state.overlayOpacity}%</span>
                 </div>
+                <button className="hotkey-reset-btn" onClick={resetOverlayPosition} type="button">
+                  {t("session.recenter")}
+                </button>
               </>
             )}
             {openPanel === "help" && (
@@ -746,6 +697,7 @@ export function MainShell() {
                   <div>
                     <strong>{t("help.step3Title")}</strong>
                     <p>{t("help.step3Desc")}</p>
+                    <HotkeyNote action="toggle-overlay" bound="hotkeyProblem.overlayKey" />
                   </div>
                 </div>
                 <hr className="settings-divider" />
@@ -792,6 +744,8 @@ export function MainShell() {
                     <p className="update-status is-checking">{t("update.checking")}</p>
                   ) : updateCheckState === "upToDate" ? (
                     <p className="update-status is-ok">{t("update.upToDate")}</p>
+                  ) : updateCheckState === "failed" ? (
+                    <p className="update-status">{t("update.failed")}</p>
                   ) : (
                     <p className="update-status">{t("update.check")}</p>
                   )}
@@ -805,172 +759,36 @@ export function MainShell() {
           document.body,
         )}
 
-        {build && progress && currentStage && (
-          <div className="session-strip">
-            <span className="session-strip-label">
-              {isTreeDrivenBuild ? t("session.activeTree") : t("session.currentStage")}
-              {": "}
-              <strong>{displayStageTitle}</strong>
-            </span>
-
-            <div className="level-controls">
-              <button
-                className="icon-button"
-                onClick={() => actions.setPlayerLevel(build.id, progress.playerLevel - 1)}
-                type="button"
-              >
-                −
-              </button>
-              <input
-                className="level-input"
-                max={100}
-                min={1}
-                onChange={(e) =>
-                  actions.setPlayerLevel(build.id, Number(e.target.value) || 1)
-                }
-                type="number"
-                value={progress.playerLevel}
-              />
-              <button
-                className="icon-button"
-                onClick={() => actions.setPlayerLevel(build.id, progress.playerLevel + 1)}
-                type="button"
-              >
-                +
-              </button>
-            </div>
-
-            {isTreeDrivenBuild && nextTreeSpec && (
-              <span className="session-strip-hint">
-                {t("session.nextTree", { title: nextTreeSpec.title })}
-              </span>
-            )}
-
-            <div className="session-strip-actions">
-              <button className="ghost-button" onClick={toggleOverlay} type="button">
-                {t("session.showOverlay")}
-              </button>
-              <button className="ghost-button" onClick={resetOverlayPosition} type="button">
-                {t("session.recenter")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!build || !progress || !currentStage ? (
-          <section className="panel empty-state">
-            <h2>{t("empty.heading")}</h2>
-            <p>
-              {t("empty.description")}
-            </p>
-          </section>
-        ) : (
-          <>
-            <div className="hero-grid">
-              <section className="hero-card">
-                <div className="section-heading">
-                  <h2>{t("hero.now")}</h2>
-                  <span>{isTreeDrivenBuild ? t("hero.activeTree") : t("hero.activeStage")}</span>
-                </div>
-                <div className="hero-stage">
-                  <span className="pill">
-                    Lvl {currentStage.levelMin}-{currentStage.levelMax}
-                  </span>
-                  <h3>{displayStageTitle}</h3>
-                  <p className="lead-copy">{currentStage.summary}</p>
-                </div>
-                <div className="metric-stack">
-                  <div>
-                    <span>{t("hero.nextAction")}</span>
-                    <strong>{nextObjectives[0]?.text ?? t("hero.checklistComplete")}</strong>
-                  </div>
-                  <div>
-                    <span>{t("hero.nextUpgrade")}</span>
-                    <strong>{nextUpgradeLabel || t("hero.reviewSnapshot")}</strong>
-                  </div>
-                  <div>
-                    <span>{t("hero.currentLevel")}</span>
-                    <strong>{progress.playerLevel}</strong>
-                  </div>
-                </div>
-                <div className="inline-actions">
-                  <button
-                    className="primary-button"
-                    onClick={() => actions.markNextObjective(build.id)}
-                    type="button"
-                  >
-                    {t("hero.completeNext")}
-                  </button>
-                  <button className="ghost-button" onClick={toggleOverlay} type="button">
-                    {t("hero.showOverlay")}
-                  </button>
-                </div>
-              </section>
-
-              <section className="hero-card">
-                <div className="section-heading">
-                  <h2>{t("hero.shortQueue")}</h2>
-                  <span>{t("hero.objectiveCount", { count: nextObjectives.length })}</span>
-                </div>
-                <div className="checklist">
-                  {nextObjectives.map((item) => (
-                    <div className="checklist-item" key={item.id}>
-                      <div className="checklist-main">
-                        <span className="check-badge">Now</span>
-                        <strong>{item.text}</strong>
-                        <span>{item.stageTitle}</span>
-                      </div>
-                      <button
-                        aria-label={t("hero.markAsCompleted", { text: item.text })}
-                        className="check-toggle-button"
-                        onClick={() => actions.toggleChecklist(build.id, item.id)}
-                        type="button"
-                      >
-                        ✓
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="mini-help">
-                  <>
-                    <span className="mini-help-title">{t("hero.usefulHotkeys")}</span>
-                    {quickHotkeys.map((item) => (
-                      <div className="mini-help-row" key={item}>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </>
-                </div>
-              </section>
-            </div>
-
-            <nav className="tab-bar">
-              {BUILD_TABS.map((tab) => (
-                <button
-                  className={`tab-button ${state.activeTab === tab ? "is-active" : ""}`}
-                  key={tab}
-                  onClick={() => actions.setActiveTab(tab)}
-                  type="button"
-                >
-                  {tab}
-                </button>
-              ))}
-            </nav>
-
-            <section className="workspace-scroll">
-              <BuildTabContent
-                activeTab={state.activeTab}
-                build={build}
-                currentStage={currentStage}
-                onSetPobTreeSpec={(specId) => actions.setPobTreeSpec(build.id, specId)}
-                onToggleChecklist={(itemId) => actions.toggleChecklist(build.id, itemId)}
-                onTogglePin={(itemId) => actions.togglePin(build.id, itemId)}
-                pinnedItems={pinnedItems}
-                progress={progress}
-              />
+        <div className="eb-content" key={`${build?.id}-${activeTab}`}>
+          {!build || !progress || !currentStage ? (
+            <section className="eb-start">
+              <p>{t("start.description")}</p>
+              <ImportForm busy={isImporting} error={error} large onImport={handleImport} />
             </section>
-          </>
-        )}
+          ) : build.pob && isPoe2Build(build) ? (
+            <Poe2TabContent
+              activeTab={activeTab}
+              currentStage={currentStage}
+              notes={build.notes}
+              onToggleChecklist={(itemId) => actions.toggleChecklist(build.id, itemId)}
+              onTogglePin={(itemId) => actions.togglePin(build.id, itemId)}
+              pinnedItems={pinnedItems}
+              pob={build.pob}
+              progress={progress}
+            />
+          ) : (
+            <BuildTabContent
+              activeTab={activeTab}
+              build={build}
+              currentStage={currentStage}
+              onSetPobTreeSpec={(specId) => actions.setPobTreeSpec(build.id, specId)}
+              onToggleChecklist={(itemId) => actions.toggleChecklist(build.id, itemId)}
+              onTogglePin={(itemId) => actions.togglePin(build.id, itemId)}
+              pinnedItems={pinnedItems}
+              progress={progress}
+            />
+          )}
+        </div>
       </main>
     </div>
   );

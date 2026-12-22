@@ -31,6 +31,10 @@ const en: Record<string, string> = {
     "Could not decode the Path of Building code.",
   "electron.decompressFailed":
     "Could not decompress the Path of Building code.",
+  "electron.maxrollLink":
+    "This is a Maxroll link, which the app does not open. On the Maxroll page, copy the Path of Building code and paste it here, or download the .build files and choose them here.",
+  "electron.notAPobLink":
+    "This link does not point to a Path of Building export. In Path of Building 2, go to Import/Export and copy the code or create a share link.",
   "electron.invalidPastebinLink": "Invalid Pastebin link.",
   "electron.emptyImport":
     "Enter a Path of Building link, code, or file.",
@@ -40,17 +44,33 @@ const en: Record<string, string> = {
     "The download timed out. Check your internet connection and try again, or paste the PoB code directly.",
   "electron.networkError":
     "Could not connect to the server. Check your internet connection, or paste the exported PoB code directly instead of a link.",
-  "electron.trayOpen": "Open Exile Build PoE",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Open Exile Build PoE2",
   "electron.trayShowOverlay": "Show overlay",
   "electron.trayQuit": "Quit",
-  "electron.dialogTitle": "Exit Exile Build PoE",
+  "electron.dialogTitle": "Exit Exile Build PoE2",
   "electron.dialogMessage":
-    "What do you want to do with Exile Build PoE?",
+    "What do you want to do with Exile Build PoE2?",
   "electron.dialogDetail":
     "Close shuts down the app and disables global shortcuts. Minimize hides the window to the system tray and keeps the overlay active.",
   "electron.dialogClose": "Close app",
   "electron.dialogMinimize": "Minimize",
   "electron.dialogCancel": "Cancel",
+  "electron.plannerConflictTitle": "Build Planner",
+  "electron.plannerConflict":
+    "The Build Planner folder already has a file with this name and other content.",
+  "electron.plannerKeepBoth": "Keep both",
+  "electron.plannerReplace": "Replace",
+  "electron.plannerWriteFailed": "The build could not be saved. {{reason}}",
 };
 
 const ptBR: Record<string, string> = {
@@ -75,11 +95,11 @@ const ptBR: Record<string, string> = {
     "O download expirou. Verifique sua conexão e tente novamente, ou cole o código do PoB diretamente.",
   "electron.networkError":
     "Não foi possível conectar ao servidor. Verifique sua conexão, ou cole o código exportado do PoB diretamente.",
-  "electron.trayOpen": "Abrir Exile Build PoE",
+  "electron.trayOpen": "Abrir Exile Build PoE2",
   "electron.trayShowOverlay": "Mostrar overlay",
   "electron.trayQuit": "Sair",
-  "electron.dialogTitle": "Sair do Exile Build PoE",
-  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE?",
+  "electron.dialogTitle": "Sair do Exile Build PoE2",
+  "electron.dialogMessage": "O que voce quer fazer com o Exile Build PoE2?",
   "electron.dialogDetail":
     "Fechar encerra o app e desativa os atalhos globais. Minimizar oculta a janela na bandeja do sistema e mantem o overlay ativo.",
   "electron.dialogClose": "Fechar app",
@@ -109,11 +129,11 @@ const es: Record<string, string> = {
     "La descarga expiró. Revisa tu conexión e intenta de nuevo, o pega el código de PoB directamente.",
   "electron.networkError":
     "No se pudo conectar al servidor. Revisa tu conexión, o pega el código exportado de PoB directamente.",
-  "electron.trayOpen": "Abrir Exile Build PoE",
+  "electron.trayOpen": "Abrir Exile Build PoE2",
   "electron.trayShowOverlay": "Mostrar overlay",
   "electron.trayQuit": "Salir",
-  "electron.dialogTitle": "Salir de Exile Build PoE",
-  "electron.dialogMessage": "¿Qué quieres hacer con Exile Build PoE?",
+  "electron.dialogTitle": "Salir de Exile Build PoE2",
+  "electron.dialogMessage": "¿Qué quieres hacer con Exile Build PoE2?",
   "electron.dialogDetail":
     "Cerrar apaga la app y desactiva los atajos globales. Minimizar oculta la ventana en la bandeja del sistema y mantiene el overlay activo.",
   "electron.dialogClose": "Cerrar app",
@@ -143,11 +163,11 @@ const fr: Record<string, string> = {
     "Le téléchargement a expiré. Vérifiez votre connexion et réessayez, ou collez le code PoB directement.",
   "electron.networkError":
     "Impossible de se connecter au serveur. Vérifiez votre connexion, ou collez le code PoB exporté directement.",
-  "electron.trayOpen": "Ouvrir Exile Build PoE",
+  "electron.trayOpen": "Ouvrir Exile Build PoE2",
   "electron.trayShowOverlay": "Afficher l'overlay",
   "electron.trayQuit": "Quitter",
-  "electron.dialogTitle": "Quitter Exile Build PoE",
-  "electron.dialogMessage": "Que veux-tu faire avec Exile Build PoE ?",
+  "electron.dialogTitle": "Quitter Exile Build PoE2",
+  "electron.dialogMessage": "Que veux-tu faire avec Exile Build PoE2 ?",
   "electron.dialogDetail":
     "Fermer arrête l'application et désactive les raccourcis globaux. Minimiser masque la fenêtre dans la zone de notification et garde l'overlay actif.",
   "electron.dialogClose": "Fermer l'app",
@@ -167,6 +187,10 @@ const de: Record<string, string> = {
     "Der Path of Building Code konnte nicht dekodiert werden.",
   "electron.decompressFailed":
     "Der Path of Building Code konnte nicht dekomprimiert werden.",
+  "electron.maxrollLink":
+    "Das ist ein Maxroll-Link, den die App nicht öffnet. Kopiere auf der Maxroll-Seite den Path-of-Building-Code und füge ihn hier ein, oder lade dort die .build-Dateien herunter und wähle sie hier aus.",
+  "electron.notAPobLink":
+    "Dieser Link führt zu keinem Path-of-Building-Export. Gehe in Path of Building 2 zu Import/Export und kopiere den Code oder erstelle einen Link.",
   "electron.invalidPastebinLink": "Ungültiger Pastebin-Link.",
   "electron.emptyImport":
     "Gib einen Path of Building Link, Code oder eine Datei ein.",
@@ -176,16 +200,32 @@ const de: Record<string, string> = {
     "Der Download ist abgelaufen. Prüfe deine Verbindung und versuche es erneut, oder füge den PoB-Code direkt ein.",
   "electron.networkError":
     "Verbindung zum Server fehlgeschlagen. Prüfe deine Verbindung, oder füge den exportierten PoB-Code direkt ein.",
-  "electron.trayOpen": "Exile Build PoE öffnen",
+  "electron.unsupportedScheme":
+    "Es werden nur sichere https://-Links unterstützt. Nutze bitte die https://-Adresse des Builds.",
+  "electron.unsupportedHost":
+    "Links von \"{{host}}\" werden nicht unterstützt. Nutze einen Link von pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin oder rentry.co, oder füge den PoB-Code direkt ein.",
+  "electron.redirectBlocked":
+    "Der Link wurde auf \"{{host}}\" umgeleitet, das keine unterstützte Build-Seite ist. Der Download wurde gestoppt.",
+  "electron.tooManyRedirects":
+    "Der Link wurde zu oft weitergeleitet. Der Download wurde gestoppt.",
+  "electron.downloadTooLarge":
+    "Der Download ist größer als {{limit}} MB und damit viel zu groß für einen Build. Er wurde gestoppt.",
+  "electron.trayOpen": "Exile Build PoE2 öffnen",
   "electron.trayShowOverlay": "Overlay anzeigen",
   "electron.trayQuit": "Beenden",
-  "electron.dialogTitle": "Exile Build PoE beenden",
-  "electron.dialogMessage": "Was möchtest du mit Exile Build PoE tun?",
+  "electron.dialogTitle": "Exile Build PoE2 beenden",
+  "electron.dialogMessage": "Was möchtest du mit Exile Build PoE2 tun?",
   "electron.dialogDetail":
     "Schließen beendet die App und deaktiviert globale Shortcuts. Minimieren versteckt das Fenster im System-Tray und hält das Overlay aktiv.",
   "electron.dialogClose": "App schließen",
   "electron.dialogMinimize": "Minimieren",
   "electron.dialogCancel": "Abbrechen",
+  "electron.plannerConflictTitle": "Build Planner",
+  "electron.plannerConflict":
+    "Im Build-Planner-Ordner liegt schon eine Datei mit diesem Namen und anderem Inhalt.",
+  "electron.plannerKeepBoth": "Beide behalten",
+  "electron.plannerReplace": "Ersetzen",
+  "electron.plannerWriteFailed": "Der Build konnte nicht gespeichert werden. {{reason}}",
 };
 
 const ru: Record<string, string> = {
@@ -210,11 +250,11 @@ const ru: Record<string, string> = {
     "Время загрузки истекло. Проверьте подключение и попробуйте снова, или вставьте код PoB напрямую.",
   "electron.networkError":
     "Не удалось подключиться к серверу. Проверьте подключение, или вставьте экспортированный код PoB напрямую.",
-  "electron.trayOpen": "Открыть Exile Build PoE",
+  "electron.trayOpen": "Открыть Exile Build PoE2",
   "electron.trayShowOverlay": "Показать оверлей",
   "electron.trayQuit": "Выход",
-  "electron.dialogTitle": "Выход из Exile Build PoE",
-  "electron.dialogMessage": "Что ты хочешь сделать с Exile Build PoE?",
+  "electron.dialogTitle": "Выход из Exile Build PoE2",
+  "electron.dialogMessage": "Что ты хочешь сделать с Exile Build PoE2?",
   "electron.dialogDetail":
     "Закрытие завершает приложение и отключает глобальные хоткеи. Сворачивание прячет окно в трей и оставляет оверлей активным.",
   "electron.dialogClose": "Закрыть приложение",
@@ -243,11 +283,11 @@ const ko: Record<string, string> = {
     "다운로드 시간이 초과되었습니다. 인터넷 연결을 확인하고 다시 시도하거나, PoB 코드를 직접 붙여넣으세요.",
   "electron.networkError":
     "서버에 연결할 수 없습니다. 인터넷 연결을 확인하거나, 내보낸 PoB 코드를 직접 붙여넣으세요.",
-  "electron.trayOpen": "Exile Build PoE 열기",
+  "electron.trayOpen": "Exile Build PoE2 열기",
   "electron.trayShowOverlay": "오버레이 표시",
   "electron.trayQuit": "종료",
-  "electron.dialogTitle": "Exile Build PoE 종료",
-  "electron.dialogMessage": "Exile Build PoE를 어떻게 할까요?",
+  "electron.dialogTitle": "Exile Build PoE2 종료",
+  "electron.dialogMessage": "Exile Build PoE2를 어떻게 할까요?",
   "electron.dialogDetail":
     "닫기는 앱을 종료하고 글로벌 단축키를 비활성화해요. 최소화는 시스템 트레이로 숨기고 오버레이를 활성 상태로 유지해요.",
   "electron.dialogClose": "앱 닫기",
@@ -273,11 +313,11 @@ const zhCN: Record<string, string> = {
     "下载超时。请检查网络连接后重试，或直接粘贴 PoB 代码。",
   "electron.networkError":
     "无法连接到服务器。请检查网络连接，或直接粘贴导出的 PoB 代码。",
-  "electron.trayOpen": "打开 Exile Build PoE",
+  "electron.trayOpen": "打开 Exile Build PoE2",
   "electron.trayShowOverlay": "显示悬浮窗",
   "electron.trayQuit": "退出",
-  "electron.dialogTitle": "退出 Exile Build PoE",
-  "electron.dialogMessage": "你想对 Exile Build PoE 做什么？",
+  "electron.dialogTitle": "退出 Exile Build PoE2",
+  "electron.dialogMessage": "你想对 Exile Build PoE2 做什么？",
   "electron.dialogDetail":
     "关闭将退出应用并禁用全局快捷键。最小化将隐藏窗口到系统托盘并保持悬浮窗活跃。",
   "electron.dialogClose": "关闭应用",
@@ -308,11 +348,11 @@ const ja: Record<string, string> = {
     "ダウンロードがタイムアウトしました。接続を確認して再試行するか、PoBコードを直接貼り付けてください。",
   "electron.networkError":
     "サーバーに接続できません。接続を確認するか、エクスポートしたPoBコードを直接貼り付けてください。",
-  "electron.trayOpen": "Exile Build PoEを開く",
+  "electron.trayOpen": "Exile Build PoE2を開く",
   "electron.trayShowOverlay": "オーバーレイを表示",
   "electron.trayQuit": "終了",
-  "electron.dialogTitle": "Exile Build PoEを終了",
-  "electron.dialogMessage": "Exile Build PoEをどうしますか？",
+  "electron.dialogTitle": "Exile Build PoE2を終了",
+  "electron.dialogMessage": "Exile Build PoE2をどうしますか？",
   "electron.dialogDetail":
     "閉じるとアプリが終了し、グローバルショートカットが無効になります。最小化するとシステムトレイに格納され、オーバーレイは引き続きアクティブです。",
   "electron.dialogClose": "アプリを閉じる",
@@ -341,11 +381,11 @@ const th: Record<string, string> = {
     "การดาวน์โหลดหมดเวลา ตรวจสอบการเชื่อมต่อแล้วลองใหม่ หรือวางโค้ด PoB โดยตรง",
   "electron.networkError":
     "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ ตรวจสอบการเชื่อมต่อ หรือวางโค้ด PoB ที่ส่งออกมาโดยตรง",
-  "electron.trayOpen": "เปิด Exile Build PoE",
+  "electron.trayOpen": "เปิด Exile Build PoE2",
   "electron.trayShowOverlay": "แสดงโอเวอร์เลย์",
   "electron.trayQuit": "ออก",
-  "electron.dialogTitle": "ออกจาก Exile Build PoE",
-  "electron.dialogMessage": "ต้องการทำอะไรกับ Exile Build PoE?",
+  "electron.dialogTitle": "ออกจาก Exile Build PoE2",
+  "electron.dialogMessage": "ต้องการทำอะไรกับ Exile Build PoE2?",
   "electron.dialogDetail":
     "ปิดจะหยุดแอปและปิดปุ่มลัดทั้งหมด ย่อจะซ่อนหน้าต่างไปที่ถาดระบบและโอเวอร์เลย์ยังทำงานต่อ",
   "electron.dialogClose": "ปิดแอป",

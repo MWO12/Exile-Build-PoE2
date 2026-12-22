@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const ru: Record<TranslationKey, string> = {
+const ru: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Вставь ссылку или код",
   "import.pobFile": "Файл PoB",
@@ -79,10 +79,11 @@ const ru: Record<TranslationKey, string> = {
   "update.check": "Проверить обновления",
   "update.checking": "Проверка…",
   "update.upToDate": "У вас последняя версия!",
+  "update.failed": "Не удалось проверить обновления.",
   "update.currentVersion": "Текущая версия: v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Оверлей для Path of Building",
   "header.importPrompt":
     "Импортируй PoB и следуй билду с помощью окна поверх игры — меньше шума, больше пользы.",
@@ -223,7 +224,7 @@ const ru: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Выбери бандита: {{name}}",
   "importer.pantheonMajor": "Пантеон мажор: {{name}}",
   "importer.pantheonMinor": "Пантеон минор: {{name}}",
-  "importer.doLab": "Пройди {{name}}",
+  "importer.doTrial": "Пройди {{name}}",
   "importer.followSetup": "Следуй настройке {{name}}",
   "importer.followTree": "Следуй дереву {{name}}",
   "importer.checkImportedTree": "Проверь импортированное дерево PoB",
@@ -273,12 +274,22 @@ const ru: Record<TranslationKey, string> = {
     "Не удалось скачать Path of Building ({{status}}).",
   "electron.networkTimeout": "Время загрузки истекло. Проверьте подключение и попробуйте снова, или вставьте код PoB напрямую.",
   "electron.networkError": "Не удалось подключиться к серверу. Проверьте подключение, или вставьте экспортированный код PoB напрямую.",
-  "electron.trayOpen": "Открыть Exile Build PoE",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Открыть Exile Build PoE2",
   "electron.trayShowOverlay": "Показать оверлей",
   "electron.trayQuit": "Выход",
-  "electron.dialogTitle": "Выход из Exile Build PoE",
+  "electron.dialogTitle": "Выход из Exile Build PoE2",
   "electron.dialogMessage":
-    "Что ты хочешь сделать с Exile Build PoE?",
+    "Что ты хочешь сделать с Exile Build PoE2?",
   "electron.dialogDetail":
     "Закрытие завершает приложение и отключает глобальные хоткеи. Сворачивание прячет окно в трей и оставляет оверлей активным.",
   "electron.dialogClose": "Закрыть приложение",
@@ -419,6 +430,23 @@ const ru: Record<TranslationKey, string> = {
   "challenge.group.curse": "Проклятие",
   "challenge.group.optional": "Необязательно",
   "challenge.gemGroupSlotNotes": "Предложено для слота {{slot}} — меняй свободно",
+  "search.custom.full": "Не сохранено: здесь уже максимум текстов ({{max}}). Сначала удали один или выбери другое место.",
+  "zone.direction.N": "С",
+  "zone.direction.NE": "СВ",
+  "zone.direction.E": "В",
+  "zone.direction.SE": "ЮВ",
+  "zone.direction.S": "Ю",
+  "zone.direction.SW": "ЮЗ",
+  "zone.direction.W": "З",
+  "zone.direction.NW": "СЗ",
+  "hotkeyProblem.bare": "Для {{key}} нужен ещё Ctrl, Alt или Win: иначе клавиша перестанет работать в игре и во всех других программах.",
+
+  // ── Crash screen ──
+  "crash.heading": "Что-то пошло не так",
+  "crash.text": "Не удалось показать это окно. Перезагрузите его. Если не поможет, причиной может быть сохранённый билд; удалите его здесь.",
+  "crash.reload": "Перезагрузить",
+  "crash.unnamedBuild": "Билд без названия",
+  "crash.overlay": "Не удалось показать оверлей. Проверьте главное окно.",
 };
 
 export default ru;

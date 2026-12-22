@@ -1,0 +1,25 @@
+{
+  "zones": [
+    {
+      "areaId": "TEST_FIXTURE_ZONE",
+      "name": "Test Fixture Zone (invented, not a real zone)",
+      "act": 1,
+      "level": 3,
+      "gameVersion": "test",
+      "confidence": "low",
+      "variants": [
+        { "id": "A", "entry": "S", "exit": "N", "shape": "straight", "note_de": "Erfundene Testvariante", "note_en": "Invented test variant" },
+        { "id": "B", "entry": "W", "exit": "E", "shape": "l", "note_de": "Erfundene Testvariante", "note_en": "Invented test variant" },
+        { "id": "C", "entry": "E", "exit": "S", "shape": "u" }
+      ],
+      "rules": [
+        { "type": "test", "text_de": "Testregel: Ausgang gegenüber dem Eingang", "text_en": "Test rule: the exit is opposite the entry" }
+      ],
+      "tells": [{ "text_de": "Testmerkmal, nicht echt", "text_en": "Test tell, not real" }],
+      "pois": [{ "type": "waypoint", "hint_de": "Test-Waypoint", "hint_en": "Test waypoint" }],
+      "source": "own",
+      "license": "GPL-3.0-only",
+      "verified": { "by": "test", "date": "2026-12", "inGame": false }
+    }
+  ]
+}

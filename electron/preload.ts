@@ -1,20 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
-
-type ShortcutName =
-  | "next-tab"
-  | "prev-tab"
-  | "mark-objective"
-  | "toggle-pin"
-  | "adjust-level";
-
-type HotkeyAction = ShortcutName | "toggle-overlay";
-type HotkeyConfig = Record<HotkeyAction, string>;
-
-/** Mirrors the main process: config plus the actions the OS refused to bind. */
-interface HotkeyState {
-  config: HotkeyConfig;
-  failed: HotkeyAction[];
-}
+import type { NextFileResult, RemoveNextResult } from "./build-planner";
+import type { ClientLogStatus } from "./client-log";
+import type { HotkeyAction, HotkeyState, ShortcutName } from "./hotkeys";
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -25,10 +12,41 @@ contextBridge.exposeInMainWorld("desktop", {
     ipcRenderer.invoke("overlay:set-minimized", size),
   resolvePobSource: (sourceType: ImportSourceType, sourceValue: string) =>
     ipcRenderer.invoke("pob:resolve-source", sourceType, sourceValue),
+  exportBuildPlanner: (target: "planner" | "file", files: Array<{ name: string; content: string }>) =>
+    ipcRenderer.invoke("buildplanner:export", target, files) as Promise<string[] | null>,
+  writeNextPlannerFile: (content: string) =>
+    ipcRenderer.invoke("buildplanner:write-next", content) as Promise<NextFileResult>,
+  removeNextPlannerFile: (buildName: string) =>
+    ipcRenderer.invoke("buildplanner:remove-next", buildName) as Promise<RemoveNextResult>,
+  getClientLog: () => ipcRenderer.invoke("clientlog:get") as Promise<ClientLogStatus>,
+  chooseClientLog: () => ipcRenderer.invoke("clientlog:choose") as Promise<ClientLogStatus>,
+  findClientLog: () => ipcRenderer.invoke("clientlog:find") as Promise<ClientLogStatus>,
+  onClientLog: (handler: (status: ClientLogStatus) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: ClientLogStatus) => handler(status);
+    ipcRenderer.on("clientlog:changed", listener);
+    return () => { ipcRenderer.removeListener("clientlog:changed", listener); };
+  },
   setLocale: (locale: string) => ipcRenderer.invoke("app:set-locale", locale),
-  onShortcut: (handler: (name: ShortcutName) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName) => {
-      handler(name);
+  writeClipboardText: (text: string) => ipcRenderer.invoke("clipboard:write-text", text) as Promise<void>,
+  // P9: item check. Item texts reach the main window only; the popup gets the result.
+  setItemCheckWatch: (enabled: boolean) => ipcRenderer.invoke("itemcheck:watch", enabled) as Promise<boolean>,
+  onItemText: (handler: (text: string) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, text: string) => handler(text);
+    ipcRenderer.on("itemcheck:text", listener);
+    return () => { ipcRenderer.removeListener("itemcheck:text", listener); };
+  },
+  showItemCheck: (payload: unknown) => ipcRenderer.invoke("itemcheck:show", payload) as Promise<void>,
+  onItemCheckResult: (handler: (result: unknown, blink: boolean) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, result: unknown, blink: boolean) => handler(result, blink);
+    ipcRenderer.on("itemcheck:result", listener);
+    return () => { ipcRenderer.removeListener("itemcheck:result", listener); };
+  },
+  itemCheckReady: () => ipcRenderer.invoke("itemcheck:ready") as Promise<void>,
+  resizeItemCheck: (size: { height: number }) => ipcRenderer.invoke("itemcheck:resize", size) as Promise<void>,
+  closeItemCheck: () => ipcRenderer.invoke("itemcheck:close") as Promise<void>,
+  onShortcut: (handler: (name: ShortcutName, opened: boolean) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, name: ShortcutName, opened?: boolean) => {
+      handler(name, opened === true);
     };
 
     ipcRenderer.on("shortcut", listener);
@@ -39,7 +57,7 @@ contextBridge.exposeInMainWorld("desktop", {
   },
 
   // Auto-updater
-  updaterCheck: () => ipcRenderer.invoke("updater:check"),
+  updaterCheck: () => ipcRenderer.invoke("updater:check") as Promise<boolean>,
   updaterDownload: () => ipcRenderer.invoke("updater:download"),
   updaterInstall: () => ipcRenderer.invoke("updater:install"),
   updaterGetVersion: () => ipcRenderer.invoke("updater:get-version") as Promise<string>,
@@ -74,4 +92,10 @@ contextBridge.exposeInMainWorld("desktop", {
   setHotkey: (action: HotkeyAction, accelerator: string) =>
     ipcRenderer.invoke("hotkeys:set", action, accelerator) as Promise<HotkeyState>,
   resetHotkeys: () => ipcRenderer.invoke("hotkeys:reset") as Promise<HotkeyState>,
+  recordHotkey: (recording: boolean) => ipcRenderer.invoke("hotkeys:record", recording) as Promise<void>,
+  onHotkeys: (handler: (state: HotkeyState) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: HotkeyState) => handler(state);
+    ipcRenderer.on("hotkeys:changed", listener);
+    return () => { ipcRenderer.removeListener("hotkeys:changed", listener); };
+  },
 });

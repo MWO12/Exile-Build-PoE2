@@ -5,6 +5,184 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Zone maps for acts 1 to 4. Maps can have real
+  outlines, checkpoints and places that are only possible.
+
+### Changed
+
+- README: next passive point, "Next" file, item check, search texts and zone cards, all 13 hotkeys, what
+  happens with the clipboard, and the two licences (code GPL-3.0-only, community data CC BY-NC-SA).
+- New interface for PoE2 builds in the desktop window and the overlay. The overview shows what
+  the character should have at this point; skills list their supports by name; gear is grouped by
+  weapon set, armour and jewellery, with runes; passives are a list of keystones, ascendancy
+  passives and notables that marks what is new since the previous loadout. Builds with several
+  loadouts get a track to switch between them.
+- Link, code and file import share one field, which also takes dropped `.xml` and `.build` files. Deleting a
+  build asks for confirmation.
+- Challenge Mode still runs on PoE1 data and is hidden. Build with `VITE_CHALLENGE_MODE=true` to
+  show it.
+- The app no longer looks for `Content.ggpk` or extracts PoE1 graphics from it
+  (`POE_ASSET_EXTRACTION_ENABLED` in `electron/main.ts`).
+- The Trials tab is hidden for PoE2 builds; trials appear in the checklist.
+- Forked from Exile Build PoE 1.3.0 (upstream: IrugaDesu/Exile-Build-PoE, GPL-3.0-only)
+  to build a Path of Exile 2 version. Package name, product name, appId, updater and
+  CI artifact names now point to MWO12/Exile-Build-PoE2. Version reset to 0.1.0.
+- The importer reads Path of Building 2 exports: classes and ascendancies of PoE2, supports
+  inside the skill gem, weapon-set passives, attribute choices, rune sockets and runes, rune /
+  desecrated / fractured mods, several selected variants, and the active tree, item set and
+  skill set. PoE1 exports are rejected with a message.
+- Ascendancy notes become `trial` checklist entries; the Labs tab is called Trials.
+- Builds without named loadouts no longer show "Default" in objectives and stage names.
+- Tab names are translated (English and German; other languages fall back to English).
+- New app icon.
+- README, CONTRIBUTING and SECURITY describe the PoE2 fork (supported versions 0.1.x), and the
+  release workflow titles its releases "Exile Build PoE2 v<version>".
+- Removed the upstream `FUNDING.yml`; the README credits and links the upstream project.
+
+### Fixed
+
+- One broken stored build no longer deletes all builds. The app keeps a copy of what it could not read, and a crash
+  screen lets you delete the build at fault.
+- Base search texts were missing for high-level characters.
+- Quarterstaves and caster staves counted as the same type in the item check and the search texts.
+- Seconds and search length can be typed normally.
+- A single key such as A or Enter can no longer be taken as a hotkey, and the Windows key is recorded as itself.
+- The item popup no longer appears twice when the clipboard was busy for a moment.
+- A custom search text is no longer lost when the list it is moved to is full.
+- The zone card does not appear at the first log status, and the compass uses the language of the app.
+- A window saved on a screen that is gone opens on one that is there.
+- Gear tab: the whole window could be scrolled into empty space.
+- Hotkeys: the number pad and the `<` key were recorded as another key; an invalid entry in `hotkeys.json`
+  could take a single key away from the game. Both are now bound correctly or reported.
+- The passive tree no longer throws an error when its tab closes while the next passive pulses.
+- The update menu says when the check failed instead of "You're up to date!".
+- Hotkeys: Ctrl+C, Ctrl+F and Ctrl+V are never bound, also when an existing `hotkeys.json` asks for it. A
+  key that another action already has is turned down with a message, and both actions keep their
+  hotkeys; before, the second one silently did nothing or was blamed on another app.
+- Recording a hotkey no longer triggers the app's own hotkeys, stops when the menu closes or the window
+  loses the focus, and takes digits and punctuation by key, not by the character of the keyboard layout.
+- Removing the game's markup from `.build` texts now repeats until nothing changes, also for
+  tags that were cut off. Removing one open tag could leave another one behind. CodeQL reported
+  this as "incomplete multi-character sanitization"; the text is only ever shown as plain text.
+- Passives that Abyssal Lich has in place of Lich are listed with their own names and stats.
+- The checklist follows the selected loadout: switching it updates the tree, main skill and gear
+  entries at once, and each loadout keeps its own ticks.
+- The copy button in the build list shows its check mark again.
+- Import errors show only the message, without Electron's "Error invoking remote method" prefix.
+- `npm run dev` on Windows: the dev server listens on `127.0.0.1`, where Electron looks for it.
+  It could end up on `::1` only, which left the app window empty.
+
+### Security
+
+- A crafted build code could leave the app empty on every start.
+- Very long item texts, item names and notes no longer freeze the app.
+- Windows cannot navigate away from the app's own page; only http(s) links open, in the browser.
+- Link import only contacts the build-sharing sites listed in the README, over https, also after
+  redirects (each hop is checked); links to other sites are refused. A download must finish within
+  30 seconds and may be at most 5 MB. The content security policy also sets `object-src 'none'`,
+  `base-uri 'self'` and `form-action 'none'`.
+
+### Added
+
+- Zone cards show drawn maps with the way, entry, exits, boss, waypoint and landmarks, which can be turned
+  and mirrored. Eight act 1 zones come with maps, not confirmed in the game. In the Gear tab you can draw, name, edit and copy maps of your own;
+  they come first in the card. The card stays while the pointer is on it.
+- Hotkeys that do nothing are named in a banner in the main window, with a dot on the keyboard icon, and
+  wherever the app mentions a hotkey (search texts, zone cards, item check, help). The Hotkeys menu
+  gives the reason per action: held by another program, used twice, reserved for the game, or not a
+  valid combination.
+- `data/community/` has its own licence (CC BY-NC-SA 3.0) and a `SOURCES.md` that names source,
+  author, licence and date of every third-party data file. There is no such file yet.
+- Zone cards (P11): on entering a campaign zone the overlay shows a card with the layout variants (entry
+  and exit per variant, drawn as small SVG schemas with a compass), rules, recognition tells, the
+  waypoint and which loadout of your build fits the zone level. The zone comes from `Client.txt`
+  (the area id of `Generating level N area`). A zone without notes says "No data yet"; towns and
+  hideouts show no card. `Ctrl+Shift+Z` shows or hides the card (rebindable; a refused bind is
+  reported in the Hotkeys menu and in the zone card settings), and the gear tab has a switch and the
+  display time (default 8 s). Zone data lives in `src/data/poe2/zones/` (own facts, GPL) and
+  `data/community/zones/` (third-party data under its own licence); a schema test checks every
+  file. The act 1 file lists the 15 zones with id, name and level from the game log and no layout
+  yet. A button opens a layout guide in the external browser (link only).
+
+- Search texts for the game's stash and vendor search (Ctrl+F in game, then paste): the gear tab lists
+  texts made from your stat priorities (one with every required stat, one that adds "any wanted stat"),
+  from the bases of your planned weapons and armour that fit your level, and from general levelling
+  patterns (movement speed, skill levels, Spirit, resistances, life). Each has a copy button and a
+  sentence on what it highlights. `Ctrl+Shift+J` copies the next text of the list, one after the other,
+  and brings up the list in the overlay; the gear tab says so when another program already holds the hotkey. Texts longer than the limit are split into numbered parts.
+  The limit is a setting (250 characters since patch 0.5.0). You can save texts of your own, per
+  build or for all builds. The app only fills the clipboard; you paste yourself.
+- Item check: press Ctrl+C on an item in game and a small window shows how it fits the build: required
+  stats in green (blinking briefly), wanted ones in yellow, missing required stats in red, with
+  slot, item level requirement and weapon or armour type against the plan. Priorities are set per
+  slot in the gear tab (required, wanted, ignore, minimum value), for all loadouts or one; the mods
+  of the planned PoB2 item are offered as suggestions. The window closes after a few seconds, on
+  mouse move or with Esc; `Ctrl+Shift+U` shows the last result again. The app only reads the
+  clipboard while the option is on, ignores anything that is not an item, keeps nothing of it, and
+  never sends keys to the game. English game client only.
+- Next passive point: the app orders the passives of a build (the author's steps from `.build`
+  files, otherwise the shortest way to the next notable), counts the points taken per tree, weapon
+  set and ascendancy, and follows the allocations in `Client.txt`. The next passive pulses on the
+  map and in the overlay (still with reduced motion), a card names it with a search text to paste
+  into the game's passive tree search (`Ctrl+Shift+N` shows the card, `Ctrl+Shift+K` copies the
+  text, `Ctrl+Shift+.` and `Ctrl+Shift+,` move the counter), and an optional `<Build> - Next.build`
+  file shows the next passives in the in-game Build Planner. The app only writes to the
+  clipboard and never sends keys to the game.
+- Import of `.build` files, the format of the in-game Build Planner, which sites such as Maxroll
+  offer for download. Several files can be picked or dropped at once; the files of one build
+  become one entry, with a loadout for each level at which passives, skills or gear change.
+- Order of the passives for imported `.build` files: a list below the tree, step numbers on the
+  tree when zoomed in, and the step in the tooltip.
+- Interactive passive tree for PoE2 builds, in the desktop window and the overlay: zoom, move,
+  hover for names and stats. It shows the passives of the selected loadout, what attribute
+  passives are set to, socketed jewels, and the passives of each weapon set in their own colour
+  and line style. Nodes are plain shapes, no game graphics. The list of keystones and notables
+  stays below the tree.
+- Level from the game: link a build to a character, and its level-ups in the game's `Client.txt`
+  set the level of the build and switch to the loadout meant for it. The overlay shows the current
+  zone. The log is found in any Steam library, or chosen by hand, and is only read.
+- Export to the in-game Build Planner: writes the selected loadout, or all of them, as `.build`
+  files into the game's folder, or saves one as a file. Existing files are only replaced after
+  asking, and anything the planner cannot show is listed. Files are named "Build · Loadout", and
+  attribute passives carry the game's names (Strength, Dexterity, Intelligence) in every app
+  language, so that importing the files again gives back the build with all of its loadouts.
+- Import links from poe.ninja and poe2.ninja (PoB links), pob.codes, poe2db.tw and rentry, next
+  to pobb.in and Pastebin. Maxroll links are refused with a hint to paste the code instead.
+- Five real PoB2 exports as test fixtures, and `jsdom` as a dev dependency for the importer tests.
+- PoE2 data pipeline, reading Path of Building 2 at the pinned commit `3d6df1a`
+  (`scripts/lib/pob2.mjs`). `npm run data:poe2` runs all three steps and writes to
+  `src/data/poe2/`; the PoE1 `data:*` scripts and files are untouched.
+  - `data:gems2` (`fetch-pob2-gems.mjs`): 314 active skill gems and 628 support gems
+    with attribute, skill types, support requirements/exclusions, Spirit reservation,
+    lineage and meta flags, and the names for the 1243 gem ids used in `.build` files.
+  - `data:bases2` (`fetch-pob2-bases.mjs`): 1594 base items keyed by game metadata path,
+    including the PoE2-only types (crossbow, spear, flail, focus, talisman, trap tool,
+    quiver, charm).
+  - `data:tree2` (`convert-pob2-tree.mjs`): the 1_0 passive tree (5422 nodes) and
+    `classes-poe2.json` (10 classes, 27 ascendancies, start nodes). Format documented in
+    the script header.
+- `src/domain/poe2-classes.ts`: class and ascendancy tables derived from that data, same
+  exports as the PoE1 module.
+- Tests for the Lua evaluator and for spot checks on the generated data.
+- `luaparse` as a dev dependency (MIT, scripts only; nothing is executed from the Lua files).
+
+### Notes
+
+- poe.ninja serves PoE2 icon URLs only for tradable stackables (currency, uncut gems,
+  lineage supports, runes, soul cores, essences). Cut skill and support gems, uniques
+  and base types return nothing, so no icon script was added yet.
+- The game data mixes letter case in item metadata paths (`Metadata/items/...`); any
+  comparison with GGG ids has to ignore case.
+
+### Baseline (before any PoE2 change)
+
+- `npm run typecheck`: passes.
+- `npm test`: 15 test files, 343 tests, all passing.
+
 ## [1.3.0] - 2026-12-09
 
 ### Fixed

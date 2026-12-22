@@ -1,0 +1,516 @@
+{
+  "zones": [
+    {
+      "areaId": "G1_2",
+      "name": "Clearfell",
+      "act": 1,
+      "level": 2,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "S",
+          "exit": "NE",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "..##..###.",
+              "####..####",
+              "##########",
+              "###....###",
+              "###.....##",
+              ".#####....",
+              ".....#...."
+            ],
+            "points": [
+              { "type": "entry", "x": 5.2, "y": 6.2, "label": "Clearfell Encampment" },
+              { "type": "exit", "x": 9.4, "y": 1.9, "label": "The Grelwood" },
+              { "type": "side", "x": 0.3, "y": 4.0, "label": "Mud Burrow" },
+              { "type": "waypoint", "x": 1.1, "y": 4.0 },
+              { "type": "landmark", "x": 7.3, "y": 1.8, "label": "Frostblood Ritual" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[5.2, 6.2], [4.6, 5.6], [3, 5.8], [2.2, 4.8], [2.2, 3.7], [3.6, 1.9], [5.2, 2.3], [6.6, 2.9], [8.2, 2.2], [9.4, 1.9]]
+              },
+              {
+                "points": [[2.2, 4.8], [1.4, 4.7], [0.3, 4.0]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_4",
+      "name": "The Grelwood",
+      "act": 1,
+      "level": 4,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "SW",
+          "exit": "E",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "......##..",
+              "...##.###.",
+              "..#######.",
+              ".#########",
+              ".#########",
+              ".#######..",
+              "....##...."
+            ],
+            "points": [
+              { "type": "entry", "x": 1.9, "y": 5.0, "label": "Clearfell" },
+              { "type": "exit", "x": 8.3, "y": 2.6, "label": "The Grim Tangle" },
+              { "type": "side", "x": 9.8, "y": 4.0, "label": "The Red Vale" },
+              { "type": "waypoint", "x": 4.0, "y": 4.1 },
+              { "type": "landmark", "x": 4.5, "y": 2.4, "label": "The Moving Bramble" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[1.9, 5], [3.7, 5.3], [4.7, 4.8], [5.9, 5.3], [7, 4.9], [8.2, 4.4], [8.3, 3.6], [9, 2.9], [8.3, 2.6]]
+              },
+              {
+                "points": [[8.3, 3.6], [9.2, 3.6], [9.8, 4.0]]
+              }
+            ]
+          },
+          "sightings": 1
+        },
+        {
+          "id": "B",
+          "entry": "S",
+          "exit": "W",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "...####...",
+              "...######.",
+              "..#######.",
+              ".########.",
+              "#########.",
+              ".#####....",
+              "..###....."
+            ],
+            "points": [
+              { "type": "entry", "x": 4.1, "y": 6.8, "label": "Clearfell" },
+              { "type": "exit", "x": 2.5, "y": 3.6, "label": "The Grim Tangle" },
+              { "type": "side", "x": 3.0, "y": 0.4, "label": "The Red Vale" },
+              { "type": "waypoint", "x": 4.9, "y": 5.1 },
+              { "type": "landmark", "x": 7.5, "y": 3.7, "label": "The Moving Bramble" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[4.1, 6.8], [4.1, 6], [4.6, 5.3], [4.6, 4.8], [3.5, 4.5], [2.5, 3.6]]
+              },
+              {
+                "points": [[4.6, 4.8], [6.2, 4.4], [5.6, 3.2], [3.2, 1.1], [3, 0.4]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_6",
+      "name": "The Grim Tangle",
+      "act": 1,
+      "level": 6,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "N",
+          "exit": "S",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "..###.....",
+              "..####....",
+              "...#####..",
+              "....###...",
+              "...####...",
+              "...####...",
+              "....##...."
+            ],
+            "points": [
+              { "type": "entry", "x": 4.2, "y": 0.2, "label": "The Grelwood" },
+              { "type": "exit", "x": 4.4, "y": 6.8, "label": "Cemetery of the Eternals" },
+              { "type": "waypoint", "x": 3.5, "y": 0.4 },
+              { "type": "landmark", "x": 6.6, "y": 4.1, "label": "Den of the Druid" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[4.2, 0.2], [3.1, 0.9], [4.2, 1.6], [3.7, 2.2], [5.3, 2.6], [5.8, 2.1], [6.5, 2.1], [6.3, 3.2], [4.8, 3.6], [4.6, 4.3], [5, 4.7], [5.2, 5.7], [4.4, 6.8]]
+              },
+              {
+                "points": [[6.3, 3.2], [6.6, 4.1]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_7",
+      "name": "Cemetery of the Eternals",
+      "act": 1,
+      "level": 7,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "W",
+          "exit": "SW",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "....####..",
+              "...######.",
+              "..########",
+              ".#########",
+              ".########.",
+              "##..##.#..",
+              "#........."
+            ],
+            "points": [
+              { "type": "entry", "x": 2.7, "y": 3.6, "label": "The Grim Tangle" },
+              { "type": "exit", "x": 0.3, "y": 6.0, "label": "Hunting Grounds" },
+              { "type": "side", "x": 4.9, "y": 1.7, "label": "Mausoleum of the Praetor" },
+              { "type": "side", "x": 5.9, "y": 4.1, "label": "Tomb of the Consort" },
+              { "type": "waypoint", "x": 3.3, "y": 3.8 },
+              { "type": "landmark", "x": 7.2, "y": 5.0, "label": "Ancient Ruin" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[2.7, 3.6], [2.7, 4.1], [1.7, 5], [0.9, 5.6], [0.3, 6]]
+              },
+              {
+                "points": [[2.7, 3.6], [3.6, 2.8], [4.4, 2.1], [4.9, 1.7]]
+              },
+              {
+                "points": [[2.7, 3.6], [3.4, 4.1], [4.2, 4.1], [4.6, 4.5], [5.9, 4.1]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_8",
+      "name": "Mausoleum of the Praetor",
+      "act": 1,
+      "level": 9,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "S",
+          "exit": "N",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "....###...",
+              "..######..",
+              ".########.",
+              "#########.",
+              ".########.",
+              "..######..",
+              "...###...."
+            ],
+            "points": [
+              { "type": "entry", "x": 5.5, "y": 6.2, "label": "Cemetery of the Eternals" },
+              { "type": "boss", "x": 5.4, "y": 0.5, "label": "Heart of the Mausoleum" },
+              { "type": "waypoint", "x": 4.9, "y": 6.4 },
+              { "type": "landmark", "x": 6.6, "y": 5.3, "label": "Forgotten Riches" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[5.5, 6.2], [4.2, 5.6], [3.3, 4.6], [4.8, 3.2], [5.3, 2.6], [5, 1.2], [5.4, 0.5]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_9",
+      "name": "Tomb of the Consort",
+      "act": 1,
+      "level": 9,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "SW",
+          "exit": "NE",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "...#..##..",
+              "...#####..",
+              "...####...",
+              "..####....",
+              "...###....",
+              "...###....",
+              "..###....."
+            ],
+            "points": [
+              { "type": "entry", "x": 2.5, "y": 6.4, "label": "Cemetery of the Eternals" },
+              { "type": "boss", "x": 7.2, "y": 0.6, "label": "Heart of the Tomb" },
+              { "type": "waypoint", "x": 3.2, "y": 6.2 },
+              { "type": "landmark", "x": 5.4, "y": 1.1, "label": "Haunted Treasure" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[2.5, 6.4], [3.9, 6.1], [4.1, 5.1], [3.2, 4.3], [3.9, 3.8], [3.1, 3.1], [3.8, 2.7], [4.7, 3.2], [6.1, 2], [6.9, 1.6], [7.2, 0.6]]
+              },
+              {
+                "points": [[6.1, 2], [6.1, 1.7], [5.4, 1.1]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_11",
+      "name": "Hunting Grounds",
+      "act": 1,
+      "level": 10,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "SE",
+          "exit": "SW",
+          "shape": "unknown",
+          "map": {
+            "area": [
+              "......##..",
+              "..######..",
+              ".######.##",
+              "#######..#",
+              ".#######..",
+              "..######..",
+              "..#.####.."
+            ],
+            "points": [
+              { "type": "entry", "x": 7.7, "y": 6.2, "label": "Cemetery of the Eternals" },
+              { "type": "exit", "x": 2.5, "y": 5.0, "label": "Ogham Farmlands" },
+              { "type": "side", "x": 0.5, "y": 2.9, "label": "Freythorn" },
+              { "type": "waypoint", "x": 7.3, "y": 5.6 },
+              { "type": "landmark", "x": 9.5, "y": 2.9, "label": "The Hunt Stone" },
+              { "type": "landmark", "x": 2.9, "y": 6.0, "label": "Dryadic Ritual" }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[7.7, 6.2], [6.9, 5.9], [5, 6], [4.3, 5.5], [3.3, 5.6], [3.3, 5], [2.5, 5]]
+              },
+              {
+                "points": [[2.5, 5], [1.8, 4.2], [0.9, 3.6], [0.5, 2.9]]
+              },
+              {
+                "points": [[5, 6], [5.6, 5], [4.2, 4], [5.3, 3.4], [6.8, 2.1], [7.5, 1.5], [8.2, 2], [9, 2.8], [9.5, 2.9]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    },
+    {
+      "areaId": "G1_12",
+      "name": "Freythorn",
+      "act": 1,
+      "level": 11,
+      "gameVersion": "not stated (runs published 2026-12-02)",
+      "confidence": "low",
+      "variants": [
+        {
+          "id": "A",
+          "entry": "S",
+          "exit": "N",
+          "shape": "unknown",
+          "note_de": "Auch gedreht und gespiegelt gesehen: Eingang im Norden, Arena im Süden. Ziel ist eine runde Arena, vermutlich der Boss.",
+          "note_en": "Also seen turned and mirrored: entry in the north, arena in the south. The goal is a round arena, probably the boss.",
+          "map": {
+            "area": [
+              "...###....",
+              "...###....",
+              "..#####...",
+              "...#####..",
+              "...####...",
+              "...#####..",
+              "...####..."
+            ],
+            "points": [
+              { "type": "entry", "x": 5.9, "y": 6.7, "label": "Hunting Grounds" },
+              { "type": "boss", "x": 5.0, "y": 0.3 },
+              { "type": "waypoint", "x": 5.3, "y": 6.5 }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[5.9, 6.7], [5.6, 6.5], [5.4, 5.9], [4.5, 5.9], [3.3, 4.9], [3.9, 3.6], [2.8, 3.2], [3.1, 2.4], [4.4, 1.5], [4.2, 0.9], [5, 0.3]]
+              }
+            ]
+          },
+          "sightings": 2
+        },
+        {
+          "id": "B",
+          "entry": "SE",
+          "exit": "NE",
+          "shape": "unknown",
+          "note_de": "Ziel ist eine runde Arena, vermutlich der Boss.",
+          "note_en": "The goal is a round arena, probably the boss.",
+          "map": {
+            "area": [
+              ".#######..",
+              "########..",
+              "#######.#.",
+              "#########.",
+              ".####...##",
+              ".###..#.#.",
+              "...######."
+            ],
+            "points": [
+              { "type": "entry", "x": 9.6, "y": 4.9, "label": "Hunting Grounds" },
+              { "type": "boss", "x": 7.0, "y": 1.0 },
+              { "type": "waypoint", "x": 8.8, "y": 4.3 }
+            ],
+            "paths": [
+              {
+                "main": true,
+                "points": [[9.6, 4.9], [8.7, 4.7], [8.8, 6], [7.4, 6.6], [6.2, 5.8], [5, 6.4], [4, 6.4], [2.9, 5.5], [3.2, 5.1], [2.6, 4.5], [3.3, 4.4], [4.3, 4.1], [5.6, 3], [5.3, 1.9], [4.5, 1.2], [4.9, 0.4], [5.3, 0.35], [7, 1]]
+              }
+            ]
+          },
+          "sightings": 1
+        }
+      ],
+      "rules": [],
+      "tells": [],
+      "pois": [],
+      "source": "community",
+      "license": "MIT-0",
+      "sourceUrl": "https://github.com/Alzucard/poe2-layout-runs",
+      "author": "Alzucard",
+      "verified": {
+        "by": "recorded runs, read by hand",
+        "date": "2026-12-22",
+        "inGame": false
+      }
+    }
+  ]
+}

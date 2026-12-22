@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Chimeric Ward
+Silk Robe
+--------
+Quality: +6% (augmented)
+Energy Shield: 93 (augmented)
+--------
+Requires: Level 22, 37 Int
+--------
+Sockets: S S 
+--------
+Item Level: 27
+--------
+14% increased Armour, Evasion and Energy Shield (rune)
+Regenerate 0.35% of maximum Life per second (rune)
+--------
+{ Fractured Prefix Modifier "Baronness'" (Tier: 7) }
++36(34-37) to Spirit
+{ Prefix Modifier "Hale" (Tier: 13) — Life }
++19(10-19) to maximum Life
+{ Prefix Modifier "Deacon's" (Tier: 6) — Energy Shield }
++6(4-7) to maximum Energy Shield
+11(6-13)% increased Energy Shield
+{ Suffix Modifier "of the Salamander" (Tier: 7) — Elemental, Fire, Resistance }
++11(11-15)% to Fire Resistance
+{ Suffix Modifier "of the Prodigy" (Tier: 6) — Attribute }
++16(13-16) to Intelligence
+{ Desecrated Suffix Modifier "of the Storm" (Tier: 6) — Elemental, Lightning, Resistance }
++17(16-20)% to Lightning Resistance
+--------
+Fractured Item

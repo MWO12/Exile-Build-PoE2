@@ -1,0 +1,28 @@
+Item Class: Crest Shields
+Rarity: Rare
+Honour Barrier
+Sectarian Crest Shield
+--------
+Block chance: 25%
+Armour: 136 (augmented)
+Energy Shield: 44 (augmented)
+--------
+Requires: Level 33, 27 Str, 27 Int
+--------
+Item Level: 35
+--------
+Grants Skill: Raise Shield
+--------
+{ Prefix Modifier "Sanctified" (Tier: 5) — Armour, Energy Shield }
++55(47-71) to Armour
++19(16-21) to maximum Energy Shield
+{ Prefix Modifier "Infixed" (Tier: 8) — Armour, Energy Shield }
+17(15-26)% increased Armour and Energy Shield
+{ Prefix Modifier "Stalwart" (Tier: 8) — Life }
++53(40-59) to maximum Life
+{ Suffix Modifier "of the Pupil" (Tier: 8) — Attribute }
++7(5-8) to Intelligence
+{ Suffix Modifier "of the Salamander" (Tier: 7) — Elemental, Fire, Resistance }
++14(11-15)% to Fire Resistance
+{ Suffix Modifier "of Covering" (Tier: 6) — Armour, Elemental }
++15(14-19)% of Armour also applies to Elemental Damage

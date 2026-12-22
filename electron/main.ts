@@ -1,37 +1,36 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { execFile } from "node:child_process";
-import { gunzipSync, inflateRawSync, inflateSync } from "node:zlib";
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from "electron";
 import type { Rectangle } from "electron";
 import { autoUpdater } from "electron-updater";
+import {
+  buildPlannerDir,
+  parseNextFile,
+  parsePlannerFiles,
+  removeNextFile,
+  toFileStem,
+  writeFileWhole,
+  writeNextFile,
+  writePlannerFiles,
+} from "./build-planner";
+import { ClientLogWatcher, findClientLog } from "./client-log";
+import {
+  bindHotkeys,
+  changeHotkey,
+  DEFAULT_HOTKEYS,
+  type HotkeyAction,
+  type HotkeyConfig,
+  type HotkeyState,
+  parseSavedHotkeys,
+  type ShortcutName,
+} from "./hotkeys";
+import { ITEM_POPUP_POSITIONS, ItemClipboardWatcher, type ItemPopupPosition, movedAway, placeItemPopup } from "./item-clipboard";
 import { isSupportedLocale, loadLocale, saveLocale, t } from "./i18n";
-
-type ShortcutName =
-  | "next-tab"
-  | "prev-tab"
-  | "mark-objective"
-  | "toggle-pin"
-  | "adjust-level";
-
-type HotkeyAction = ShortcutName | "toggle-overlay";
-
-type HotkeyConfig = Record<HotkeyAction, string>;
-
-/** Config plus the actions the OS refused to bind, so the renderer can flag them. */
-interface HotkeyState {
-  config: HotkeyConfig;
-  failed: HotkeyAction[];
-}
-
-const DEFAULT_HOTKEYS: HotkeyConfig = {
-  "toggle-overlay": "CommandOrControl+Shift+O",
-  "next-tab": "CommandOrControl+Shift+]",
-  "prev-tab": "CommandOrControl+Shift+[",
-  "mark-objective": "CommandOrControl+Shift+M",
-  "toggle-pin": "CommandOrControl+Shift+P",
-  "adjust-level": "CommandOrControl+Shift+L",
-};
+import { downloadPobText } from "./pob-download";
+import { assertPobXml, decodePobCodeToXml, isPobXml, normalizePobLink } from "./pob-source";
+import { isExternalHttpUrl, isSamePage, reachableBounds } from "./window-guard";
 
 type ImportSourceType = "link" | "code" | "file";
 
@@ -64,10 +63,17 @@ const OVERLAY_SETTLE_DELAY_MS = 150;
 const OVERLAY_MIN_SIZE = { width: 430, height: 500 };
 
 let mainWindow: BrowserWindow | null = null;
+/** P9: the item check popup. Created on first use, then hidden and shown again. */
+let itemCheckWindow: BrowserWindow | null = null;
 let overlayWindow: BrowserWindow | null = null;
 let appTray: Tray | null = null;
 let isQuitting = false;
 let poeAssetsSyncPromise: Promise<PoeAssetsState> | null = null;
+/**
+ * Upstream mines icons from a PoE1 `Content.ggpk`. The fork ships no GGG graphics and the
+ * views use none, so nothing looks for a game install. Kept for upstream merges.
+ */
+const POE_ASSET_EXTRACTION_ENABLED: boolean = false;
 let cachedWindowState: PersistedWindowState | null = null;
 let pendingWindowStateFlush: NodeJS.Timeout | null = null;
 let pendingOverlaySettle: NodeJS.Timeout | null = null;
@@ -83,7 +89,7 @@ let overlayExpandedBounds: Rectangle | null = null;
  * only the hotkey, the tray and the main window's button show it.
  */
 let overlayRequestedVisible = false;
-let hotkeyState: HotkeyState = { config: { ...DEFAULT_HOTKEYS }, failed: [] };
+let hotkeyState: HotkeyState = { config: { ...DEFAULT_HOTKEYS }, failed: [], problems: {} };
 
 const devServerUrl = process.env.VITE_DEV_SERVER_URL ?? "http://127.0.0.1:5173";
 
@@ -95,16 +101,16 @@ function hotkeysFilePath() {
   return path.join(app.getPath("userData"), "hotkeys.json");
 }
 
-function readHotkeys(): HotkeyConfig {
+/** Only what the file holds; the defaults are added when binding. */
+function readHotkeys(): Partial<HotkeyConfig> {
   try {
-    const data = JSON.parse(fs.readFileSync(hotkeysFilePath(), "utf8"));
-    return { ...DEFAULT_HOTKEYS, ...data };
+    return parseSavedHotkeys(JSON.parse(fs.readFileSync(hotkeysFilePath(), "utf8")));
   } catch {
-    return { ...DEFAULT_HOTKEYS };
+    return {};
   }
 }
 
-function saveHotkeys(config: HotkeyConfig) {
+function saveHotkeys(config: Partial<HotkeyConfig>) {
   fs.writeFileSync(hotkeysFilePath(), JSON.stringify(config, null, 2));
 }
 
@@ -402,6 +408,15 @@ function queueAutomaticPoeAssetSync(force = false) {
   return poeAssetsSyncPromise;
 }
 
+function rendererIndexPath() {
+  return path.join(__dirname, "../dist/index.html");
+}
+
+/** The only page the app's windows may show. */
+function rendererUrl() {
+  return app.isPackaged ? pathToFileURL(rendererIndexPath()).href : devServerUrl;
+}
+
 function loadRendererWindow(window: BrowserWindow, hash = "") {
   if (!app.isPackaged) {
     const url = hash ? `${devServerUrl}/#${hash}` : devServerUrl;
@@ -409,8 +424,7 @@ function loadRendererWindow(window: BrowserWindow, hash = "") {
     return;
   }
 
-  const indexPath = path.join(__dirname, "../dist/index.html");
-  void window.loadFile(indexPath, { hash });
+  void window.loadFile(rendererIndexPath(), { hash });
 }
 
 function trayIconPath() {
@@ -419,10 +433,6 @@ function trayIconPath() {
   }
 
   return path.join(app.getAppPath(), "build/icon.ico");
-}
-
-function isExternalHttpUrl(value: string) {
-  return /^https?:\/\//i.test(value);
 }
 
 function attachExternalLinkHandlers(window: BrowserWindow) {
@@ -435,94 +445,17 @@ function attachExternalLinkHandlers(window: BrowserWindow) {
   });
 
   window.webContents.on("will-navigate", (event, url) => {
-    if (!isExternalHttpUrl(url)) {
+    // A reload, by the app or by Vite's hot reload. Hash routes do not get here.
+    if (isSamePage(url, rendererUrl())) {
       return;
     }
 
     event.preventDefault();
-    void shell.openExternal(url);
+
+    if (isExternalHttpUrl(url)) {
+      void shell.openExternal(url);
+    }
   });
-}
-
-function isPobXml(value: string) {
-  return /<PathOfBuilding[\s>]/i.test(value) || /<Build[\s>]/i.test(value);
-}
-
-function assertPobXml(value: string) {
-  const normalized = value.trim();
-
-  if (!isPobXml(normalized)) {
-    throw new Error(t("electron.invalidPobContent"));
-  }
-
-  return normalized;
-}
-
-function decodePobCodeToXml(code: string) {
-  const cleaned = code.replace(/\s+/g, "").trim();
-
-  if (!cleaned) {
-    throw new Error(t("electron.emptyPobCode"));
-  }
-
-  const normalizedBase64 = cleaned.replace(/-/g, "+").replace(/_/g, "/");
-  const paddedBase64 = normalizedBase64.padEnd(
-    normalizedBase64.length + ((4 - (normalizedBase64.length % 4)) % 4),
-    "=",
-  );
-  const compressed = Buffer.from(paddedBase64, "base64");
-
-  if (compressed.length === 0) {
-    throw new Error(t("electron.decodeFailed"));
-  }
-
-  const attempts = [inflateRawSync, inflateSync, gunzipSync];
-
-  for (const inflate of attempts) {
-    try {
-      const xml = inflate(compressed).toString("utf8");
-
-      if (isPobXml(xml)) {
-        return xml;
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  throw new Error(t("electron.decompressFailed"));
-}
-
-function normalizePobLink(rawLink: string) {
-  const trimmed = rawLink.trim();
-  const normalizedInput = /^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const url = new URL(normalizedInput);
-  const hostname = url.hostname.toLowerCase();
-
-  if (hostname === "pobb.in" || hostname === "www.pobb.in") {
-    const pathParts = url.pathname.split("/").filter(Boolean);
-
-    if (pathParts.at(-1) !== "raw") {
-      pathParts.push("raw");
-    }
-
-    url.pathname = `/${pathParts.join("/")}`;
-    url.search = "";
-    url.hash = "";
-    return url.toString();
-  }
-
-  if (hostname === "pastebin.com" || hostname === "www.pastebin.com") {
-    const pasteId = url.pathname.split("/").filter(Boolean).at(-1);
-
-    if (!pasteId) {
-      throw new Error(t("electron.invalidPastebinLink"));
-    }
-
-    return `https://pastebin.com/raw/${pasteId}`;
-  }
-
-  return url.toString();
 }
 
 async function resolvePobSource(sourceType: ImportSourceType, sourceValue: string) {
@@ -540,30 +473,7 @@ async function resolvePobSource(sourceType: ImportSourceType, sourceValue: strin
     return isPobXml(trimmed) ? assertPobXml(trimmed) : decodePobCodeToXml(trimmed);
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
-
-  let response: Response;
-  try {
-    response = await fetch(normalizePobLink(trimmed), {
-      redirect: "follow",
-      signal: controller.signal,
-    });
-  } catch (err: unknown) {
-    clearTimeout(timeout);
-    if (err instanceof Error && err.name === "AbortError") {
-      throw new Error(t("electron.networkTimeout"));
-    }
-    throw new Error(t("electron.networkError"));
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (!response.ok) {
-    throw new Error(t("electron.downloadFailed", { status: response.status }));
-  }
-
-  const downloaded = (await response.text()).trim();
+  const downloaded = await downloadPobText(normalizePobLink(trimmed));
 
   return isPobXml(downloaded)
     ? assertPobXml(downloaded)
@@ -885,6 +795,11 @@ function shutdownApplication() {
     overlayWindow.destroy();
   }
 
+  itemClipboard.stop();
+  if (itemCheckWindow && !itemCheckWindow.isDestroyed()) {
+    itemCheckWindow.destroy();
+  }
+
   app.quit();
 }
 
@@ -947,7 +862,7 @@ function createTray() {
   }
 
   appTray = new Tray(nativeImage.createFromPath(trayIconPath()));
-  appTray.setToolTip("Exile Build PoE");
+  appTray.setToolTip("Exile Build PoE2");
   appTray.setContextMenu(buildTrayMenu());
 
   appTray.on("click", () => {
@@ -960,13 +875,16 @@ function rebuildTrayMenu() {
 }
 
 function createMainWindow() {
-  const persisted = readWindowState();
+  const savedBounds = reachableBounds(
+    readWindowState().mainBounds,
+    screen.getAllDisplays().map((display) => display.workArea),
+  );
 
   mainWindow = new BrowserWindow({
-    width: persisted.mainBounds?.width ?? 1460,
-    height: persisted.mainBounds?.height ?? 920,
-    x: persisted.mainBounds?.x,
-    y: persisted.mainBounds?.y,
+    width: savedBounds?.width ?? 1460,
+    height: savedBounds?.height ?? 920,
+    x: savedBounds?.x,
+    y: savedBounds?.y,
     minWidth: 1180,
     minHeight: 780,
     backgroundColor: "#14110f",
@@ -1021,7 +939,11 @@ function createMainWindow() {
     minimizeMainWindowToTray();
   });
 
+  // Back to the game: the hotkeys work again even when a recording was left open.
+  mainWindow.on("blur", () => suspendShortcuts(false));
+
   mainWindow.on("closed", () => {
+    suspendShortcuts(false);
     mainWindow = null;
 
     if (process.platform !== "darwin") {
@@ -1058,7 +980,7 @@ function createOverlayWindow() {
     skipTaskbar: true,
     fullscreenable: false,
     backgroundColor: "#00000000",
-    title: "Exile Build PoE Overlay",
+    title: "Exile Build PoE2 Overlay",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -1097,10 +1019,11 @@ function createOverlayWindow() {
   overlayWindow.on("resize", scheduleOverlaySettle);
 }
 
-function emitShortcut(shortcut: ShortcutName) {
+/** `opened`: the shortcut has just shown the hidden overlay. */
+function emitShortcut(shortcut: ShortcutName, opened = false) {
   for (const target of [mainWindow, overlayWindow]) {
     if (target && !target.isDestroyed()) {
-      target.webContents.send("shortcut", shortcut);
+      target.webContents.send("shortcut", shortcut, opened);
     }
   }
 }
@@ -1191,41 +1114,333 @@ function setupAutoUpdater() {
 }
 
 /**
- * Reports which actions could not be bound, so the UI can say so instead of
- * pretending the rebind worked. globalShortcut.register() signals "another app
- * already owns this accelerator" by returning false, not by throwing, so the
- * return value has to be checked as well as the throw caught.
+ * Reports which actions could not be bound and why, so the UI can say so instead of
+ * pretending the rebind worked. The rules (reserved keys, double use) are in hotkeys.ts.
  */
 function registerShortcuts(): HotkeyState {
+  // Electron refuses every registration while the shortcuts are suspended for a recording.
+  suspendShortcuts(false);
   globalShortcut.unregisterAll();
-  const config = readHotkeys();
-  const failed: HotkeyAction[] = [];
 
-  for (const [action, accelerator] of Object.entries(config) as Array<[HotkeyAction, string]>) {
-    if (!accelerator) continue;
+  hotkeyState = bindHotkeys(readHotkeys(), (accelerator, action) =>
+    globalShortcut.register(accelerator, () => {
+      if (action === "toggle-overlay") {
+        toggleOverlayVisibility();
+        return;
+      }
+      // P8, P10: the cards of the next passive and of the search texts live in the overlay, so their hotkeys bring a hidden overlay up.
+      const opened =
+        (action === "next-passive" || action === "copy-passive-search" || action === "copy-search-text" || action === "zone-card") &&
+        !!overlayWindow &&
+        !overlayWindow.isVisible();
+      if (opened) showOverlayWindow();
+      emitShortcut(action, opened);
+    }),
+  );
 
-    let registered = false;
+  for (const action of hotkeyState.failed) {
+    console.warn(`[Hotkeys] Not bound (${hotkeyState.problems[action]?.reason}): ${action} → ${hotkeyState.config[action]}`);
+  }
 
-    try {
-      registered = globalShortcut.register(accelerator, () => {
-        if (action === "toggle-overlay") {
-          toggleOverlayVisibility();
-          return;
-        }
-        emitShortcut(action);
+  for (const target of [mainWindow, overlayWindow]) {
+    if (target && !target.isDestroyed()) target.webContents.send("hotkeys:changed", hotkeyState);
+  }
+  return hotkeyState;
+}
+
+/**
+ * While the player records a hotkey the app lets go of its own ones. Otherwise pressing one that
+ * is in use would trigger its action and never reach the window that records.
+ */
+function suspendShortcuts(suspended: boolean) {
+  if (suspended === globalShortcut.isSuspended()) return;
+  // The popup's Escape must not be left behind when the popup closes during the recording.
+  if (suspended) hideItemPopup();
+  globalShortcut.setSuspended(suspended);
+}
+
+/** Returns the names of the written files, or null when the user cancelled. */
+async function exportBuildPlannerFiles(window: BrowserWindow, target: unknown, value: unknown) {
+  const files = parsePlannerFiles(value);
+  const dir = buildPlannerDir(app.getPath("documents"));
+
+  try {
+    if (target === "file") {
+      const { canceled, filePath } = await dialog.showSaveDialog(window, {
+        defaultPath: path.join(app.getPath("documents"), `${toFileStem(files[0].name)}.build`),
+        filters: [{ name: "Path of Exile 2 Build Planner", extensions: ["build"] }],
       });
-    } catch (err) {
-      console.warn(`[Hotkeys] Invalid accelerator for ${action} → ${accelerator}:`, err);
+
+      if (canceled || !filePath) return null;
+
+      writeFileWhole(filePath, files[0].content);
+      return [filePath];
     }
 
-    if (!registered) {
-      console.warn(`[Hotkeys] Could not bind ${action} → ${accelerator}`);
-      failed.push(action);
+    return await writePlannerFiles(dir, files, async (fileNames) => {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        buttons: [t("electron.plannerKeepBoth"), t("electron.plannerReplace"), t("electron.dialogCancel")],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+        title: t("electron.plannerConflictTitle"),
+        message: t("electron.plannerConflict"),
+        detail: fileNames.join("\n"),
+      });
+
+      return (["keep-both", "replace"] as const)[response] ?? "cancel";
+    });
+  } catch (error) {
+    console.error("[BuildPlanner] Export failed:", error);
+    throw new Error(
+      t("electron.plannerWriteFailed", { reason: error instanceof Error ? error.message : String(error) }),
+      { cause: error },
+    );
+  }
+}
+
+/* ── Item check (P9) ── */
+
+const ITEM_POPUP_WIDTH = 380;
+const ITEM_POPUP_MAX_HEIGHT = 720;
+const ITEM_POPUP_MOUSE_POLL_MS = 120;
+/** A result is a few kilobytes; anything far larger did not come from the app's own renderer. */
+const ITEM_RESULT_MAX_JSON = 200_000;
+
+interface ItemPopupSettings {
+  position: ItemPopupPosition;
+  seconds: number;
+  closeOnMouseMove: boolean;
+}
+
+interface ItemPopupSession {
+  settings: ItemPopupSettings;
+  origin: { x: number; y: number };
+  bounds: Rectangle | null;
+  closeTimer: NodeJS.Timeout | null;
+  mouseTimer: NodeJS.Timeout | null;
+}
+
+let itemPopup: ItemPopupSession | null = null;
+/** The popup's page listens for results only once React has mounted it; until then the result waits. */
+let itemPopupReady = false;
+let pendingItemResult: { result: unknown; blink: boolean } | null = null;
+
+/**
+ * Item texts go to the main window, which knows the builds, and nowhere else. The watcher keeps no
+ * text, only a hash of the last one.
+ */
+const itemClipboard = new ItemClipboardWatcher({
+  readText: () => clipboard.readText(),
+  onItemText: (text) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("itemcheck:text", text);
+    }
+  },
+});
+
+function parseItemPopupRequest(payload: unknown): { result: unknown; blink: boolean; settings: ItemPopupSettings } {
+  const { result, blink, settings } = (payload ?? {}) as { result?: unknown; blink?: unknown; settings?: Partial<ItemPopupSettings> };
+  if (!result || typeof result !== "object" || JSON.stringify(result).length > ITEM_RESULT_MAX_JSON) {
+    throw new Error("Invalid item check result");
+  }
+  const position = ITEM_POPUP_POSITIONS.includes(settings?.position as ItemPopupPosition)
+    ? (settings!.position as ItemPopupPosition)
+    : "cursor";
+  const seconds = Math.max(3, Math.min(60, Math.round(Number(settings?.seconds)) || 8));
+  return { result, blink: blink !== false, settings: { position, seconds, closeOnMouseMove: settings?.closeOnMouseMove !== false } };
+}
+
+function createItemCheckWindow() {
+  itemCheckWindow = new BrowserWindow({
+    width: ITEM_POPUP_WIDTH,
+    height: 240,
+    show: false,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    // Never takes the focus from the game, also not when clicked; Esc is caught while it is open.
+    focusable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    backgroundColor: "#0d0f13",
+    title: "Exile Build PoE2 Item Check",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  attachExternalLinkHandlers(itemCheckWindow);
+  itemPopupReady = false;
+  itemCheckWindow.webContents.on("did-start-loading", () => {
+    itemPopupReady = false;
+  });
+  loadRendererWindow(itemCheckWindow, "/item-check");
+  itemCheckWindow.on("closed", () => {
+    itemCheckWindow = null;
+    itemPopupReady = false;
+    pendingItemResult = null;
+    endItemPopup();
+  });
+
+  return itemCheckWindow;
+}
+
+function sendItemResult(window: BrowserWindow, result: unknown, blink: boolean) {
+  if (itemPopupReady) {
+    pendingItemResult = null;
+    window.webContents.send("itemcheck:result", result, blink);
+  } else {
+    pendingItemResult = { result, blink };
+  }
+}
+
+/** Hands the result to the popup; it reports its height, and only then is it placed and shown. */
+function showItemPopup(payload: unknown) {
+  const { result, blink, settings } = parseItemPopupRequest(payload);
+  const window = itemCheckWindow && !itemCheckWindow.isDestroyed() ? itemCheckWindow : createItemCheckWindow();
+
+  endItemPopup();
+  itemPopup = {
+    settings,
+    origin: screen.getCursorScreenPoint(),
+    bounds: null,
+    closeTimer: null,
+    mouseTimer: null,
+  };
+  sendItemResult(window, result, blink);
+}
+
+function placeAndRevealItemPopup(size: unknown) {
+  const window = itemCheckWindow;
+  const session = itemPopup;
+  if (!window || window.isDestroyed() || !session) return;
+
+  const { height } = (size ?? {}) as { height?: unknown };
+  const contentHeight = Number.isFinite(height) ? Math.round(height as number) : 240;
+  const display = screen.getDisplayNearestPoint(session.origin);
+  const bounds = placeItemPopup(
+    session.settings.position,
+    session.origin,
+    { width: ITEM_POPUP_WIDTH, height: Math.max(80, Math.min(ITEM_POPUP_MAX_HEIGHT, contentHeight)) },
+    display.workArea,
+  );
+
+  session.bounds = bounds;
+  window.setBounds(bounds);
+
+  if (!window.isVisible()) {
+    window.showInactive();
+    if (process.platform === "win32") {
+      window.setAlwaysOnTop(true, "screen-saver", 2);
+      window.moveTop();
+    } else {
+      window.setAlwaysOnTop(true, "floating");
     }
   }
 
-  hotkeyState = { config, failed };
-  return hotkeyState;
+  armItemPopupTimers(session);
+}
+
+function armItemPopupTimers(session: ItemPopupSession) {
+  if (session.closeTimer) clearTimeout(session.closeTimer);
+  const closeLater = (ms: number) => {
+    session.closeTimer = setTimeout(() => {
+      // Kept open while the pointer rests on it.
+      const pointer = screen.getCursorScreenPoint();
+      const bounds = session.bounds;
+      const isInside =
+        bounds &&
+        pointer.x >= bounds.x &&
+        pointer.x <= bounds.x + bounds.width &&
+        pointer.y >= bounds.y &&
+        pointer.y <= bounds.y + bounds.height;
+      if (isInside) closeLater(1000);
+      else hideItemPopup();
+    }, ms);
+  };
+  closeLater(session.settings.seconds * 1000);
+
+  if (session.settings.closeOnMouseMove && !session.mouseTimer) {
+    session.mouseTimer = setInterval(() => {
+      if (movedAway(session.origin, screen.getCursorScreenPoint(), session.bounds)) hideItemPopup();
+    }, ITEM_POPUP_MOUSE_POLL_MS);
+  }
+
+  if (!globalShortcut.isRegistered("Escape")) {
+    try {
+      globalShortcut.register("Escape", hideItemPopup);
+    } catch {
+      // Another app holds Escape; the popup still closes by itself.
+    }
+  }
+}
+
+function endItemPopup() {
+  if (itemPopup) {
+    if (itemPopup.closeTimer) clearTimeout(itemPopup.closeTimer);
+    if (itemPopup.mouseTimer) clearInterval(itemPopup.mouseTimer);
+    itemPopup = null;
+  }
+  // Escape belongs to the game again as soon as the popup is gone.
+  if (globalShortcut.isRegistered("Escape") && !Object.values(hotkeyState.config).includes("Escape")) {
+    globalShortcut.unregister("Escape");
+  }
+}
+
+function hideItemPopup() {
+  endItemPopup();
+  if (itemCheckWindow && !itemCheckWindow.isDestroyed() && itemCheckWindow.isVisible()) {
+    itemCheckWindow.hide();
+  }
+}
+
+/* ── Client.txt ── */
+
+const clientLog = new ClientLogWatcher(
+  () => findClientLog(process.env, app.getPath("home")),
+  (status) => {
+    for (const win of [mainWindow, overlayWindow]) {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send("clientlog:changed", status);
+      }
+    }
+  },
+);
+
+function clientLogConfigPath() {
+  return path.join(app.getPath("userData"), "client-log.json");
+}
+
+function readClientLogPath(): string | undefined {
+  try {
+    const { path: filePath } = JSON.parse(fs.readFileSync(clientLogConfigPath(), "utf8"));
+    return typeof filePath === "string" ? filePath : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Without a path the app looks for the log itself. */
+function setClientLogPath(filePath?: string) {
+  fs.writeFileSync(clientLogConfigPath(), JSON.stringify({ path: filePath }, null, 2));
+  return clientLog.watch(filePath);
+}
+
+async function chooseClientLog(window: BrowserWindow) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+    defaultPath: clientLog.status().path,
+    filters: [{ name: "Client.txt", extensions: ["txt"] }],
+    properties: ["openFile"],
+  });
+
+  return canceled ? clientLog.status() : setClientLogPath(filePaths[0]);
 }
 
 /**
@@ -1254,8 +1469,10 @@ app.whenReady().then(() => {
   createOverlayWindow();
   createTray();
   registerShortcuts();
-  ensurePoeAssetsState();
-  void queueAutomaticPoeAssetSync();
+  void clientLog.watch(readClientLogPath());
+  if (POE_ASSET_EXTRACTION_ENABLED) {
+    void queueAutomaticPoeAssetSync();
+  }
   setupAutoUpdater();
 
   screen.on("display-added", ensureOverlayWindowPosition);
@@ -1278,6 +1495,61 @@ app.whenReady().then(() => {
     return resolvePobSource(sourceType, sourceValue);
   });
 
+  ipcMain.handle("buildplanner:export", async (event, target: unknown, files: unknown) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? exportBuildPlannerFiles(window, target, files) : null;
+  });
+
+  // P8: the "Next" file is rewritten without a dialog, but never over a file that is not ours.
+  ipcMain.handle("buildplanner:write-next", async (_event, content: unknown) => {
+    return writeNextFile(buildPlannerDir(app.getPath("documents")), parseNextFile(content));
+  });
+
+  ipcMain.handle("buildplanner:remove-next", async (_event, name: unknown) => {
+    if (typeof name !== "string" || name.length > 1000) throw new Error("Invalid build name");
+    return removeNextFile(buildPlannerDir(app.getPath("documents")), name);
+  });
+
+  ipcMain.handle("clientlog:get", async () => clientLog.status());
+
+  // P8: search texts for the game. Writing only; the text is neither kept nor logged.
+  ipcMain.handle("clipboard:write-text", async (_event, text: unknown) => {
+    if (typeof text === "string" && text.length <= 1000) clipboard.writeText(text);
+  });
+
+  // P9: the main window switches the clipboard watcher on and off (setting "watch", default on).
+  ipcMain.handle("itemcheck:watch", async (_event, enabled: unknown) => {
+    itemClipboard.setEnabled(enabled === true);
+    // Loaded ahead, so the first popup opens without waiting for the page.
+    if (enabled === true && (!itemCheckWindow || itemCheckWindow.isDestroyed())) createItemCheckWindow();
+    return itemClipboard.isRunning;
+  });
+
+  ipcMain.handle("itemcheck:show", async (_event, payload: unknown) => {
+    showItemPopup(payload);
+  });
+
+  ipcMain.handle("itemcheck:ready", async (event) => {
+    if (!itemCheckWindow || event.sender !== itemCheckWindow.webContents) return;
+    itemPopupReady = true;
+    if (pendingItemResult) sendItemResult(itemCheckWindow, pendingItemResult.result, pendingItemResult.blink);
+  });
+
+  ipcMain.handle("itemcheck:resize", async (event, size: unknown) => {
+    if (itemCheckWindow && event.sender === itemCheckWindow.webContents) placeAndRevealItemPopup(size);
+  });
+
+  ipcMain.handle("itemcheck:close", async () => {
+    hideItemPopup();
+  });
+
+  ipcMain.handle("clientlog:choose", async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? chooseClientLog(window) : clientLog.status();
+  });
+
+  ipcMain.handle("clientlog:find", async () => setClientLogPath());
+
   ipcMain.handle("app:set-locale", async (_event, locale: string) => {
     if (!isSupportedLocale(locale)) {
       console.warn(`[i18n] Ignoring unsupported locale from renderer: ${locale}`);
@@ -1293,8 +1565,15 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("hotkeys:set", async (_event, action: HotkeyAction, accelerator: string) => {
-    saveHotkeys({ ...readHotkeys(), [action]: accelerator });
+    const change = changeHotkey(readHotkeys(), action, accelerator);
+    if ("rejected" in change) return { ...registerShortcuts(), rejected: change.rejected };
+    saveHotkeys(change.saved);
     return registerShortcuts();
+  });
+
+  ipcMain.handle("hotkeys:record", async (_event, recording: boolean) => {
+    // Only while the window has the focus; its blur ends the recording.
+    suspendShortcuts(recording === true && !!mainWindow?.isFocused());
   });
 
   ipcMain.handle("hotkeys:reset", async () => {
@@ -1303,7 +1582,8 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("updater:check", async () => {
-    return autoUpdater.checkForUpdates().catch(() => null);
+    // False when the check failed or the app cannot update itself (null: not packaged).
+    return autoUpdater.checkForUpdates().then((result) => result !== null, () => false);
   });
 
   ipcMain.handle("updater:download", async () => {
@@ -1338,5 +1618,7 @@ app.on("before-quit", () => {
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
+  clientLog.stop();
+  itemClipboard.stop();
   flushWindowState();
 });

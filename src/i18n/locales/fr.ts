@@ -1,6 +1,6 @@
 import type { TranslationKey } from "./en";
 
-const fr: Record<TranslationKey, string> = {
+const fr: Partial<Record<TranslationKey, string>> = {
   // ── Import section ──
   "import.pasteUrlOrCode": "Coller une URL ou un code",
   "import.pobFile": "Fichier PoB",
@@ -85,10 +85,11 @@ const fr: Record<TranslationKey, string> = {
   "update.check": "Rechercher des mises à jour",
   "update.checking": "Vérification…",
   "update.upToDate": "Vous êtes à jour !",
+  "update.failed": "Impossible de rechercher les mises à jour.",
   "update.currentVersion": "Version actuelle : v{{version}}",
 
   // ── Header / workspace ──
-  "header.appName": "Exile Build PoE",
+  "header.appName": "Exile Build PoE2",
   "header.tagline": "Overlay opérationnel pour Path of Building",
   "header.importPrompt":
     "Importe un PoB et suis le build avec une fenêtre toujours visible et moins de bruit.",
@@ -231,7 +232,7 @@ const fr: Record<TranslationKey, string> = {
   "importer.chooseBandit": "Choisis le bandit : {{name}}",
   "importer.pantheonMajor": "Panthéon majeur : {{name}}",
   "importer.pantheonMinor": "Panthéon mineur : {{name}}",
-  "importer.doLab": "Fais le {{name}}",
+  "importer.doTrial": "Fais le {{name}}",
   "importer.followSetup": "Suis le setup {{name}}",
   "importer.followTree": "Suis le tree {{name}}",
   "importer.checkImportedTree": "Vérifie le tree PoB importé",
@@ -290,12 +291,22 @@ const fr: Record<TranslationKey, string> = {
     "Échec du téléchargement de Path of Building ({{status}}).",
   "electron.networkTimeout": "Le téléchargement a expiré. Vérifiez votre connexion et réessayez, ou collez le code PoB directement.",
   "electron.networkError": "Impossible de se connecter au serveur. Vérifiez votre connexion, ou collez le code PoB exporté directement.",
-  "electron.trayOpen": "Ouvrir Exile Build PoE",
+  "electron.unsupportedScheme":
+    "Only secure https:// links are supported. Please use the https:// address of the build.",
+  "electron.unsupportedHost":
+    "Links from \"{{host}}\" are not supported. Use a link from pobb.in, poe.ninja, pob.codes, poe2db.tw, Pastebin or rentry.co, or paste the PoB code directly.",
+  "electron.redirectBlocked":
+    "The link redirected to \"{{host}}\", which is not a supported build site. The download was stopped.",
+  "electron.tooManyRedirects":
+    "The link redirected too many times. The download was stopped.",
+  "electron.downloadTooLarge":
+    "The download is larger than {{limit}} MB, which is far too big for a build. It was stopped.",
+  "electron.trayOpen": "Ouvrir Exile Build PoE2",
   "electron.trayShowOverlay": "Afficher l'overlay",
   "electron.trayQuit": "Quitter",
-  "electron.dialogTitle": "Quitter Exile Build PoE",
+  "electron.dialogTitle": "Quitter Exile Build PoE2",
   "electron.dialogMessage":
-    "Que veux-tu faire avec Exile Build PoE ?",
+    "Que veux-tu faire avec Exile Build PoE2 ?",
   "electron.dialogDetail":
     "Fermer arrête l'application et désactive les raccourcis globaux. Minimiser masque la fenêtre dans la zone de notification et garde l'overlay actif.",
   "electron.dialogClose": "Fermer l'app",
@@ -436,6 +447,23 @@ const fr: Record<TranslationKey, string> = {
   "challenge.group.curse": "Malédiction",
   "challenge.group.optional": "Optionnel",
   "challenge.gemGroupSlotNotes": "Suggéré pour {{slot}} — réorganisez librement",
+  "search.custom.full": "Non enregistré : il y a déjà {{max}} textes enregistrés ici. Supprimez-en un d’abord ou choisissez un autre emplacement.",
+  "zone.direction.N": "N",
+  "zone.direction.NE": "NE",
+  "zone.direction.E": "E",
+  "zone.direction.SE": "SE",
+  "zone.direction.S": "S",
+  "zone.direction.SW": "SO",
+  "zone.direction.W": "O",
+  "zone.direction.NW": "NO",
+  "hotkeyProblem.bare": "{{key}} nécessite aussi Ctrl, Alt ou Win : sinon, la touche ne fonctionnerait plus dans le jeu ni dans aucun autre programme.",
+
+  // ── Crash screen ──
+  "crash.heading": "Une erreur est survenue",
+  "crash.text": "Cette fenêtre n’a pas pu être affichée. Rechargez-la. Si cela ne suffit pas, un build enregistré est peut-être en cause ; supprimez-le ici.",
+  "crash.reload": "Recharger",
+  "crash.unnamedBuild": "Build sans nom",
+  "crash.overlay": "L’overlay n’a pas pu être affiché. Consultez la fenêtre principale.",
 };
 
 export default fr;

@@ -1,0 +1,15 @@
+Item Class: Jewels
+Rarity: Rare
+Hypnotic Creed
+Sapphire
+--------
+Item Level: 28
+--------
+{ Prefix Modifier "Burning" (Tier: 1) — Damage, Elemental, Fire, Ailment }
+12(8-12)% increased Ignite Magnitude
+{ Prefix Modifier "Expanding" (Tier: 1) — Caster, Curse }
+9(8-12)% increased Area of Effect of Curses
+{ Suffix Modifier "of Energy" (Tier: 1) — Mana }
+9(8-12)% increased Mana Regeneration Rate
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
