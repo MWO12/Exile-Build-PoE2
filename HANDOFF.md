@@ -42,8 +42,8 @@ After each work package: `npm run typecheck` and `npm test` green, then commit.
 | P8 Next passive point | done, 657 tests green; checked in the running app and in game (2026-12-21) |
 | P9 Item check via Ctrl+C | done; checked in the running app and in game (2026-12-21) |
 | P10 Search texts for stash and vendors | done; checked in the running app and in game (2026-12-21) |
-| P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; the layout data is empty (see below), in-game test open |
-| P12 Release and licences | built 2026-12-21, 811 tests green; hotkeys checked in the running app on Linux, final test on the owner's Windows PC open; code signing decided (unsigned v0.1.0, then SignPath) |
+| P11 Zone cards (campaign pathing) | built 2026-12-21, 787 tests green; checked in the running app; in game 2026-12-22; the layout data is empty (see below) |
+| P12 Release and licences | built 2026-12-21, 811 tests green; 816 after the app test; hotkeys checked on Linux, on the owner's Windows PC and in game (2026-12-22); code signing decided (unsigned v0.1.0, then SignPath) |
 
 P8 to P12 were added on 2026-12-17. The full specification (German) is [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md); its rules extend "Do not" below.
 
@@ -438,9 +438,9 @@ Decisions:
 - The recording uses the key code for digits and punctuation, because `key` is the character of the layout (German Shift+2 is `"`, which Electron binds to another key). The menu shows such keys by their US name, as the defaults do (`[` is the ß key).
 - A program that holds a key usually swallows it, so nothing happens while recording; the menu says so.
 
-Checked on 2026-12-21 in the built app on Linux (Electron 45.7.0, Xvfb, own profile, keys sent by `xdotool`, a second Electron app holding Ctrl+Shift+O, M, L, U and J): banner and reasons, reserved and doubled entries from the file, both kinds of rejected change, recording of an own hotkey without triggering it, a new key works at once and reaches the overlay window, losing the focus ends the recording. **Open: the final test on the owner's Windows PC** (list in PROGRESS.md), above all the recording of punctuation on a German keyboard.
+Checked on 2026-12-21 in the built app on Linux (Electron 45.7.0, Xvfb, own profile, keys sent by `xdotool`, a second Electron app holding Ctrl+Shift+O, M, L, U and J): banner and reasons, reserved and doubled entries from the file, both kinds of rejected change, recording of an own hotkey without triggering it, a new key works at once and reaches the overlay window, losing the focus ends the recording. The final test on Windows is below.
 
-Checked on 2026-12-22 on the owner's Windows PC with real key presses in a separate copy of the app: recording digits, umlauts, ß and punctuation on the German keyboard works. `isBindableAccelerator` holds the list of keys Electron can bind, because Electron skips words it does not know (`Nonsense+X` binds the bare X). The number pad is recorded as `num0` to `numdiv`; the key beside the left Shift (`<`) cannot be bound and is turned down. **Still open: hotkeys in game.**
+Checked on 2026-12-22 on the owner's Windows PC with real key presses in a separate copy of the app: recording digits, umlauts, ß and punctuation on the German keyboard works. `isBindableAccelerator` holds the list of keys Electron can bind, because Electron skips words it does not know (`Nonsense+X` binds the bare X). The number pad is recorded as `num0` to `numdiv`; the key beside the left Shift (`<`) cannot be bound and is turned down. A newly set hotkey works in game (owner, 2026-12-22).
 
 ### P12 README (2026-12-21)
 

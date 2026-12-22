@@ -2,7 +2,7 @@
 
 Quelle der Wahrheit für den Projektstand (auf Deutsch, weil der Eigentümer sie liest; Code und Commits bleiben englisch). Jede Session aktualisiert diese Datei im selben Commit, der ein Arbeitspaket oder eine Aufgabe abschließt. Das Dashboard auf claude.ai ist nur eine Ansicht davon. Hintergrund, Regeln und Plan stehen in [HANDOFF.md](./HANDOFF.md).
 
-Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Maurice testet noch das Overlay über dem laufenden Spiel. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P11 ist gebaut und in der laufenden App geprüft; es fehlen echte Layout-Daten (Beobachtungen von Maurice) und der Test im Spiel. P12 ist bis auf den Endtest der Hotkeys auf Maurices Windows-PC fertig; das erste Release löst Maurice aus.
+Stand: P2 und P3 abgenommen (Prüfung durch Claude in Maurices Auftrag). P4 ist fertig, in der laufenden App und im Spiel geprüft. P5 ist fertig, in der laufenden App und im Spiel geprüft. P6 ist fertig und in der laufenden App geprüft. P7 (.build-Dateien direkt importieren) kam auf Maurices Wunsch dazu, ist fertig und in der laufenden App geprüft. Am 17.12.2026 kamen die Pakete P8 bis P12 aus [ANFORDERUNGEN-P8-P12.md](./ANFORDERUNGEN-P8-P12.md) dazu (Entscheidung vom 16.12.2026: kein Overwolf, die App bleibt frei und quelloffen). P8 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P9 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P10 ist fertig, in der laufenden App und im Spiel geprüft (21.12.2026). P11 ist gebaut, in der laufenden App und im Spiel geprüft (22.12.2026); es fehlen nur echte Layout-Daten (Beobachtungen von Maurice oder die Erlaubnis vom Campaign Codex). P12 ist fertig, die Hotkeys sind unter Windows und im Spiel geprüft (22.12.2026); das erste Release löst Maurice aus.
 
 Statuswerte: erledigt, in Arbeit, offen, blockiert.
 
@@ -31,8 +31,8 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | P8 | Nächster Passivpunkt | 10 / 10 | erledigt |
 | P9 | Item-Check per Strg+C | 10 / 10 | erledigt |
 | P10 | Suchbegriffe für Stash und Händler | 7 / 7 | erledigt |
-| P11 | Zonen-Karten (Kampagnen-Pathing) | 6 / 9 | in Arbeit |
-| P12 | Release und Lizenzen | 4 / 5 | in Arbeit |
+| P11 | Zonen-Karten (Kampagnen-Pathing) | 7 / 9 | in Arbeit |
+| P12 | Release und Lizenzen | 5 / 5 | erledigt |
 
 ## Aufgaben
 
@@ -181,7 +181,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | 2–3 Beispielzonen aus Akt 1 | offen | Keine verlässliche freie Quelle: das PoE2-Wiki (CC BY-NC-SA) sperrt Skripte mit einer Bot-Prüfung (nicht umgangen), Mobalytics, Maxroll und Campaign Codex sind tabu. `act1.json` hat deshalb alle 15 Zonen mit areaId, Name und Level aus dem Log, aber ohne Layout. Eine erfundene Testzone gibt es nur in den Test-Fixtures und in Builds mit `VITE_ZONE_FIXTURES=true`. Beobachtungen für Maurice: Liste in HANDOFF.md (P11) |
 | Button „Layout-Guide öffnen“ | erledigt | Link zur Mobalytics-Seite von Akt 1 (nur diese Adresse ist bekannt, für andere Akte kein geratener Link); öffnet im externen Browser, nichts eingebettet |
 | Prüfung in der laufenden App | erledigt | Eigenes Profil, eigener Vite-Server (Port 5174), nachgebautes Log, Fenster außerhalb des Bildschirms: bekannte Zone ohne Notizen, Testzone mit drei Varianten, unbekannte Zone „Noch keine Daten“, Stadt ohne Karte, Ausblenden nach 8 s, Hotkey zeigt und versteckt, Anzeigedauer 4 s, Schalter aus (Hotkey geht weiter), verweigerter Hotkey mit Warnung im Einstellungsfeld. 28 neue Tests, insgesamt 787 grün |
-| Prüfung im Spiel | offen | Maurice: Karte beim Betreten der Zonen; Beobachtungen zu Layouts aufschreiben (Liste in HANDOFF.md) |
+| Prüfung im Spiel | erledigt | Maurice, 22.12.2026: Karte erscheint in Akt-1-Zonen, nicht in der Stadt, der Hotkey öffnet und schließt sie. Die Beobachtungen zu Layouts gehören zur Zeile „2–3 Beispielzonen“ |
 
 ### P12 Release und Lizenzen
 
@@ -191,7 +191,7 @@ Statuswerte: erledigt, in Arbeit, offen, blockiert.
 | Ordner data/community mit LICENSE und SOURCES.md | erledigt | `LICENSE` ist der unveränderte Text der CC BY-NC-SA 3.0 (Unported) von creativecommons.org, `SOURCES.md` hat die Tabelle (Quelle, Autor, Lizenz, Datum, Änderungen pro Datei) noch ohne Einträge, weil es keine Community-Daten gibt. Ein Test schlägt an, wenn eine Datendatei dort fehlt |
 | README | erledigt | Funktionen aus P8 bis P11 (mit dem Hinweis, dass noch keine Layout-Daten enthalten sind), alle 13 Hotkeys (ein Test vergleicht die Tabelle mit den Vorgaben im Code), Datenschutz zur Zwischenablage, nur Anzeige und keine Automation, zwei Lizenzen. SmartScreen-Hinweis bleibt |
 | Hotkeys einstellbar und auf Konflikte geprüft | erledigt | Strg+C, Strg+F und Strg+V belegt die App nie, durchgesetzt im Main-Prozess, auch wenn eine vorhandene `hotkeys.json` sie enthält. Doppelbelegung: eine Änderung wird abgelehnt und nennt die andere Aktion; steht sie schon in der Datei, bleiben beide Einträge stehen und der zweite wird gemeldet. Während der Aufnahme gibt die App ihre eigenen Hotkeys frei (vorher löste ein belegtes Kürzel seine Aktion aus und kam nie in der Aufnahme an). Grund je Aktion im Hotkey-Menü, Hinweisleiste im Hauptfenster und Punkt am Tastatur-Symbol ohne Öffnen des Menüs, Hinweise bei Suchtexten (auch im Overlay), Zonenkarte, Item-Check und Hilfe. Geprüft in der echten App unter Linux (virtuelles Display, zweites Programm hielt O, M, L, U und J) |
-| Endtest der Hotkeys unter Windows | offen | Maurice auf seinem PC: Leiste nennt O, M, L, U und J; neue Kürzel aufnehmen (auch mit Umschalt+Ziffer und Satzzeichen auf der deutschen Tastatur) und im Spiel auslösen; Strg+C, Strg+F, Strg+V und ein schon belegtes Kürzel werden mit Meldung abgelehnt |
+| Endtest der Hotkeys unter Windows | erledigt | 22.12.2026: Aufnahme auf der deutschen Tastatur, Ablehnungen und Leiste von Claude in einer getrennten Kopie der App geprüft; neues Kürzel im Spiel von Maurice geprüft |
 
 ## Erzeugte Dateien
 
@@ -287,3 +287,4 @@ Reproduzierbar heißt: zweimal ausgeführt, identischer SHA-256 der Ausgabe. All
 | 56 | P12 | Hotkeys: Strg+C, Strg+F, Strg+V gesperrt, Doppelbelegung erkannt, Warnung überall wo ein Hotkey genannt wird und als Leiste im Hauptfenster. In der App unter Linux geprüft. Offen: Endtest unter Windows |
 | 57 | P12 | README auf den Stand von P11 gebracht: Funktionen, 13 Hotkeys, Datenschutz, zwei Lizenzen. Typecheck, Build und 811 Tests grün |
 | 58 | P12 | Ganze App unter Windows in einer getrennten Kopie durchgetestet (eigenes Profil, simulierte Client.txt und Zwischenablage, echte Tastendrücke auf der deutschen Tastatur, gepackte App). Fünf Fehler behoben: Ausrüstungs-Tab scrollte ins Leere; Ziffernblock und `<` wurden als andere Taste aufgenommen; Zeichenfehler im Passive-Baum beim Tabwechsel; Update-Menü meldete „aktuell“ trotz fehlgeschlagener Prüfung; ungültige Einträge in `hotkeys.json` belegten eine einzelne Taste. Typecheck und 816 Tests grün, in der App nachgeprüft. Offen: Test im Spiel |
+| 59 | P11, P12 | Maurice hat Zonenkarte und neue Hotkeys im Spiel geprüft, alles bestanden. P12 abgeschlossen. Bei P11 fehlen nur noch Layout-Daten |
