@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Code signing policy with team roles and a privacy policy (`CODE_SIGNING.md`).
-- Second maps for The Azak Bog, The Drowned City, Apex of Filth, Temple of Kopec, Utzaal and Aggorat, traced from own recorded runs (not yet confirmed).
+- Second maps for The Azak Bog, The Drowned City, Apex of Filth, Temple of Kopec, Utzaal, Aggorat and The Black Chambers, traced from own recorded runs (not yet confirmed).
 - A first map for The Molten Vault, traced from an own recorded run (not yet confirmed).
 
 ## [0.1.0] - 2026-12-22
