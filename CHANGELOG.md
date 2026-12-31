@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Added
+
+- Code signing policy with team roles and a privacy policy (`CODE_SIGNING.md`).
+- Second maps for The Azak Bog, The Drowned City, Apex of Filth, Temple of Kopec, Utzaal, Aggorat and The Black Chambers, traced from own recorded runs (not yet confirmed).
+- A first map for The Molten Vault, traced from an own recorded run (not yet confirmed).
+- A second map for Journey's End (act 4), traced from an own recorded run (not yet confirmed).
+
+### Fixed
+
+- Closing the app with "Close" left a process without a window running in the background.
+
+## [0.1.0] - 2026-12-22
+
 ### Added
 
 - Zone maps for acts 1 to 4. Maps can have real

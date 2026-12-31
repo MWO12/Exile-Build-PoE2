@@ -922,7 +922,9 @@ function createMainWindow() {
     });
 
     if (action === 0) {
-      shutdownApplication();
+      // Not from inside this handler: the close was prevented above, and Electron takes that as
+      // cancelling a quit under way. The windows would go, the process would stay.
+      setImmediate(shutdownApplication);
       return;
     }
 
@@ -1607,7 +1609,14 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
+  if (process.platform === "darwin") {
+    return;
+  }
+
+  // With no window left nothing can cancel the quit any more, so finish one that got stuck.
+  if (isQuitting) {
+    app.quit();
+  } else {
     shutdownApplication();
   }
 });

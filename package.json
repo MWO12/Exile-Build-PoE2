@@ -1,7 +1,7 @@
 {
   "name": "exile-build-poe2",
   "productName": "Exile Build PoE2",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "author": "MWO12",
   "description": "Open-source Windows desktop overlay for Path of Exile 2 build progression (fork of Exile Build PoE).",

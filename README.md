@@ -92,6 +92,10 @@ All of them can be changed in the Hotkeys menu of the main window (keyboard icon
 - **Display only, no automation:** The app sends no keys or clicks to the game and reads neither its memory nor the screen. What it knows about the game comes from `Client.txt`, which is only read, and from what you copy.
 - **Network:** The app contacts the build sites listed above when you import a link, and GitHub to look for updates. Builds, settings and progress stay on your PC.
 
+## Code Signing Policy
+
+Releases are not signed yet; the project is preparing its application to the SignPath Foundation. Team roles, what gets signed, and the privacy policy are in the [code signing policy](./CODE_SIGNING.md).
+
 ## Development
 
 ```bash
